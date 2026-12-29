@@ -1,11 +1,11 @@
-import { CATALOG, CATALOG_COUNT, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229k";
+import { CATALOG, CATALOG_COUNT, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229l";
 import { multiplier, runeStatus, shardPlan, hazard, lureGroups, HAZARD_TABLE, hazardRequired, hazardLevelFor, clamp, stats, fmt, fmtK, TYPES,
   STAGES, stageRemaining, stageComplete, heldCost, heldTierOf, starCost, boostCost,
   ballPlan, sessionGroups, exportBackup, parseBackup,
   teamDamageSummary, rankOptions, swapCostKk, parseDamage, migrateDamage, parseKk, fmtKk,
-  typesHitBy, rotationTeam, swapCandidates, nextSteps,
+  typesHitBy, matchesElement, rotationTeam, swapCandidates, nextSteps,
   BOOST_BANDS, BOOST_EARLY, BOOST_DIRECT_DEFAULT_PRICE, boostPlan, directBoostStats,
-  STAR_TIERS, starPlan } from "./logic.js?v=20261229k";
+  STAR_TIERS, starPlan } from "./logic.js?v=20261229l";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -754,25 +754,47 @@ function viewTime() {
 const TIER_LABEL = { Mythic: "Mythic", Legendary: "Legendary · Lendário",
   "Ultra Rare": "Ultra Rare", "Super Rare": "Super Rare" };
 function viewTier(q = "") {
+  // Filtro de elemento é efêmero (não persiste no estado/conta), igual à aba.
   const variant = viewTier.variant || "shiny";
-  const list = CATALOG.filter((e) => e.variant === variant
+  const element = viewTier.element || "";
+  const mode = viewTier.elementMode || "bate"; // bate | tipo | ambos
+  if (q) viewTier.q = q; // busca global preservada ao trocar aba/elemento
+  const query = viewTier.q || "";
+  const base = CATALOG.filter((e) => e.variant === variant
     && (variant === "ultimate" || variant === "mega" || e.tier))
-    .filter((e) => !q || entryName(e).toLowerCase().includes(q)
-      || (e.tier || "").toLowerCase().includes(q)
-      || e.types.some((t) => t.toLowerCase().includes(q))
-      || (e.fighting || "").toLowerCase().includes(q))
+    .filter((e) => !query || entryName(e).toLowerCase().includes(query)
+      || (e.tier || "").toLowerCase().includes(query)
+      || e.types.some((t) => t.toLowerCase().includes(query))
+      || (e.fighting || "").toLowerCase().includes(query))
     .sort((a, b) => a.dex - b.dex);
-  const groups = variant === "ultimate"
+  const list = base.filter((e) => matchesElement(e, element, mode));
+  const counts = Object.fromEntries(TYPES.map((t) =>
+    [t, base.filter((e) => matchesElement(e, t, mode)).length]));
+  const groups = (variant === "ultimate"
     ? [{ tier: "Ultimate (indisponível)", items: list }]
     : [...TIER_ORDER.map((t) => ({ tier: t, items: list.filter((e) => e.tier === t) })),
-       { tier: "Sem tier confirmado", items: list.filter((e) => !e.tier) }]
+       { tier: "Sem tier confirmado", items: list.filter((e) => !e.tier) }])
       .filter((g) => g.items.length);
+  const modeLabel = mode === "tipo" ? "pelo tipo" : mode === "ambos" ? "bate ou tipo" : "pelo elemento que bate";
   return `<section class="card">${eyebrow("tier", "Base de tiers")}<div class="row spread"><h2>Tier List</h2>
     <span class="chip">fonte atual · base ${CATALOG_COUNT || CATALOG.length} registros</span></div>
     <div class="row variant-tabs">${[["normal", "Normal"], ["shiny", "★ Shiny"], ["mega", "Mega"], ["ultimate", "Ultimate (indisponível)"]]
       .map(([v, l]) => `<button class="btn small ${variant === v ? "primary" : ""}" data-variant="${v}">${l}</button>`).join("")}</div>
     <p class="muted">Normal e ★Shiny separados; estrela dourada no nome. Sem tier em fonte atual = fora da lista.
     Ultimate separado (indisponível). Selo mostra a fonte de cada ficha.</p>
+    <div class="row spread tier-filter-head"><strong>Elemento</strong>
+      <div class="row variant-tabs" role="group" aria-label="Critério do filtro de elemento">${[["bate", "Que bate"], ["tipo", "Tipo"], ["ambos", "Bate ou tipo"]]
+        .map(([m, l]) => `<button class="btn small ${mode === m ? "primary" : ""}" data-tier-mode="${m}" aria-pressed="${mode === m}">${l}</button>`).join("")}</div></div>
+    <p class="muted">${mode === "bate"
+      ? "Filtrando pelo <strong>elemento que bate</strong> (moveset) — ex.: Mimikyu entra em Fada, não em Fantasma. Onde não há moveset confirmado, vale o tipo e a ficha marca “(pelo tipo)”."
+      : mode === "tipo"
+      ? "Filtrando pelo <strong>tipo</strong> da espécie, não pelo elemento que bate."
+      : "Filtrando por quem <strong>bate ou é do tipo</strong> do elemento."}</p>
+    <div class="el-grid tier-elements">
+      <button class="el-btn ${!element ? "active" : ""}" style="--el:var(--accent)" data-tier-element="" aria-pressed="${!element}">Todos <small>${base.length}</small></button>
+      ${TYPES.map((t) => `<button class="el-btn ${element === t ? "active" : ""}" style="--el:${elColor(t)}" data-tier-element="${esc(t)}" aria-pressed="${element === t}">${esc(t)} <small>${counts[t]}</small></button>`).join("")}
+    </div>
+    <p class="muted tier-count"><strong>${list.length}</strong> Pokémon${element ? ` · ${esc(element)} (${modeLabel})` : ""}${query ? ` · busca “${esc(query)}” <button class="btn small ghost" data-tier-clear-q>limpar busca</button>` : ""}</p>
     ${groups.map((g, i) => `<section class="tier-section">
       <div class="tier-head tier-${Math.min(i, 6)}"><h3>${esc(TIER_LABEL[g.tier] || g.tier)}</h3>
       <span class="chip">${g.items.length} Pokémon</span></div>
@@ -1342,6 +1364,13 @@ function bind() {
     }));
   document.querySelectorAll("[data-variant]").forEach((b) =>
     b.addEventListener("click", () => { viewTier.variant = b.dataset.variant; render(); }));
+  document.querySelectorAll("[data-tier-element]").forEach((b) =>
+    b.addEventListener("click", () => { viewTier.element = b.dataset.tierElement; render(); }));
+  document.querySelectorAll("[data-tier-mode]").forEach((b) =>
+    b.addEventListener("click", () => { viewTier.elementMode = b.dataset.tierMode; render(); }));
+  $("[data-tier-clear-q]")?.addEventListener("click", () => {
+    viewTier.q = ""; const g = $("#globalSearch"); if (g) g.value = ""; render();
+  });
   // Ferramentas
   document.querySelectorAll("[data-hunt-element]").forEach((b) =>
     b.addEventListener("click", () => { huntElement = b.dataset.huntElement; render(); }));

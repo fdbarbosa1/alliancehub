@@ -7,6 +7,16 @@
 
 export const TYPES = ["Normal","Fogo","Água","Elétrico","Planta","Gelo","Lutador","Veneno","Terra","Voador","Psíquico","Inseto","Pedra","Fantasma","Dragão","Sombrio","Aço","Fada"];
 
+// Filtro por elemento da Tier List: critério padrão é o elemento que BATE
+// (moveset/passiva — ex.: Mimikyu bate Fada, tipo Fantasma/Fada; ★Delcatty
+// bate Fada, tipo Normal). "tipo" olha só os tipos da espécie; "ambos", os dois.
+export function matchesElement(entry, element, mode = "bate") {
+  if (!element) return true;
+  const bate = entry?.fighting === element;
+  const tipo = Array.isArray(entry?.types) && entry.types.includes(element);
+  return mode === "tipo" ? tipo : mode === "ambos" ? (bate || tipo) : bate;
+}
+
 // Fraquezas (defensor -> atacantes que batem forte) e resistências, escala PKA.
 const WEAK = {
   Normal:["Lutador"], Fogo:["Água","Terra","Pedra"], Água:["Elétrico","Planta"],

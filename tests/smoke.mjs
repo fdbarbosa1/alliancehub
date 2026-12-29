@@ -529,3 +529,32 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
     "texto antigo sem dados tem que sair");
   console.log("hazard tabela OK — 643k/R2 = H6 faltam 7k, 423k = nenhum, bordas H0/H17");
 }
+
+// Filtro por elemento da Tier List: padrão = elemento que BATE (moveset)
+{
+  const { matchesElement, TYPES: ALL_TYPES } = await import("../public/assets/logic.js");
+  assert.equal(ALL_TYPES.length, 18);
+  const shiny = merged.filter((e) => e.variant === "shiny" && e.tier);
+  const names = (el, mode) => shiny.filter((e) => matchesElement(e, el, mode))
+    .map((e) => "★" + e.name);
+  const fada = names("Fada", "bate");
+  assert.ok(fada.includes("★Mimikyu"), "Fada (bate) tem que mostrar Mimikyu");
+  assert.ok(fada.includes("★Delcatty"), "Fada (bate) tem que mostrar ★Delcatty");
+  assert.ok(!names("Fantasma", "bate").includes("★Mimikyu"),
+    "Fantasma (bate) não pode mostrar Mimikyu");
+  assert.ok(names("Fantasma", "tipo").includes("★Mimikyu"),
+    "Fantasma (tipo) mostra Mimikyu — critério explícito");
+  assert.ok(names("Fantasma", "ambos").includes("★Mimikyu"));
+  assert.ok(!names("Normal", "bate").includes("★Delcatty"));
+  assert.ok(names("Normal", "tipo").includes("★Delcatty"));
+  assert.equal(shiny.filter((e) => matchesElement(e, "", "bate")).length, shiny.length,
+    "Todos = sem filtro");
+  assert.equal(matchesElement(null, "Fada"), false);
+  // UI: chips dos 18 + Todos, critério rotulado, contador, estado efêmero
+  const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
+  for (const needle of ["data-tier-element", "data-tier-mode", "elemento que bate",
+    "Que bate", "Bate ou tipo", "tier-count", "matchesElement(e, element, mode)"])
+    assert.ok(app.includes(needle), "app sem: " + needle);
+  assert.ok(!app.includes("state.tierElement"), "filtro não persiste no estado");
+  console.log(`tier filtro elemento OK — Fada bate ${fada.length} shiny (Mimikyu+Delcatty), Fantasma bate sem Mimikyu`);
+}

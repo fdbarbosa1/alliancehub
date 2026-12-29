@@ -281,6 +281,13 @@ tr:last-child td{border-bottom:none}
 .tier-grid .card{padding:17px;transition:transform .18s var(--ease),border-color .18s var(--ease),box-shadow .18s var(--ease)}
 .tier-grid .card:hover{transform:translateY(-3px);border-color:var(--line-strong);box-shadow:var(--shadow-lift)}
 .variant-tabs{gap:8px;margin:8px 0 4px}
+.tier-filter-head{align-items:center;margin-top:14px}
+.tier-filter-head .variant-tabs{margin:0}
+.tier-elements{margin:8px 0 4px}
+.tier-elements .el-btn{padding:7px 12px;min-height:38px}
+.tier-elements .el-btn small{opacity:.75;font-weight:800}
+.tier-count{margin:6px 0 14px}
+@media (max-width:640px){.tier-elements .el-btn{padding:6px 10px;font-size:.86rem}}
 
 /* ---------- Ferramentas ---------- */
 .toolnav{margin-bottom:16px;gap:8px}
