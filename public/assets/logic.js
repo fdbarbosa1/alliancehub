@@ -352,3 +352,110 @@ export function nextSteps(slot, prices = {}) {
   }
   return steps;
 }
+
+// ---------- Calculadora de boost (própria, 29/12/2026) ----------
+// Faixas até +50: método da wiki oficial; chances médias/máximas de pedras
+// fabricadas e preços de referência são da comunidade (PKA Tools,
+// pkatools.com.br/boost/calculadora, conferido 29/12/2026) — estimativa,
+// preços editáveis. +50→+70: modelo da comunidade, stone direta 1% sobe /
+// 1% regride / 98% mantém, checkpoints +50/+60 (divergência exposta na
+// tela). Acima de +70: sem dados (não importamos explicação não oficial).
+export const BOOST_BANDS = [
+  { from: 16, to: 20, stone: "Enhanced", chance: 20, meanStones: 11.8, maxStones: 36, defaultPrice: 0.55 },
+  { from: 20, to: 25, stone: "Potent", chance: 18, meanStones: 15.4, maxStones: 50, defaultPrice: 0.72 },
+  { from: 25, to: 30, stone: "Advanced", chance: 15, meanStones: 16.4, maxStones: 50, defaultPrice: 0.93 },
+  { from: 30, to: 35, stone: "Fortified", chance: 12, meanStones: 17.5, maxStones: 50, defaultPrice: 1.17 },
+  { from: 35, to: 40, stone: "Supreme", chance: 10, meanStones: 18.3, maxStones: 50, defaultPrice: 1.31 },
+  { from: 40, to: 45, stone: "Celestial", chance: 8, meanStones: 19.2, maxStones: 55, defaultPrice: 1.53 },
+  { from: 45, to: 50, stone: "Mystic", chance: 5, meanStones: 20.6, maxStones: 55, defaultPrice: 1.79 },
+];
+export const BOOST_EARLY = { to: 16, flatKk: 5 }; // +0→+16: estimativa inicial; qtd. de pedras desconhecida
+export const BOOST_DIRECT_DEFAULT_PRICE = 0.01; // kk por stone direta (referência comunidade)
+
+/** Stone direta +50→+70: distribuição exata do modelo 1%/1%/98% com
+ *  checkpoints +50/+60 (cadeia de Markov). Média 50→60 ≈ 5.500 stones,
+ *  batendo com a referência da comunidade. Memoizado por faixa/reserva. */
+const _directMemo = new Map();
+export function directBoostStats(fromBoost, toBoost, reserve = null) {
+  const from = clamp(fromBoost, 50, 70), to = clamp(toBoost, 50, 70);
+  if (to <= from) return null;
+  const key = `${from}:${to}:${reserve ?? ""}`;
+  if (_directMemo.has(key)) return _directMemo.get(key);
+  const floor = from >= 60 ? 60 : 50, n = to - floor;
+  let dist = new Float64Array(n); dist[from - floor] = 1;
+  let cdf = 0, mean = 0, chance = null; const pct = {};
+  for (let t = 1; t <= 600000; t++) {
+    const nd = new Float64Array(n); let absorbed = 0;
+    for (let i = 0; i < n; i++) {
+      const p = dist[i]; if (!p) continue;
+      const lvl = floor + i;
+      nd[i] += p * 0.98;
+      if (lvl + 1 === to) absorbed += p * 0.01; else nd[i + 1] += p * 0.01;
+      nd[Math.max(lvl >= 60 ? 60 : 50, lvl - 1) - floor] += p * 0.01;
+    }
+    cdf += absorbed; mean += t * absorbed;
+    for (const q of [0.1, 0.5, 0.9]) if (pct[q] === undefined && cdf >= q) pct[q] = t;
+    if (reserve !== null && t === reserve) chance = cdf;
+    dist = nd;
+    if (cdf > 0.9995 && (reserve === null || t >= reserve)) break;
+  }
+  if (reserve !== null && chance === null) chance = reserve <= 0 ? 0 : cdf;
+  const out = { mean, p10: pct[0.1], p50: pct[0.5], p90: pct[0.9], chance };
+  _directMemo.set(key, out);
+  return out;
+}
+
+/** Plano de boost atual → alvo. prices = { earlyKk, directKk,
+ *  bandKk: {Enhanced: kk, ...} } — vazio usa a referência da comunidade.
+ *  Faixa parcial escala proporcional (estimativa). Acima de +70 para e
+ *  sinaliza over70 (custo/chance sem dados). */
+export function boostPlan(fromBoost, toBoost, prices = {}) {
+  const from = clamp(fromBoost, 0, 200), toRaw = clamp(toBoost, 0, 200);
+  const to = Math.min(toRaw, 70), over70 = toRaw > 70 || from > 70;
+  const price = (v, dflt) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : dflt; };
+  const segments = [];
+  if (to > from && from < BOOST_EARLY.to) {
+    const segTo = Math.min(to, BOOST_EARLY.to), pts = segTo - from;
+    const cost = price(prices.earlyKk, BOOST_EARLY.flatKk) * pts / BOOST_EARLY.to;
+    segments.push({ from, to: segTo, label: "início", stone: null, source: "estimativa",
+      chance: null, stonesMean: null, stonesMin: null, stonesMax: null,
+      costMean: cost, costMin: cost, costMax: cost });
+  }
+  for (const b of BOOST_BANDS) {
+    const segFrom = Math.max(from, b.from), segTo = Math.min(to, b.to);
+    if (segTo <= segFrom) continue;
+    const frac = (segTo - segFrom) / (b.to - b.from);
+    const unit = price(prices.bandKk?.[b.stone], b.defaultPrice);
+    const mean = b.meanStones * frac, max = Math.ceil(b.maxStones * frac), min = segTo - segFrom;
+    segments.push({ from: segFrom, to: segTo, label: b.stone, stone: b.stone,
+      source: "wiki + comunidade", chance: b.chance, unitKk: unit,
+      stonesMean: mean, stonesMin: min, stonesMax: max,
+      costMean: mean * unit, costMin: min * unit, costMax: max * unit });
+  }
+  let direct = null;
+  if (to > 50 && to > from) {
+    const segFrom = Math.max(from, 50);
+    direct = directBoostStats(segFrom, to);
+    const unit = price(prices.directKk, BOOST_DIRECT_DEFAULT_PRICE);
+    segments.push({ from: segFrom, to, label: "Stone direta", stone: "direta",
+      source: "modelo comunidade", chance: 1, unitKk: unit,
+      stonesMean: direct.mean, stonesMin: direct.p10, stonesMax: null, // sem teto
+      stonesP50: direct.p50, stonesP90: direct.p90,
+      costMean: direct.mean * unit, costMin: direct.p10 * unit, costMax: null,
+      costP90: direct.p90 * unit });
+  }
+  const sum = (k) => segments.reduce((s, x) => s + (x[k] || 0), 0);
+  const crafted = segments.filter((s) => s.stone && s.stone !== "direta");
+  return {
+    from, to, toRaw, over70, segments, direct,
+    stonesCraftedMean: crafted.reduce((s, x) => s + x.stonesMean, 0),
+    stonesDirectMean: direct ? direct.mean : 0,
+    stonesUnknown: segments.some((s) => s.stonesMean === null),
+    stonesMean: sum("stonesMean"),
+    stonesGood: sum("stonesMin"), // sorte boa: mínimo fabricado + p10 direto
+    stonesBad: segments.reduce((s, x) => s + (x.stonesP90 ?? x.stonesMax ?? x.stonesMean ?? 0), 0),
+    costMean: sum("costMean"), costGood: sum("costMin"),
+    costBad: segments.reduce((s, x) => s + (x.costP90 ?? x.costMax ?? x.costMean), 0),
+    costMax: direct ? null : sum("costMax"), // com stone direta não há teto
+  };
+}

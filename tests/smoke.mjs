@@ -317,3 +317,47 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
     assert.ok(app.includes(needle), "app sem: " + needle);
   console.log("rotações OK — 17 times ideais, Fada bate Lutador/Dragão/Sombrio, trocas da rotação, próximos passos held×estrela×boost");
 }
+
+// Calculadora de boost própria (29/12/2026): modelo por faixa, conferido na mão
+{
+  const { boostPlan, directBoostStats, BOOST_BANDS } =
+    await import("../public/assets/logic.js");
+  // Stone direta 1%/1%/98% checkpoints +50/+60: média 50→60 ≈ 5.500
+  // (referência comunidade), 50→70 ≈ 11.000; chance com 11.000 ≈ 59,2%
+  const d60 = directBoostStats(50, 60);
+  assert.ok(Math.abs(d60.mean - 5500) < 30, "média 50→60: " + d60.mean);
+  assert.ok(d60.p10 < d60.p50 && d60.p50 < d60.mean && d60.mean < d60.p90);
+  const d70 = directBoostStats(50, 70, 11000);
+  assert.ok(Math.abs(d70.mean - 11000) < 60, "média 50→70: " + d70.mean);
+  assert.ok(Math.abs(d70.chance - 0.592) < 0.01, "chance 11k: " + d70.chance);
+  assert.equal(directBoostStats(70, 70), null);
+  // 0→50: fabricadas médias somam 119,2; custo = 5 + Σ média×preço ref.
+  const p50 = boostPlan(0, 50);
+  assert.ok(Math.abs(p50.stonesCraftedMean - 119.2) < 0.2);
+  const handCraft = BOOST_BANDS.reduce((s, b) => s + b.meanStones * b.defaultPrice, 0);
+  assert.ok(Math.abs(p50.costMean - (5 + handCraft)) < 0.01);
+  assert.ok(p50.costMax > p50.costMean && p50.costGood < p50.costMean);
+  assert.equal(p50.direct, null);
+  // 0→70: direta entra, sem teto; sorte boa < média < sorte ruim
+  const p70 = boostPlan(0, 70);
+  assert.ok(Math.abs(p70.stonesDirectMean - 11000) < 60);
+  assert.equal(p70.costMax, null, "stone direta não tem teto");
+  assert.ok(p70.costGood < p70.costMean && p70.costMean < p70.costBad);
+  // Faixa parcial escala: 18→20 = 2/4 da Enhanced (11,8×0,5=5,9 stones)
+  const partial = boostPlan(18, 20);
+  assert.equal(partial.segments.length, 1);
+  assert.ok(Math.abs(partial.segments[0].stonesMean - 5.9) < 0.01);
+  // Preço editável manda; vazio = referência
+  assert.ok(Math.abs(boostPlan(50, 60, { directKk: 0.02 }).costMean
+    - d60.mean * 0.02) < 0.01);
+  // Acima de +70: para em +70 e sinaliza sem dados
+  const over = boostPlan(65, 85);
+  assert.equal(over.to, 70); assert.equal(over.over70, true);
+  assert.equal(boostPlan(70, 70).segments.length, 0);
+  // App tem a calculadora ligada ao time e ao craft
+  const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
+  for (const needle of ["Calculadora de boost", "boostPlan(num(bc.from)",
+    "data-boost-slot", "boostApplyMeta", "boostUseCraft", "sem dados"])
+    assert.ok(app.includes(needle), "app sem: " + needle);
+  console.log("boost OK — direta 50→60 ≈5.500 stones, 0→70 sem teto, parcial e >+70 sem dados");
+}

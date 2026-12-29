@@ -434,3 +434,21 @@ dialog .ball{display:block}
 .table-wrap{overflow-x:auto}
 @media(max-width:760px){.badge{display:inline-block;font-size:.72rem;padding:5px 9px}}
 .team-chip.missing{opacity:.75;border-style:dashed}
+
+/* ---------- Calculadora de boost ---------- */
+.boost-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 22px}
+.boost-field{margin:6px 0}
+.boost-inputs{display:flex;gap:12px;align-items:center}
+.boost-inputs input[type="range"]{flex:1;min-height:44px;accent-color:var(--accent);padding:0;border:none;background:none}
+.boost-inputs input[type="number"]{width:84px;flex:none;text-align:center;font-weight:800}
+.boost-hero{margin-top:14px;border:1px solid rgba(255,203,5,.45);border-radius:var(--radius-s);
+  padding:18px;background:linear-gradient(140deg,rgba(255,203,5,.1),rgba(11,17,36,.5))}
+.boost-hero .of{color:var(--muted);margin-left:8px}
+.luck-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.luck{border:1px solid var(--line);border-radius:var(--radius-s);padding:12px;display:grid;gap:2px;text-align:center}
+.luck span{font-size:.8rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.luck b{font-size:1.25rem;font-weight:850;letter-spacing:-.02em}
+.luck small{color:var(--muted)}
+.luck.good{border-color:rgba(61,220,132,.5)} .luck.good b{color:var(--ok)}
+.luck.mid{border-color:rgba(255,203,5,.6)} .luck.bad b{color:#ff9d7a}
+@media(max-width:760px){.luck-row{grid-template-columns:1fr}.luck b{font-size:1.1rem}}

@@ -191,7 +191,7 @@ export function mergeCatalog(entries) {
 }
 export async function loadCatalog() {
   try {
-    const r = await fetch("data/catalog.json?v=20261229f");
+    const r = await fetch("data/catalog.json?v=20261229g");
     if (r.ok) { const j = await r.json(); mergeCatalog(j.entries || j); }
   } catch { /* fica o catálogo curado */ }
   return CATALOG;

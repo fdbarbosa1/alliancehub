@@ -1,9 +1,10 @@
-import { CATALOG, CATALOG_COUNT, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229f";
+import { CATALOG, CATALOG_COUNT, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229g";
 import { multiplier, runeStatus, shardPlan, hazard, lureGroups, clamp, stats, fmt, fmtK, TYPES,
   STAGES, stageRemaining, stageComplete, heldCost, heldTierOf, starCost, boostCost,
   ballPlan, sessionGroups, exportBackup, parseBackup,
   teamDamageSummary, rankOptions, swapCostKk, parseDamage,
-  typesHitBy, rotationTeam, swapCandidates, nextSteps } from "./logic.js?v=20261229f";
+  typesHitBy, rotationTeam, swapCandidates, nextSteps,
+  BOOST_BANDS, BOOST_EARLY, BOOST_DIRECT_DEFAULT_PRICE, boostPlan, directBoostStats } from "./logic.js?v=20261229g";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -25,6 +26,8 @@ const defaultState = () => ({
   hazard: { format: "3x3", damages: ["", "", "", "", "", ""], required: "", rune: 0, precision: "" },
   hazardScenarios: [],     // {name, format, damages, required, rune, precision}
   craft: { fragment: "", items: "", stone: "", qty: 1 },
+  boostCalc: { from: 0, to: 70, count: 1, reserve: "", slot: "",
+    prices: { earlyKk: "", directKk: "", bandKk: {} } }, // vazio = referência comunidade
   quests: [],              // {name, note, done}
   tool: "hunts",
   prices: { heldT1: "", heldT2: "", heldT3: "", heldT4: "", heldT5: "", heldT6: "",
@@ -34,8 +37,15 @@ const defaultState = () => ({
 function normalizeState(raw) {
   const d = defaultState(), s = (raw && typeof raw === "object") ? raw : {};
   const out = { ...d, ...s };
-  for (const k of ["profile", "hazard", "craft", "prices", "ballCounter", "ballCarry", "teamHazard"])
+  for (const k of ["profile", "hazard", "craft", "prices", "ballCounter", "ballCarry", "teamHazard", "boostCalc"])
     out[k] = { ...d[k], ...(s[k] && typeof s[k] === "object" ? s[k] : {}) };
+  out.boostCalc.prices = { ...d.boostCalc.prices,
+    ...(s.boostCalc?.prices && typeof s.boostCalc.prices === "object" ? s.boostCalc.prices : {}) };
+  out.boostCalc.prices.bandKk = (out.boostCalc.prices.bandKk
+    && typeof out.boostCalc.prices.bandKk === "object") ? out.boostCalc.prices.bandKk : {};
+  out.boostCalc.from = clamp(out.boostCalc.from, 0, 100);
+  out.boostCalc.to = clamp(out.boostCalc.to, 0, 100);
+  out.boostCalc.count = clamp(out.boostCalc.count, 1, 6);
   out.hazard.damages = Array.from({ length: 6 }, (_, i) => s.hazard?.damages?.[i] ?? "");
   out.team = Array.from({ length: 6 }, (_, i) => ({ ...slotDefault(), ...(s.team?.[i] || {}) }));
   for (const k of ["sessions", "ballLogs", "hazardScenarios", "quests"])
@@ -124,6 +134,7 @@ const ICONS = {
   hazard: '<path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/>',
   balls: '<circle cx="12" cy="12" r="9"/><path d="M3.5 9.5h17M3.5 14.5h17"/><circle cx="12" cy="12" r="2.6"/>',
   craft: '<path d="m14 5 5 5L8.5 20.5a2.1 2.1 0 0 1-3-3z"/><path d="m12.5 6.5 5 5"/>',
+  boost: '<path d="M5 17l7-7 7 7"/><path d="M5 11l7-7 7 7"/>',
   quests: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-3-2.2L13 21l-3-2.2L7 21l-3-2.2V4a1 1 0 0 1 2-1z" transform="translate(1 0)"/><path d="M9 8h6M9 12h6"/>',
   precos: '<path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="8" cy="8" r="1.8"/>',
   links: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
@@ -234,7 +245,7 @@ $("#resetBtn").addEventListener("click", async () => {
 const TABS = [["inicio", "Início"], ["pokelogs", "Pokélogs"], ["time", "Meu time"],
   ["tier", "Tier List"], ["sessoes", "Sessões de hunt"], ["ferramentas", "Ferramentas"]];
 const TOOLS = [["hunts", "Hunts por elemento"], ["rotacoes", "Rotações · Hunt Finder"],
-  ["hazard", "Dano & Hazard"], ["balls", "Balls & médias"], ["craft", "Craft de boost"],
+  ["hazard", "Dano & Hazard"], ["balls", "Balls & médias"], ["boost", "Calculadora de boost"], ["craft", "Craft de boost"],
   ["quests", "Quests"], ["precos", "Preços do servidor"], ["links", "Links"], ["backup", "Backup"]];
 function renderNav() {
   $("#mainNav").innerHTML = TABS.map(([id, label]) =>
@@ -302,7 +313,7 @@ function viewInicio() {
   const hz3 = hazard(damages, "3x3", 0), hz2 = hazard(damages, "2x2x2", 0);
   const pct = r.cost ? Math.min(100, num(p.balance) / r.cost * 100) : 100;
   const toolDesc = { hunts: "quem apanha 2×/1,5×", rotacoes: "Hunt Finder completo",
-    hazard: "6 danos, lure fraco manda", balls: "contador e médias", craft: "custo do boost" };
+    hazard: "6 danos, lure fraco manda", balls: "contador e médias", boost: "custo até +70, sem enrolação", craft: "receita do dia" };
   return `<div class="home-grid">
     <section class="card">${eyebrow("inicio", "Personagem")}
       <h2>${p.char ? esc(p.char) : "Seu char"}</h2>
@@ -844,6 +855,98 @@ function toolBalls() {
           <button class="btn small ghost" data-del-ball="${i}">apagar</button></div>`; }).join("")}`
       : '<div class="empty">Sem registros seus ainda.</div>'}`;
 }
+
+// Calculadora de boost própria: atual → alvo e pronto. Modelo por faixa em
+// logic.js (wiki até +50, comunidade +50→+70, acima sem dados).
+function boostResultHtml() {
+  const bc = state.boostCalc, count = clamp(bc.count, 1, 6);
+  const plan = boostPlan(num(bc.from), num(bc.to), bc.prices);
+  if (plan.to <= plan.from)
+    return `<div class="empty">Escolha um alvo maior que o boost atual${plan.over70 ? " — acima de +70 é <strong>sem dados</strong>" : ""}.</div>`;
+  const reserve = num(bc.reserve);
+  const direct = plan.direct && reserve > 0
+    ? directBoostStats(Math.max(plan.from, 50), plan.to, reserve) : null;
+  const segRow = (x) => `<tr><td>+${x.from} → +${x.to} ${esc(x.label)}</td>
+    <td>${x.chance ? x.chance + "%" : "—"}</td>
+    <td>${x.stonesMean === null ? "sem dados" : fmt(x.stonesMean)}</td>
+    <td>${x.stonesMax === null && x.stone ? "∞" : x.stonesMax === null ? "—" : fmt(x.stonesMax)}</td>
+    <td>${kk(x.costMean)}</td><td><span class="chip">${esc(x.source)}</span></td></tr>`;
+  return `<div class="boost-hero">
+      <div><span class="big">${kk(plan.costMean * count)}</span>
+        <span class="of">custo médio${count > 1 ? ` · ${count} Pokémon` : ""} · +${plan.from} → +${plan.to}</span></div>
+      <div class="stat-row">
+        <div class="stat"><b>${fmt(plan.stonesMean * count)}</b><span>stones esperadas${plan.stonesUnknown ? " (sem contar +0→+16)" : ""}</span></div>
+        ${plan.stonesCraftedMean ? `<div class="stat"><b>${fmt(plan.stonesCraftedMean * count)}</b><span>fabricadas</span></div>` : ""}
+        ${plan.stonesDirectMean ? `<div class="stat"><b>${fmt(plan.stonesDirectMean * count)}</b><span>diretas (+50→+70)</span></div>` : ""}
+      </div>
+      <div class="luck-row">
+        <div class="luck good"><span>Sorte boa</span><b>${kk(plan.costGood * count)}</b><small>${fmt(plan.stonesGood * count)} stones</small></div>
+        <div class="luck mid"><span>Média</span><b>${kk(plan.costMean * count)}</b><small>${fmt(plan.stonesMean * count)} stones</small></div>
+        <div class="luck bad"><span>Sorte ruim</span><b>${kk(plan.costBad * count)}</b><small>${fmt(plan.stonesBad * count)} stones</small></div>
+      </div>
+      <p class="muted">Sorte boa/ruim: mínimo–teto das fabricadas e percentis 10/90 da stone direta.
+      ${plan.direct ? "Stone direta <strong>não tem teto</strong> — o máximo teórico é ilimitado." : `Teto das fabricadas: <strong>${kk(plan.costMax * count)}</strong>.`}
+      ${plan.over70 ? " Acima de +70: <strong>sem dados</strong> — cálculo para em +70." : ""}</p>
+      ${direct ? `<p>Com <strong>${fmt(reserve)}</strong> stones diretas guardadas: <strong>${(direct.chance * 100).toFixed(1).replace(".", ",")}%</strong>
+        de bater +${plan.to} (a partir de +${Math.max(plan.from, 50)}). Reserva não é garantia.</p>` : ""}
+      <details><summary>Detalhe por faixa</summary>
+        <div class="table-wrap"><table>
+          <tr><th>Faixa</th><th>Chance</th><th>Stones média</th><th>Máx.</th><th>Custo médio</th><th>Fonte</th></tr>
+          ${plan.segments.map(segRow).join("")}
+        </table></div>
+        <p class="muted">Até +50: método da wiki oficial; chances, médias e preços de referência da
+        comunidade (PKA Tools, 29/12/2026) — estimativa, edite os preços abaixo.
+        +50→+70: modelo da comunidade, stone direta 1% sobe / 1% regride / 98% mantém,
+        checkpoints +50/+60. Acima de +70: sem dados.</p>
+      </details>
+    </div>`;
+}
+function toolBoost() {
+  const bc = state.boostCalc, team = teamEntries();
+  const craftCost = num(state.craft.fragment) + num(state.craft.items) + num(state.craft.stone);
+  const slider = (field, label) => `<label class="boost-field">${label}
+    <span class="boost-inputs"><input type="range" id="boost-${field}" min="0" max="100" step="1" value="${num(bc[field])}"
+      aria-label="${label} (slider)">
+    <input data-bind="boostCalc.${field}" type="number" min="0" max="100" value="${esc(bc[field])}" aria-label="${label}"></span></label>`;
+  return `<h2>Calculadora de boost</h2>
+    <p class="muted">Boost atual → alvo e pronto: custo médio, stones e faixa de sorte.
+    Acima de +70: <strong>sem dados</strong>.</p>
+    ${team.length ? `<div class="row">${team.map((t) =>
+      `<button class="btn small ${String(bc.slot) === String(t.i) ? "primary" : ""}" data-boost-slot="${t.i}">
+        ${spriteImg(t.entry)} ${esc(entryName(t.entry))} · +${num(t.slot.boost)}</button>`).join("")}</div>
+      <p class="muted">Toque num membro pra puxar o boost atual dele.</p>` : ""}
+    <div class="boost-controls">
+      ${slider("from", "Boost atual")}${slider("to", "Boost alvo")}
+    </div>
+    <div class="row">
+      ${[["+10", "rel"], ["+50", 50], ["+60", 60], ["+70", 70]].map(([l, v]) =>
+        `<button class="btn small" data-boost-shortcut="${v}">${l}</button>`).join("")}
+      <label>Pokémon <select data-bind="boostCalc.count">${[1,2,3,4,5,6].map((n) =>
+        `<option value="${n}" ${clamp(bc.count,1,6) === n ? "selected" : ""}>${n}${n === 6 ? " (time)" : ""}</option>`).join("")}</select></label>
+      <label>Stones diretas guardadas <input data-bind="boostCalc.reserve" type="number" min="0" max="1000000"
+        value="${esc(bc.reserve)}" placeholder="ex.: 11000"></label>
+    </div>
+    <div id="boostResult">${boostResultHtml()}</div>
+    ${bc.slot !== "" && state.team[+bc.slot]?.name ? `<div class="row">
+      <button class="btn primary" id="boostApplyMeta">Aplicar meta +${num(bc.to)} em ${esc(state.team[+bc.slot].name)}</button>
+      <span class="muted" id="boostApplyMsg"></span></div>` : ""}
+    <details><summary>Preços (estimativa — edite pro seu servidor)</summary>
+      <div class="row">
+        <label>+0→+16 total (kk) <input data-bind="boostCalc.prices.earlyKk" type="number" min="0" step="0.01"
+          value="${esc(bc.prices.earlyKk)}" placeholder="${BOOST_EARLY.flatKk}"></label>
+        <label>Stone direta (kk) <input data-bind="boostCalc.prices.directKk" type="number" min="0" step="0.001"
+          value="${esc(bc.prices.directKk)}" placeholder="${BOOST_DIRECT_DEFAULT_PRICE}"></label>
+        ${BOOST_BANDS.map((b) => `<label>${b.stone} +${b.from}→+${b.to} (kk)
+          <input data-bind="boostCalc.prices.bandKk.${b.stone}" type="number" min="0" step="0.01"
+          value="${esc(bc.prices.bandKk[b.stone] ?? "")}" placeholder="${String(b.defaultPrice).replace(".", ",")}"></label>`).join("")}
+      </div>
+      <p class="muted">Vazio = referência da comunidade (PKA Tools, 29/12/2026), não é preço confirmado.
+      ${craftCost > 0 ? `Seu craft sai <strong>${kk(craftCost)}</strong>/boost —
+        <button class="btn small ghost" id="boostUseCraft">usar como preço da stone direta</button>` :
+        `Monte sua receita em <button class="btn small ghost" data-tool="craft">Craft de boost</button> pra comparar.`}</p>
+    </details>`;
+}
+
 function toolCraft() {
   const craftCost = num(state.craft.fragment) + num(state.craft.items) + num(state.craft.stone);
   return `<h2>Craft de boost</h2>
@@ -911,7 +1014,7 @@ function toolBackup() {
 }
 function viewFerramentas() {
   const panels = { hunts: toolHunts, rotacoes: toolRotacoes, hazard: toolHazard,
-    balls: toolBalls, craft: toolCraft, quests: toolQuests, precos: toolPrecos,
+    balls: toolBalls, boost: toolBoost, craft: toolCraft, quests: toolQuests, precos: toolPrecos,
     links: toolLinks, backup: toolBackup };
   if (!panels[state.tool]) state.tool = "hunts";
   return `<div class="row toolnav">${TOOLS.map(([id, l]) =>
@@ -1084,6 +1187,46 @@ function bind() {
     c.addEventListener("change", () => { state.quests[+c.dataset.quest].done = c.checked; persist(); render(); }));
   document.querySelectorAll("[data-del-quest]").forEach((b) =>
     b.addEventListener("click", () => { state.quests.splice(+b.dataset.delQuest, 1); persist(); render(); }));
+
+  // Calculadora de boost: slider atualiza o resultado ao vivo, sem re-render
+  for (const field of ["from", "to"]) {
+    const range = $("#boost-" + field);
+    range?.addEventListener("input", () => {
+      state.boostCalc[field] = clamp(range.value, 0, 100);
+      const numInput = document.querySelector(`[data-bind="boostCalc.${field}"]`);
+      if (numInput) numInput.value = state.boostCalc[field];
+      const box = $("#boostResult"); if (box) box.innerHTML = boostResultHtml();
+    });
+    range?.addEventListener("change", () => { persist(); render(); });
+  }
+  document.querySelectorAll("[data-boost-shortcut]").forEach((b) =>
+    b.addEventListener("click", () => {
+      state.boostCalc.to = b.dataset.boostShortcut === "rel"
+        ? clamp(num(state.boostCalc.from) + 10, 0, 100) : +b.dataset.boostShortcut;
+      persist(); render();
+    }));
+  document.querySelectorAll("[data-boost-slot]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const i = +b.dataset.boostSlot;
+      state.boostCalc.slot = i;
+      state.boostCalc.from = clamp(state.team[i].boost, 0, 100);
+      if (num(state.boostCalc.to) <= num(state.boostCalc.from))
+        state.boostCalc.to = clamp(num(state.boostCalc.from) + 10, 0, 100);
+      persist(); render();
+    }));
+  $("#boostApplyMeta")?.addEventListener("click", () => {
+    const i = +state.boostCalc.slot;
+    if (!state.team[i]) return;
+    state.team[i].targetBoost = clamp(state.boostCalc.to, 0, 100);
+    persist();
+    const msg = $("#boostApplyMsg");
+    if (msg) msg.textContent = `Meta +${state.team[i].targetBoost} salva no slot ✓ (veja em Meu time)`;
+  });
+  $("#boostUseCraft")?.addEventListener("click", () => {
+    state.boostCalc.prices.directKk =
+      num(state.craft.fragment) + num(state.craft.items) + num(state.craft.stone);
+    persist(); render();
+  });
   // Sessões
   const preview = () => {
     const min = num($("#sMin")?.value), bal = num($("#sBal")?.value), xp = num($("#sXp")?.value);
