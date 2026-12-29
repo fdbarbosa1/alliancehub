@@ -1,11 +1,11 @@
-import { CATALOG, CATALOG_COUNT, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229h";
+import { CATALOG, CATALOG_COUNT, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229i";
 import { multiplier, runeStatus, shardPlan, hazard, lureGroups, clamp, stats, fmt, fmtK, TYPES,
   STAGES, stageRemaining, stageComplete, heldCost, heldTierOf, starCost, boostCost,
   ballPlan, sessionGroups, exportBackup, parseBackup,
-  teamDamageSummary, rankOptions, swapCostKk, parseDamage,
+  teamDamageSummary, rankOptions, swapCostKk, parseDamage, migrateDamage, parseKk, fmtKk,
   typesHitBy, rotationTeam, swapCandidates, nextSteps,
   BOOST_BANDS, BOOST_EARLY, BOOST_DIRECT_DEFAULT_PRICE, boostPlan, directBoostStats,
-  STAR_TIERS, starPlan } from "./logic.js?v=20261229h";
+  STAR_TIERS, starPlan } from "./logic.js?v=20261229i";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -71,9 +71,31 @@ function normalizeState(raw) {
   out.hazardScenarios = out.hazardScenarios.filter((x) => x && typeof x === "object")
     .map((x) => ({ name: String(x.name || "Cenário").slice(0, 60),
       format: x.format === "2x2x2" ? "2x2x2" : "3x3",
-      damages: Array.from({ length: 6 }, (_, i) => clamp(x.damages?.[i], 0, 1e12)),
-      required: clamp(x.required, 0, 1e12), rune: clamp(x.rune, 0, 5),
+      damages: Array.from({ length: 6 }, (_, i) => x.damages?.[i] ?? 0),
+      required: x.required ?? 0, rune: clamp(x.rune, 0, 5),
       precision: clamp(x.precision, 0, 100) }));
+  // Dano salvo antigo misturava milhares com número cheio (213 ao lado de
+  // 213000 — print 29/12/2026): < 10.000 é lido em k. Preço salvo já era
+  // em kk (30 = 30kk) e NÃO muda de unidade.
+  for (const slot of out.team) slot.damage = migrateDamage(slot.damage) || "";
+  out.teamHazard.required = migrateDamage(out.teamHazard.required) || "";
+  out.hazard.damages = out.hazard.damages.map((d) => migrateDamage(d) || "");
+  out.hazard.required = migrateDamage(out.hazard.required) || "";
+  for (const sc of out.hazardScenarios) {
+    sc.damages = sc.damages.map((d) => migrateDamage(d));
+    sc.required = migrateDamage(sc.required);
+  }
+  // Preço salvo como texto ("30kk", "470k") vira número em kk; número
+  // salvo já era kk e fica igual (30 continua 30kk, nunca vira 30).
+  const sanitizeKk = (obj, keys) => { for (const k of keys)
+    if (typeof obj[k] === "string" && obj[k].trim()) obj[k] = parseKk(obj[k]) ?? ""; };
+  sanitizeKk(out.prices, Object.keys(out.prices).filter((k) => k !== "starDiamonds"));
+  sanitizeKk(out.craft, ["fragment", "items", "stone"]);
+  sanitizeKk(out.boostCalc.prices, ["earlyKk", "directKk"]);
+  sanitizeKk(out.boostCalc.prices.bandKk, Object.keys(out.boostCalc.prices.bandKk));
+  sanitizeKk(out.starCalc, ["copyKk"]);
+  if (typeof out.shardPrice === "string" && out.shardPrice.trim())
+    out.shardPrice = parseKk(out.shardPrice) ?? "";
   // Rota antiga agrupada (Eevee·Meowth·Rattata num id só) -> logs individuais.
   const ROUTE_SPLIT = { "eevee-meowth-rattata": ["eevee", "meowth", "rattata"],
     "pidgey-spearow": ["pidgey", "spearow"],
@@ -125,8 +147,9 @@ const findByName = (name) => {
   return CATALOG.find((e) => e.variant === "shiny" && e.name.toLowerCase() === q)
     || CATALOG.find((e) => e.name.toLowerCase() === q);
 };
-const kk = (v) => v === null || v === undefined ? "sem dados"
-  : Number(v).toFixed(2).replace(".", ",") + "kk";
+// Valores sempre em k/kk (1k = 1.000, 1kk = 1.000.000): 30kk, 470k, 10k.
+const kk = fmtKk;
+const kkVal = (v) => (v === "" || v === null || v === undefined || !num(v) ? "" : fmtKk(num(v)));
 
 // ---------- Identidade visual: ícones e cores ----------
 const ICONS = {
@@ -395,7 +418,7 @@ function viewPokelogs() {
          (≈+${fmt(plan.estimatedPoints)} pts, estimativa) · comprar <strong>${plan.toBuy}</strong> descontando o estoque.</p>
       <div class="row">
         <label>Estoque de shards <input data-bind="shardStock" type="number" min="0" max="10000" value="${esc(state.shardStock)}"></label>
-        <label>Preço da shard (kk) <input data-bind="shardPrice" type="number" min="0" step="0.01" value="${esc(state.shardPrice)}" placeholder="estimativa"></label>
+        <label>Preço da shard (k/kk) <input data-bind="shardPrice" inputmode="decimal" value="${kkVal(state.shardPrice)}" placeholder="ex.: 2kk"></label>
       </div>
       ${state.shardPrice ? `<p>Custo estimado: <strong>${kk(plan.toBuy * num(state.shardPrice))}</strong> <span class="chip">estimativa</span></p>` : ""}
       <p class="muted">Antes de farmar: confirme Shiny Buff 100% + Pokélog Boost ligados.</p>
@@ -569,13 +592,13 @@ function viewTime() {
       <div class="picker-results" id="picker-${i}" hidden></div>
       <details ${entry ? "" : "open"}><summary>Editar dano, held, estrela e boost</summary>
         <div class="row">
-          <label>Dano dummy (final, com held) <input data-team="${i}" data-field="damage" inputmode="decimal" value="${s.damage ? fmt(num(s.damage)) : ""}" placeholder="214.300 ou 214,3k"></label>
+          <label>Dano dummy (k/kk, final com held) <input data-team="${i}" data-field="damage" inputmode="decimal" value="${s.damage ? fmtK(num(s.damage)) : ""}" placeholder="ex.: 213k"></label>
           <label>Held atual <input data-team="${i}" data-field="held" list="heldList" value="${esc(s.held)}" maxlength="30"></label>
           <label>Estrelas <input data-team="${i}" data-field="star" type="number" min="0" max="5" value="${esc(s.star)}"></label>
           <label>Boost <input data-team="${i}" data-field="boost" type="number" min="0" max="100" value="${esc(s.boost)}"></label>
         </div>
         <p class="muted">Dano do dummy já é o final com o held colocado e sem a runa — held não soma de novo.
-        Pode digitar 214300, 214.300 ou 214,3k.</p>
+        Pode digitar 213, 213k, 213.000 ou 0,213kk — 1k = 1.000, 1kk = 1.000.000.</p>
       </details>
       <details><summary>Meta de melhoria</summary><div class="row">
         <label>Held alvo (tier) <input data-team="${i}" data-field="targetHeld" type="number" min="0" max="6" value="${esc(s.targetHeld)}" placeholder="5"></label>
@@ -629,7 +652,7 @@ function viewTime() {
       <p class="muted">Ordem dos slots = ordem dos lures (↑↓ nos slots pra balancear).
       O lure mais fraco manda. Dano do dummy já é final com held, sem runa.</p>
       <label>Dano exigido por lure (Hazard alvo)
-        <input data-bind="teamHazard.required" inputmode="decimal" value="${state.teamHazard?.required ? fmt(num(state.teamHazard.required)) : ""}" placeholder="ex.: 652.000 ou 652k"></label>
+        <input data-bind="teamHazard.required" inputmode="decimal" value="${state.teamHazard?.required ? fmtK(num(state.teamHazard.required)) : ""}" placeholder="ex.: 652k"></label>
       ${summary.filledCount ? hzByFormat.map(lureHtml).join("")
         : '<p class="muted">Preencha o dano do dummy nos slots para ver os lures.</p>'}
       ${required ? "" : '<p class="muted">Tabela oficial de dano por nível de Hazard: <strong>sem dados aqui</strong> — informe o exigido do seu alvo para ver fecha/falta por lure.</p>'}
@@ -723,8 +746,8 @@ function viewSessoes() {
       <div class="row">
         <label>Hunt <input id="sHunt" maxlength="60"></label>
         <label>Minutos <input id="sMin" type="number" min="1" max="10080"></label>
-        <label>Balance <input id="sBal" type="number" min="0"></label>
-        <label>XP <input id="sXp" type="number" min="0"></label>
+        <label>Balance (k/kk) <input id="sBal" inputmode="decimal" placeholder="ex.: 2kk"></label>
+        <label>XP (k/kk) <input id="sXp" inputmode="decimal" placeholder="ex.: 1200k"></label>
       </div>
       <p id="sessionPreview" class="muted"></p>
       <button class="btn primary" id="addSession">Registrar sessão</button>
@@ -808,14 +831,14 @@ function toolHazard() {
   return `<h2>Dano &amp; Hazard (bruto)</h2>
     <p class="muted">Manual e separado do Meu time — nada aqui importa nem altera seu time.
     Sempre 6 danos; 3x3 = 3+3, 2x2x2 = 2+2+2; o lure mais fraco manda.
-    Dano do dummy já é final com held, sem runa. Runa/precisão ficam só
+    Dano do dummy já é final com held, sem runa. Unidade: 1k = 1.000, 1kk = 1.000.000 (213, 213k e 213.000 são o mesmo dano). Runa/precisão ficam só
     registradas no cenário — informe o dano exigido já considerando as duas.</p>
     <div class="row"><label>Formato <select data-bind="hazard.format">
       ${["3x3", "2x2x2"].map((f) => `<option ${hz.format === f ? "selected" : ""}>${f}</option>`).join("")}</select></label>
-      <label>Dano exigido por lure <input data-bind="hazard.required" inputmode="decimal" value="${hz.required ? fmt(num(hz.required)) : ""}" placeholder="ex.: 652.000 ou 652k"></label>
+      <label>Dano exigido por lure (k/kk) <input data-bind="hazard.required" inputmode="decimal" value="${hz.required ? fmtK(num(hz.required)) : ""}" placeholder="ex.: 652k"></label>
       <label>Runa <input data-bind="hazard.rune" type="number" min="0" max="5" value="${esc(hz.rune)}"></label>
       <label>Precisão <input data-bind="hazard.precision" type="number" min="0" max="100" value="${esc(hz.precision)}"></label></div>
-    <div class="row">${hz.damages.map((d, i) => `<label>Dano ${i + 1} <input data-hazard-damage="${i}" inputmode="decimal" value="${d ? fmt(num(d)) : ""}" placeholder="214.300 ou 214,3k"></label>`).join("")}</div>
+    <div class="row">${hz.damages.map((d, i) => `<label>Dano ${i + 1} (k/kk) <input data-hazard-damage="${i}" inputmode="decimal" value="${d ? fmtK(num(d)) : ""}" placeholder="ex.: 213k"></label>`).join("")}</div>
     <p>Lures: <strong>${res.lures.map(fmtK).join(" · ")}</strong> · mais fraco <strong>${fmtK(res.weakest)}</strong></p>
     ${res.closes === null
       ? '<p class="muted">Informe o dano exigido do Hazard alvo (tabela oficial por nível: sem dados aqui — não inventamos).</p>'
@@ -946,15 +969,15 @@ function toolBoost() {
       <span class="muted" id="boostApplyMsg"></span></div>` : ""}
     <details><summary>Preços (estimativa — edite pro seu servidor)</summary>
       <div class="row">
-        <label>+0→+16 total (kk) <input data-bind="boostCalc.prices.earlyKk" type="number" min="0" step="0.01"
-          value="${esc(bc.prices.earlyKk)}" placeholder="${BOOST_EARLY.flatKk}"></label>
-        <label>Stone direta (kk) <input data-bind="boostCalc.prices.directKk" type="number" min="0" step="0.001"
-          value="${esc(bc.prices.directKk)}" placeholder="${BOOST_DIRECT_DEFAULT_PRICE}"></label>
-        ${BOOST_BANDS.map((b) => `<label>${b.stone} +${b.from}→+${b.to} (kk)
-          <input data-bind="boostCalc.prices.bandKk.${b.stone}" type="number" min="0" step="0.01"
-          value="${esc(bc.prices.bandKk[b.stone] ?? "")}" placeholder="${String(b.defaultPrice).replace(".", ",")}"></label>`).join("")}
+        <label>+0→+16 total (k/kk) <input data-bind="boostCalc.prices.earlyKk" inputmode="decimal"
+          value="${kkVal(bc.prices.earlyKk)}" placeholder="${fmtKk(BOOST_EARLY.flatKk)} (referência)"></label>
+        <label>Stone direta (k/kk) <input data-bind="boostCalc.prices.directKk" inputmode="decimal"
+          value="${kkVal(bc.prices.directKk)}" placeholder="${fmtKk(BOOST_DIRECT_DEFAULT_PRICE)} (referência)"></label>
+        ${BOOST_BANDS.map((b) => `<label>${b.stone} +${b.from}→+${b.to} (k/kk)
+          <input data-bind="boostCalc.prices.bandKk.${b.stone}" inputmode="decimal"
+          value="${kkVal(bc.prices.bandKk[b.stone])}" placeholder="${fmtKk(b.defaultPrice)} (referência)"></label>`).join("")}
       </div>
-      <p class="muted">Vazio = referência da comunidade (PKA Tools, 29/12/2026), não é preço confirmado.
+      <p class="muted">Vazio = referência da comunidade (PKA Tools, 29/12/2026), não é preço confirmado. Unidade k/kk: 1k = 1.000, 1kk = 1.000.000.
       ${craftCost > 0 ? `Seu craft sai <strong>${kk(craftCost)}</strong>/boost —
         <button class="btn small ghost" id="boostUseCraft">usar como preço da stone direta</button>` :
         `Monte sua receita em <button class="btn small ghost" data-tool="craft">Craft de boost</button> pra comparar.`}</p>
@@ -1053,10 +1076,10 @@ function toolEstrelas() {
       <span class="muted" id="starApplyMsg"></span></div>` : ""}
     <details><summary>Preços (estimativa — edite pro seu servidor)</summary>
       <div class="row">
-        <label>Diamond (kk) <input data-bind="prices.diamond" type="number" min="0" step="0.01"
-          value="${esc(state.prices.diamond)}" placeholder="ex.: 0,47"></label>
-        <label>Cópia igual (kk) <input data-bind="starCalc.copyKk" type="number" min="0" step="0.01"
-          value="${esc(sc.copyKk)}" placeholder="vazio = fora do total"></label>
+        <label>Diamond (k/kk) <input data-bind="prices.diamond" inputmode="decimal"
+          value="${kkVal(state.prices.diamond)}" placeholder="ex.: 470k ou 0,47kk"></label>
+        <label>Cópia igual (k/kk) <input data-bind="starCalc.copyKk" inputmode="decimal"
+          value="${kkVal(sc.copyKk)}" placeholder="ex.: 5kk · vazio = fora do total"></label>
       </div>
       <p class="muted">Valor do Diamond é o mesmo de <button class="btn small ghost" data-tool="precos">Preços do servidor</button>.
       Custo base por tier vem do Star Lab e não é editável aqui.</p>
@@ -1068,9 +1091,9 @@ function toolCraft() {
   return `<h2>Craft de boost</h2>
     <p class="muted">Receita do dia: Fragment + 3 itens + Stone. Preços são seus, do seu servidor.</p>
     <div class="row">
-      <label>Fragment (kk) <input data-bind="craft.fragment" type="number" min="0" step="0.01" value="${esc(state.craft.fragment)}"></label>
-      <label>3 itens (kk) <input data-bind="craft.items" type="number" min="0" step="0.01" value="${esc(state.craft.items)}"></label>
-      <label>Stone (kk) <input data-bind="craft.stone" type="number" min="0" step="0.01" value="${esc(state.craft.stone)}"></label>
+      <label>Fragment (k/kk) <input data-bind="craft.fragment" inputmode="decimal" value="${kkVal(state.craft.fragment)}" placeholder="ex.: 1,4kk"></label>
+      <label>3 itens (k/kk) <input data-bind="craft.items" inputmode="decimal" value="${kkVal(state.craft.items)}" placeholder="ex.: 900k"></label>
+      <label>Stone (k/kk) <input data-bind="craft.stone" inputmode="decimal" value="${kkVal(state.craft.stone)}" placeholder="ex.: 10k"></label>
       <label>Quantidade de boosts <input data-bind="craft.qty" type="number" min="1" max="10000" value="${esc(state.craft.qty)}"></label>
     </div>
     <p>Custo por boost <strong>${kk(craftCost)}</strong> · lote <strong>${kk(craftCost * Math.max(1, num(state.craft.qty)))}</strong>
@@ -1092,16 +1115,16 @@ function toolQuests() {
 }
 function toolPrecos() {
   const held = [1,2,3,4,5,6].map((t) =>
-    `<label>Held Attack T${t} (kk) <input data-bind="prices.heldT${t}" type="number" min="0" step="0.01" value="${esc(state.prices["heldT" + t])}"></label>`).join("");
+    `<label>Held Attack T${t} (k/kk) <input data-bind="prices.heldT${t}" inputmode="decimal" value="${kkVal(state.prices["heldT" + t])}" placeholder="ex.: 30kk"></label>`).join("");
   return `<h2>Preços do seu servidor</h2>
-    <p class="muted">Editável por servidor; nada aqui é preço confirmado — tudo que usa esses valores sai marcado como estimativa.</p>
+    <p class="muted">Editável por servidor; nada aqui é preço confirmado — tudo que usa esses valores sai marcado como estimativa. Unidade: 1k = 1.000, 1kk = 1.000.000 — pode digitar 30, 30kk ou 30000k, é o mesmo preço.</p>
     <div class="row">${held}</div>
     <div class="row">
-      <label>Diamond (kk) <input data-bind="prices.diamond" type="number" min="0" step="0.01" value="${esc(state.prices.diamond)}"></label>
-      <label>Ball (kk) <input data-bind="prices.ball" type="number" min="0" step="0.001" value="${esc(state.prices.ball)}"></label>
+      <label>Diamond (k/kk) <input data-bind="prices.diamond" inputmode="decimal" value="${kkVal(state.prices.diamond)}" placeholder="ex.: 470k ou 0,47kk"></label>
+      <label>Ball (k/kk) <input data-bind="prices.ball" inputmode="decimal" value="${kkVal(state.prices.ball)}" placeholder="ex.: 10k"></label>
       <label>Estrela: Diamonds/estrela <input data-bind="prices.starDiamonds" type="number" min="0" step="1" value="${esc(state.prices.starDiamonds)}"></label>
-      <label>Estrela: kk/estrela <input data-bind="prices.starKk" type="number" min="0" step="0.01" value="${esc(state.prices.starKk)}"></label>
-      <label>Boost: kk/ponto <input data-bind="prices.boostKk" type="number" min="0" step="0.001" value="${esc(state.prices.boostKk)}"></label>
+      <label>Estrela: cash/estrela (k/kk) <input data-bind="prices.starKk" inputmode="decimal" value="${kkVal(state.prices.starKk)}" placeholder="ex.: 5kk"></label>
+      <label>Boost: valor/ponto (k/kk) <input data-bind="prices.boostKk" inputmode="decimal" value="${kkVal(state.prices.boostKk)}" placeholder="ex.: 100k"></label>
     </div>
     <p class="muted">Held é sequencial, sem revenda e sem pular tier (T4→T6 soma T5+T6).
     Estrelar custa Diamonds <strong>mais</strong> kk. Boost acima de +70: sem dados.</p>`;
@@ -1159,8 +1182,14 @@ function bind() {
   document.querySelectorAll("[data-bind]").forEach((input) =>
     input.addEventListener("change", () => {
       const path = input.dataset.bind;
-      // Dano exigido aceita 652.000 / 652k (parseDamage), resto como antes.
+      // Dano exigido em k/kk (652, 652k, 652.000); preço em k/kk com
+      // unidade interna kk (30, 30kk e 30000k são o mesmo preço).
+      const isKkPrice = path === "shardPrice" || path === "starCalc.copyKk"
+        || path.startsWith("boostCalc.prices.")
+        || (path.startsWith("craft.") && path !== "craft.qty")
+        || (path.startsWith("prices.") && path !== "prices.starDiamonds");
       const v = path.endsWith(".required") ? parseDamage(input.value)
+        : isKkPrice ? (parseKk(input.value) ?? "")
         : input.type === "number" ? clamp(input.value, 0, 1e9, 0) : input.value.slice(0, 200);
       setPath(path, path.endsWith("rune") ? clamp(v, 0, 5) : v);
       persist(); render();
@@ -1373,7 +1402,7 @@ function bind() {
   });
   // Sessões
   const preview = () => {
-    const min = num($("#sMin")?.value), bal = num($("#sBal")?.value), xp = num($("#sXp")?.value);
+    const min = num($("#sMin")?.value), bal = parseDamage($("#sBal")?.value), xp = parseDamage($("#sXp")?.value);
     const el = $("#sessionPreview");
     if (el) el.textContent = min ? `Prévia: balance/h ${fmtK(bal / (min / 60))} · XP/h ${fmtK(xp / (min / 60))}` : "";
   };
@@ -1398,8 +1427,8 @@ function bind() {
   $("#addSession")?.addEventListener("click", () => {
     const hunt = $("#sHunt").value.trim().slice(0, 60), minutes = clamp($("#sMin").value, 1, 10080);
     if (!hunt || !minutes) return;
-    state.sessions.push({ hunt, minutes, balance: clamp($("#sBal").value, 0, 1e12),
-      xp: clamp($("#sXp").value, 0, 1e12), date: new Date().toISOString().slice(0, 10) });
+    state.sessions.push({ hunt, minutes, balance: clamp(parseDamage($("#sBal").value), 0, 1e12),
+      xp: clamp(parseDamage($("#sXp").value), 0, 1e12), date: new Date().toISOString().slice(0, 10) });
     persist(); render();
   });
   document.querySelectorAll("[data-del-session]").forEach((b) =>

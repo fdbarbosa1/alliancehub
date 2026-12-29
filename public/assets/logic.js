@@ -119,22 +119,79 @@ export const fmtK = (n) => {
 };
 
 /**
- * Dano digitado do jeito que o jogador escreve: "214300", "214.300"
- * (ponto de milhar pt-BR), "214,3k", "214k", "1,28kk" — tudo vira número
- * cheio. Sem isso, "214.300" num input numérico vira 214.3 e o lure
- * soma 643 em vez de 643k (bug reportado com print em 29/12/2026).
+ * Unidades do site inteiro (pedido do Flávio, 29/12/2026):
+ * 1k = 1.000 · 1kk = 1.000.000 — nos danos E nos valores dos itens.
+ *
+ * Dano digitado do jeito que o jogador escreve: "213" (base k!), "213k",
+ * "213000", "213.000" (milhar pt-BR), "214,3k", "1,28kk" — tudo vira
+ * número cheio. Número puro abaixo de 10.000 é lido em k (213 = 213k):
+ * dano de dummy real de time que caça SR+ é de dezenas/centenas de k, e
+ * foi assim que o estado salvo misturou 213 com 213000 (print 29/12/2026:
+ * Lure 1 = 442,2k, Lure 2 = 643 "mais fraco"). Quem quiser dano cheio
+ * pequeno digita com separador ("5.000" = 5000) ou o número completo.
  */
 export function parseDamage(v) {
-  if (typeof v === "number") return Number.isFinite(v) && v > 0 ? v : 0;
+  if (typeof v === "number") return migrateDamage(v);
   let s = String(v ?? "").trim().toLowerCase().replace(/\s+/g, "");
   if (!s) return 0;
-  let mult = 1;
-  if (s.endsWith("kk")) { mult = 1e6; s = s.slice(0, -2); }
-  else if (s.endsWith("k")) { mult = 1e3; s = s.slice(0, -1); }
-  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, ""); // milhar pt-BR
+  let mult = 1, suffixed = false;
+  if (s.endsWith("kk")) { mult = 1e6; suffixed = true; s = s.slice(0, -2); }
+  else if (s.endsWith("k")) { mult = 1e3; suffixed = true; s = s.slice(0, -1); }
+  const thousands = /^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s);
+  if (thousands) s = s.replace(/\./g, ""); // milhar pt-BR = número cheio
   s = s.replace(",", ".");
   const n = Number(s);
-  return Number.isFinite(n) && n > 0 ? Math.round(n * mult) : 0;
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  if (!suffixed && !thousands && n < 10000) mult = 1e3; // base k: 213 = 213k
+  return Math.round(n * mult);
+}
+
+/**
+ * Migração do dano JÁ SALVO (estado antigo misturava milhares com número
+ * cheio): 0 < dano < 10.000 foi digitado em k (213 → 213.000; 214,3 do
+ * bug do "214.300" → 214.300). Número cheio (>= 10.000) fica como está.
+ * Vale pra slot do time, dano exigido e cenários do Hazard bruto.
+ */
+export function migrateDamage(v) {
+  if (typeof v === "string") return parseDamage(v);
+  const n = Number(v);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.round(n < 10000 ? n * 1e3 : n);
+}
+
+/**
+ * Preço/valor de item: a unidade interna continua kk (30 = 30kk, como
+ * sempre foi salvo — nada muda no estado), mas a ENTRADA aceita tudo sem
+ * ambiguidade: "30" / "30kk" = 30kk · "30000k" = 30kk · "30.000.000" /
+ * "30000000" (número cheio, >= 100.000) = 30kk · "0,47" / "470k" = 0,47kk.
+ * Vazio/inválido = null (campo vazio continua vazio, ex.: preço de
+ * referência da calculadora de boost).
+ */
+export function parseKk(v) {
+  if (typeof v === "number") return Number.isFinite(v) && v > 0 ? v : null;
+  let s = String(v ?? "").trim().toLowerCase().replace(/\s+/g, "");
+  if (!s) return null;
+  let div = 1, suffixed = false;
+  if (s.endsWith("kk")) { suffixed = true; s = s.slice(0, -2); }
+  else if (s.endsWith("k")) { div = 1e3; suffixed = true; s = s.slice(0, -1); }
+  const thousands = /^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s);
+  if (thousands) s = s.replace(/\./g, "");
+  s = s.replace(",", ".");
+  const n = Number(s);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  if (!suffixed && (thousands || n >= 100000)) return n / 1e6; // número cheio
+  return n / div;
+}
+
+/** Valor em kk exibido sempre em k/kk: 30 → "30kk", 0,47 → "470k",
+ *  0,01 → "10k", 184,5 → "184,5kk". Nunca número puro misturado. */
+export function fmtKk(v) {
+  if (v === null || v === undefined || !Number.isFinite(Number(v))) return "sem dados";
+  const n = Number(v);
+  const trim = (x, dec) => x.toFixed(dec).replace(/\.?0+$/, "").replace(".", ",");
+  if (Math.abs(n) >= 1) return trim(n, 2) + "kk";
+  if (n === 0) return "0kk";
+  return trim(n * 1e3, 1) + "k";
 }
 
 // ---------- Ferramentas (renovação 29/12/2026) ----------
@@ -380,12 +437,12 @@ export function nextSteps(slot, prices = {}, tier = null) {
     const plan = starPlan(tier, curStar, curStar + 1, { diamondPriceKk: prices.diamond });
     if (plan.supported) {
       steps.push({ kind: "estrela", label: `Estrela ${curStar} → ${curStar + 1}`, kk: plan.kkTotal,
-        detail: `${plan.diamonds} Diamonds + ${plan.kk}kk · ${plan.copies} cópia(s) · +${plan.dmgPct}% dano (estimativa)` });
+        detail: `${plan.diamonds} Diamonds + ${fmtKk(plan.kk)} · ${plan.copies} cópia(s) · +${plan.dmgPct}% dano (estimativa)` });
     } else {
       const s = starCost(curStar, curStar + 1, { diamondsPerStar: prices.starDiamonds,
         kkPerStar: prices.starKk, diamondPriceKk: prices.diamond });
       steps.push({ kind: "estrela", label: `Estrela ${curStar} → ${curStar + 1}`, kk: s.kkTotal,
-        detail: s.diamonds === null ? "tier sem dados de estrela" : `${s.diamonds} Diamonds + ${s.kk === null ? "sem dados" : s.kk + "kk"}` });
+        detail: s.diamonds === null ? "tier sem dados de estrela" : `${s.diamonds} Diamonds + ${fmtKk(s.kk)}` });
     }
   }
   if (curBoost < 70) {

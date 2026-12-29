@@ -405,3 +405,53 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
     assert.ok(app.includes(needle), "app sem: " + needle);
   console.log("estrelas OK — T3 0→5 228dd/57kk/31 cópias, T1 684dd/171kk, Gold e sem dados");
 }
+
+// Unidades k/kk (pedido 29/12/2026): 1k = 1.000, 1kk = 1.000.000 nos danos
+// e nos valores. Print do Flávio: estado salvo misturava 213 (milhares)
+// com 213000 (cheio) — Lure 1 = 442,2k, Lure 2 = 643 "mais fraco".
+{
+  const { parseDamage, migrateDamage, parseKk, fmtKk, fmtK, hazard: hz } =
+    await import("../public/assets/logic.js");
+  // Entrada de dano: tudo o mesmo dano
+  for (const v of ["213", "213k", "213000", "213.000", "0,213kk", 213, 213000])
+    assert.equal(parseDamage(v), 213000, "parseDamage " + v);
+  assert.equal(parseDamage("5.000"), 5000); // cheio pequeno com separador
+  assert.equal(parseDamage("652"), 652000);
+  // Migração do salvo: < 10.000 era k; cheio fica; bug 214,3 -> 214300
+  assert.equal(migrateDamage(213), 213000);
+  assert.equal(migrateDamage(214.3), 214300);
+  assert.equal(migrateDamage(213000), 213000);
+  assert.equal(migrateDamage("217"), 217000);
+  assert.equal(migrateDamage(""), 0);
+  // Time do print já salvo misturado -> lures certos, fraco = menor
+  const salvo = [213000, 210, 229000, 213, 213, 217].map(migrateDamage);
+  assert.deepEqual(salvo, [213000, 210000, 229000, 213000, 213000, 217000]);
+  assert.deepEqual(hz(salvo, "3x3", 0).lures, [652000, 643000]);
+  assert.equal(hz(salvo, "3x3", 0).weakest, 643000);
+  assert.deepEqual(hz(salvo, "2x2x2", 0).lures, [423000, 442000, 430000]);
+  assert.equal(hz(salvo, "2x2x2", 0).weakest, 423000);
+  assert.equal(fmtK(652000), "652k"); assert.equal(fmtK(643000), "643k");
+  // Preço: unidade interna kk não muda (30 continua 30kk, nunca vira 30)
+  for (const v of ["30", "30kk", "30000k", "30.000.000", "30000000"])
+    assert.equal(parseKk(v), 30, "parseKk " + v);
+  assert.equal(parseKk("0,47"), 0.47);
+  assert.equal(parseKk("470k"), 0.47);
+  assert.equal(parseKk("0,47kk"), 0.47);
+  assert.equal(parseKk("10k"), 0.01);
+  assert.equal(parseKk(""), null);
+  assert.equal(parseKk("abc"), null);
+  // Exibição de valor sempre em k/kk
+  assert.equal(fmtKk(30), "30kk");
+  assert.equal(fmtKk(0.47), "470k");
+  assert.equal(fmtKk(0.01), "10k");
+  assert.equal(fmtKk(184.5), "184,5kk");
+  assert.equal(fmtKk(null), "sem dados");
+  // App: migração no normalizeState e preço passando pelo parseKk
+  const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
+  assert.ok(app.includes("migrateDamage(slot.damage)"), "slot sem migração de dano");
+  assert.ok(app.includes("parseKk(input.value)"), "preço sem parseKk");
+  assert.ok(app.includes("1k = 1.000, 1kk = 1.000.000"), "unidade não explicada na tela");
+  assert.ok(!app.includes('data-bind="prices.heldT${t}" type="number"'),
+    "campo de preço numérico volta a quebrar 30kk/470k");
+  console.log("unidades k/kk OK — migração do print (652k/643k), preço 30 = 30kk = 30000k");
+}
