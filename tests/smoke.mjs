@@ -682,14 +682,29 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   assert.ok(teamView.length > 1000, "viewTime não encontrada");
   assert.ok(!teamView.includes("data-poke"), "Meu time ainda abre a janela/moveset");
   assert.ok(!teamView.includes("movesetButton"), "Meu time ainda tem botão de moveset");
-  assert.equal((teamView.match(/moveset: false/g) || []).length, 2,
-    "slot/troca do Meu time sem moveset");
+  assert.equal((teamView.match(/moveset: false/g) || []).length, 1,
+    "troca do Meu time sem moveset (slot usa hero próprio, sem janela)");
   assert.ok(teamView.includes("huntLine(h, { open: false })"),
     "hunts do Meu time ainda abrem a janela");
   assert.ok(app.includes('class="picker-view" data-poke='),
     "picker perdeu o atalho de moveset");
   assert.ok(app.includes("${pokeCard(e)}"), "Tier List perdeu a ficha/moveset");
   console.log("janela OK — abre tocando no Pokémon, nome inteiro, X/fora/Esc fecham; Meu time sem moveset");
+  // Card do slot redesenhado (print 29/12/2026): hero sprite/nome/tier,
+  // dano principal + mini-stats, Trocar/Editar/Meta só quando acionados,
+  // sem chip repetindo elemento nem expansível amarelo cru.
+  for (const needle of ["slotHero(entry)", "slotStats(s, entry)", "data-slot-panel",
+    'tool("trocar"', 'tool("editar"', 'tool("meta"', "slot-weak", "team-grid",
+    "slotPanels[+b.dataset.pick] = \"\""])
+    assert.ok(app.includes(needle), "slot redesenhado sem: " + needle);
+  for (const gone of ["slotSummaryChips", "Editar dano, held, estrela e boost</summary>",
+    "Meta de melhoria</summary>", ">remover</button>"])
+    assert.ok(!app.includes(gone), "slot antigo ainda tem: " + gone);
+  for (const needle of [".team-grid{grid-template-columns:repeat(auto-fill",
+    ".slot-stat.main strong", ".slot-tool.active", ".slot-panel{", ".slot-weak{"])
+    assert.ok(css.includes(needle), "slot sem desenho: " + needle);
+  assert.ok(!css.includes(".summary-chips"), "chips soltos ainda no CSS");
+  console.log("slot OK — hero, mini-stats, painéis acionados, menor dano elegante");
 }
 
 // Conta/login introdutório (29/12/2026): passos numerados na janela,
@@ -718,8 +733,8 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   // ?v= igual em todos os lugares
   for (const src of [html, app,
     readFileSync(new URL("../public/assets/data.js", import.meta.url), "utf8")]) {
-    assert.ok(!src.includes("20261229r"), "?v= antigo sobrou");
-    assert.ok(src.includes("20261229s"), "?v= novo faltando");
+    assert.ok(!src.includes("20261229s"), "?v= antigo sobrou");
+    assert.ok(src.includes("20261229t"), "?v= novo faltando");
   }
   console.log("conta OK — passos numerados, confirmar no e-mail, erros traduzidos");
 }

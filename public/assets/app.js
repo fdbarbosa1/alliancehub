@@ -1,11 +1,11 @@
-import { CATALOG, CATALOG_COUNT, MOVE_META, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229s";
+import { CATALOG, CATALOG_COUNT, MOVE_META, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229t";
 import { multiplier, runeStatus, shardPlan, hazard, lureGroups, HAZARD_TABLE, hazardRequired, hazardLevelFor, clamp, stats, fmt, fmtK, TYPES,
   STAGES, stageRemaining, stageComplete, heldCost, heldTierOf, starCost, boostCost,
   ballPlan, sessionGroups, exportBackup, parseBackup,
   teamDamageSummary, rankOptions, swapCostKk, parseDamage, migrateDamage, parseKk, fmtKk,
   typesHitBy, matchesElement, rotationTeam, swapCandidates, nextSteps,
   BOOST_BANDS, BOOST_EARLY, BOOST_DIRECT_DEFAULT_PRICE, boostPlan, directBoostStats,
-  STAR_TIERS, starPlan } from "./logic.js?v=20261229s";
+  STAR_TIERS, starPlan } from "./logic.js?v=20261229t";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -125,6 +125,9 @@ function normalizeState(raw) {
 let state = loadLocal();
 let user = null, supabase = null, saveTimer = null, tab = "inicio";
 let huntElement = "Fada", rotationElement = "Terra", finderMode = "poke", sessionQuery = "";
+// Painel aberto em cada slot do Meu time (trocar/editar/meta): efêmero,
+// não persiste no estado/conta — o card nasce limpo, painel só acionado.
+const slotPanels = {};
 
 function loadLocal() {
   try { return normalizeState(JSON.parse(localStorage.getItem(LS_KEY) || "{}")); }
@@ -180,6 +183,13 @@ const ICONS = {
   backup: '<path d="M5 3h11l5 5v13H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/>',
   rune: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
   eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/>',
+  swap: '<path d="M4 7h12.5L13 3.5M20 17H7.5L11 20.5"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  shield: '<path d="M12 3l7 2.8V11c0 4.8-3 8.1-7 10-4-1.9-7-5.2-7-10V5.8z"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  chevUp: '<path d="m6 15 6-6 6 6"/>',
+  chevDown: '<path d="m6 9 6 6 6-6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
 };
 const icon = (name) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
@@ -668,14 +678,44 @@ function pickerResultsHtml(i, query) {
       ${inTeam.has(label) ? '<span class="chip">no time</span>' : ""}</button><button type="button" class="picker-view" data-poke="${esc(label)}" aria-label="Ver ficha e moveset de ${esc(label)}">${icon("eye")}<span>Moveset</span></button></div>`;
   }).join("");
 }
-function slotSummaryChips(s, entry) {
-  const chips = [];
-  if (entry?.fighting) chips.push(`bate ${esc(entry.fighting)}${entry.fightingAssumed ? " (pelo tipo)" : ""}`);
-  chips.push(num(s.damage) ? `dano ${fmtK(num(s.damage))}` : "dano não preenchido");
-  if (s.held) chips.push(esc(s.held));
-  chips.push(`estrela ${num(s.star)}`);
-  chips.push(`boost +${num(s.boost)}`);
-  return `<div class="row summary-chips">${chips.map((c) => `<span class="chip">${c}</span>`).join("")}</div>`;
+// Card do slot (redesenho 29/12/2026, print do Flávio): hero com
+// sprite/nome/tier, dano como número principal e held/estrela/boost
+// como mini-stats alinhadas — sem chip solto repetindo o elemento.
+// Trocar/Editar/Meta são botões que abrem painel só quando acionados.
+function slotHero(entry) {
+  const label = entryName(entry);
+  const name = label.replace("★", '<span class="star">★</span>');
+  const el = entry.fighting || entry.types[0];
+  // Tipo no meta só quando acrescenta (dual ou diferente do que bate);
+  // senão o chip do elemento já diz, sem repetir "Fada · Fada".
+  const showTypes = entry.types.length > 1 || (entry.types[0] && entry.types[0] !== entry.fighting);
+  const meta = [`#${entry.dex}`, showTypes ? entry.types.join("/") : "", `gen ${entry.gen}`,
+    entry.hp ? "HP " + entry.hp : "", entry.level ? "lvl " + entry.level : ""]
+    .filter(Boolean).join(" · ");
+  return `<div class="slot-hero">
+    <div class="avatar slot-avatar" style="--el:${elColor(el)}" aria-hidden="true"><span class="initial">${esc(entry.name[0])}</span>${spriteImg(entry, "avatar-img")}</div>
+    <div class="slot-hero-main">
+      <div class="slot-name-row"><span class="slot-name">${name}</span>${tierChip(entry.tier)}</div>
+      <div class="slot-meta">${esc(meta)}</div>
+      <div class="slot-chips">${entry.fighting
+        ? elChip(entry.fighting, (entry.fighting !== entry.types[0] ? " · bate" : "")
+          + (entry.fightingAssumed ? " (pelo tipo)" : "")) : ""}${sourceSeal(entry)}</div>
+      ${entry.note ? `<div class="slot-note">${esc(entry.note)}</div>` : ""}
+    </div></div>`;
+}
+function slotStats(s, entry) {
+  const meta = (v, fmt) => num(v) ? `<small class="slot-stat-meta">meta ${fmt(num(v))}</small>` : "";
+  const cell = (cls, iconName, label, value, sub = "") =>
+    `<div class="slot-stat ${cls}"><span class="slot-stat-label">${icon(iconName)}${label}</span>
+      <strong>${value}</strong>${sub}</div>`;
+  return `<div class="slot-stats${entry ? "" : " dim"}">
+    ${cell("main", "hazard", "Dano", num(s.damage) ? fmtK(num(s.damage)) : "—",
+      `<small>${num(s.damage) ? "dummy · final" : "preencher"}</small>`)}
+    ${cell("", "shield", "Held", esc(s.held || "—"), meta(s.targetHeld, (v) => "T" + v))}
+    ${cell("", "estrelas", "Estrela", `<span class="star">★</span>${num(s.star)}`,
+      meta(s.targetStar, (v) => "★" + v))}
+    ${cell("", "boost", "Boost", "+" + num(s.boost), meta(s.targetBoost, (v) => "+" + v))}
+  </div>`;
 }
 function viewTime() {
   const team = teamEntries();
@@ -759,41 +799,80 @@ function viewTime() {
   const slotCard = (s, i) => {
     const entry = findEntry(s.name);
     const r = rowBySlot.get(i);
-    return `<section class="card slot${summary.weakestIndex === i && entry ? " weakest" : ""}${entry ? "" : " empty-slot"}">
-      <div class="row spread"><h3>Slot ${i + 1}${summary.weakestIndex === i && entry ? ' <span class="chip gold">menor dano</span>' : ""}</h3>
-        <span class="row slot-actions">
-          <button class="btn small ghost" data-slot-move="${i}:-1" ${i === 0 ? "disabled" : ""} title="Mover pra cima (ordem dos lures)">↑</button>
-          <button class="btn small ghost" data-slot-move="${i}:1" ${i === 5 ? "disabled" : ""} title="Mover pra baixo (ordem dos lures)">↓</button>
-          ${s.name ? `<button class="btn small ghost" data-slot-clear="${i}">remover</button>` : ""}
-        </span></div>
-      ${entry ? pokeCard(entry, "", { moveset: false }) + slotSummaryChips(s, entry)
-        : `<div class="empty">${s.name ? "Não achei “" + esc(s.name) + "” na base — escolha na busca abaixo." : "Slot vazio — busque um Pokémon (máx. 6 no time)."}</div>`}
-      ${entry && duplicated.has(s.name) ? '<p class="muted">⚠ Repetido no time.</p>' : ""}
-      ${entry && !num(s.damage) ? '<p class="muted">Sem dano do dummy: conta 0 no Hazard.</p>' : ""}
-      <label>${entry ? "Trocar Pokémon" : "Buscar Pokémon"}
-        <input data-picker="${i}" maxlength="60" autocomplete="off"
-          placeholder="nome — ex.: Delcatty, Mega Clefable, Smeargle"></label>
-      <div class="picker-results" id="picker-${i}" hidden></div>
-      <details ${entry ? "" : "open"}><summary>Editar dano, held, estrela e boost</summary>
-        <div class="row">
-          <label>Dano dummy (k/kk, final com held) <input data-team="${i}" data-field="damage" inputmode="decimal" value="${s.damage ? fmtK(num(s.damage)) : ""}" placeholder="ex.: 213k"></label>
-          <label>Held atual <input data-team="${i}" data-field="held" list="heldList" value="${esc(s.held)}" maxlength="30"></label>
-          <label>Estrelas <input data-team="${i}" data-field="star" type="number" min="0" max="5" value="${esc(s.star)}"></label>
-          <label>Boost <input data-team="${i}" data-field="boost" type="number" min="0" max="100" value="${esc(s.boost)}"></label>
+    const weakest = summary.weakestIndex === i && !!entry;
+    // Painel nasce fechado (card limpo); nome não achado já abre a busca
+    // pra pessoa corrigir. Depois, só o botão que ela tocar.
+    if (slotPanels[i] === undefined) slotPanels[i] = !entry && s.name ? "trocar" : "";
+    const panel = slotPanels[i];
+    const el = entry?.fighting || entry?.types[0];
+    const tool = (id, iconName, label, dot = false) =>
+      `<button type="button" class="slot-tool${panel === id ? " active" : ""}"
+        data-slot-panel="${i}:${id}" aria-expanded="${panel === id}">${icon(iconName)}${label}${dot ? '<span class="slot-tool-dot" aria-hidden="true"></span>' : ""}</button>`;
+    const panels = {
+      trocar: `<div class="slot-panel">
+        <label class="slot-field"><span>${entry ? "Trocar por" : "Buscar Pokémon"}</span>
+          <input data-picker="${i}" maxlength="60" autocomplete="off"
+            placeholder="nome — ex.: Delcatty, Mega Clefable, Smeargle"></label>
+        <div class="picker-results" id="picker-${i}" hidden></div>
+        ${entry ? '<p class="slot-hint">Trocar mantém dano, held, estrela e boost do slot — ajuste depois se precisar.</p>' : ""}
+      </div>`,
+      editar: `<div class="slot-panel"><div class="slot-fields">
+          <label class="slot-field"><span>Dano dummy (k/kk)</span>
+            <input data-team="${i}" data-field="damage" inputmode="decimal" value="${s.damage ? fmtK(num(s.damage)) : ""}" placeholder="ex.: 213k"></label>
+          <label class="slot-field"><span>Held atual</span>
+            <input data-team="${i}" data-field="held" list="heldList" value="${esc(s.held)}" maxlength="30"></label>
+          <label class="slot-field"><span>Estrelas</span>
+            <input data-team="${i}" data-field="star" type="number" min="0" max="5" value="${esc(s.star)}"></label>
+          <label class="slot-field"><span>Boost</span>
+            <input data-team="${i}" data-field="boost" type="number" min="0" max="100" value="${esc(s.boost)}"></label>
         </div>
-        <p class="muted">Dano do dummy já é o final com o held colocado e sem a runa — held não soma de novo.
-        Pode digitar 213, 213k, 213.000 ou 0,213kk — 1k = 1.000, 1kk = 1.000.000.</p>
-      </details>
-      <details><summary>Meta de melhoria</summary><div class="row">
-        <label>Held alvo (tier) <input data-team="${i}" data-field="targetHeld" type="number" min="0" max="6" value="${esc(s.targetHeld)}" placeholder="5"></label>
-        <label>Estrela alvo <input data-team="${i}" data-field="targetStar" type="number" min="0" max="5" value="${esc(s.targetStar)}"></label>
-        <label>Boost alvo <input data-team="${i}" data-field="targetBoost" type="number" min="0" max="100" value="${esc(s.targetBoost)}"></label>
+        <p class="slot-hint">Dano do dummy já é o final com o held e sem a runa — held não soma de novo.
+        Pode digitar 213, 213k, 213.000 ou 0,213kk.</p>
+      </div>`,
+      meta: `<div class="slot-panel"><div class="slot-fields meta">
+          <label class="slot-field"><span>Held alvo</span>
+            <input data-team="${i}" data-field="targetHeld" type="number" min="0" max="6" value="${esc(s.targetHeld)}" placeholder="tier 5"></label>
+          <label class="slot-field"><span>Estrela alvo</span>
+            <input data-team="${i}" data-field="targetStar" type="number" min="0" max="5" value="${esc(s.targetStar)}" placeholder="★5"></label>
+          <label class="slot-field"><span>Boost alvo</span>
+            <input data-team="${i}" data-field="targetBoost" type="number" min="0" max="100" value="${esc(s.targetBoost)}" placeholder="+70"></label>
+        </div>
+        ${r ? `<div class="slot-meta-cost"><span>held ${kk(r.held.cost)}${r.held.missingPrices.length ? ` (falta preço T${r.held.missingPrices.join(", T")})` : ""}</span>
+          <span>estrela ${r.star.diamonds === null ? "sem dados" : r.star.diamonds + " Diamonds"} + ${kk(r.star.kk)}</span>
+          <span>boost ${kk(r.boost.kk)}${r.boost.over70 ? " (só até +70)" : ""}</span>
+          <strong>total ${kk(r.totalKk)}</strong></div>`
+          : '<p class="slot-hint">Defina um alvo pra ver o custo da meta aqui e no ranking de melhorias.</p>'}
+      </div>`,
+    };
+    return `<section class="card slot${weakest ? " weakest" : ""}${entry ? "" : " empty-slot"}"
+        ${el ? `style="--el:${elColor(el)}"` : ""} aria-label="Slot ${i + 1}${entry ? ": " + esc(entryName(entry)) : " vazio"}">
+      <div class="slot-top">
+        <span class="slot-tag">Slot ${i + 1}</span>
+        ${weakest ? `<span class="slot-weak">${icon("hazard")}menor dano</span>` : ""}
+        <span class="slot-actions">
+          <button type="button" class="slot-icon-btn" data-slot-move="${i}:-1" ${i === 0 ? "disabled" : ""}
+            title="Mover pra cima (ordem dos lures)" aria-label="Mover slot ${i + 1} pra cima">${icon("chevUp")}</button>
+          <button type="button" class="slot-icon-btn" data-slot-move="${i}:1" ${i === 5 ? "disabled" : ""}
+            title="Mover pra baixo (ordem dos lures)" aria-label="Mover slot ${i + 1} pra baixo">${icon("chevDown")}</button>
+          ${s.name ? `<button type="button" class="slot-icon-btn danger" data-slot-clear="${i}"
+            title="Remover do time" aria-label="Remover ${esc(s.name)} do time">${icon("x")}</button>` : ""}
+        </span>
       </div>
-      ${r ? `<p class="muted">Custo dessa meta: held ${kk(r.held.cost)}${r.held.missingPrices.length ? ` (falta preço T${r.held.missingPrices.join(", T")})` : ""} ·
-        estrela ${r.star.diamonds === null ? "sem dados" : r.star.diamonds + " Diamonds"} + ${kk(r.star.kk)} ·
-        boost ${kk(r.boost.kk)}${r.boost.over70 ? " (só até +70)" : ""} · <strong>total ${kk(r.totalKk)}</strong></p>` : ""}
-      </details>
-      ${num(s.boost) > 70 || num(s.targetBoost) > 70 ? '<p class="muted">Boost acima de +70: método muda, custo/chance <strong>sem dados</strong> — cálculo para em +70.</p>' : ""}
+      ${entry ? slotHero(entry)
+        : `<div class="slot-empty"><span class="slot-empty-ball" aria-hidden="true"></span>
+            <strong>${s.name ? "Não achei “" + esc(s.name) + "”" : "Slot vazio"}</strong>
+            <span>${s.name ? "Escolha um Pokémon na busca abaixo." : "Adicione um Pokémon pra fechar o time de 6."}</span>
+          </div>`}
+      ${slotStats(s, entry)}
+      ${entry && duplicated.has(s.name) ? '<p class="slot-warn">⚠ Repetido no time.</p>' : ""}
+      ${entry && !num(s.damage) ? '<p class="slot-warn">Sem dano do dummy: conta 0 no Hazard.</p>' : ""}
+      ${num(s.boost) > 70 || num(s.targetBoost) > 70 ? '<p class="slot-warn">Boost acima de +70: método muda, custo/chance <strong>sem dados</strong> — cálculo para em +70.</p>' : ""}
+      <div class="slot-tools" role="group" aria-label="Ações do slot ${i + 1}">
+        ${tool("trocar", entry ? "swap" : "plus", entry ? "Trocar" : "Adicionar")}
+        ${tool("editar", "edit", "Editar")}
+        ${tool("meta", "hunts", "Meta", !!r)}
+      </div>
+      ${panels[panel] || ""}
     </section>`;
   };
   const lureHtml = ({ format, groups, res, lvl, target }) => `
@@ -823,7 +902,7 @@ function viewTime() {
         ? ` · menor dano: slot ${summary.weakestIndex + 1}` : ""}</p>`
       : '<p class="muted">Monte o time nos slots abaixo — hunts, Hazard e melhorias aparecem sozinhos.</p>'}
   </section>
-  <div class="grid">${state.team.map(slotCard).join("")}</div>
+  <div class="grid team-grid">${state.team.map(slotCard).join("")}</div>
   <div class="grid">
     <section class="card">${eyebrow("hunts", "Hunts")}<h2>O que o time caça</h2>
       ${elements.length ? elements.map((g) => {
@@ -1452,6 +1531,15 @@ function bind() {
         : input.type === "number" ? clamp(input.value, 0, 1e9, 0) : input.value.slice(0, 60);
       persist(); render();
     }));
+  // Meu time: Trocar/Editar/Meta abrem painel só quando acionados
+  document.querySelectorAll("[data-slot-panel]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const [i, panel] = b.dataset.slotPanel.split(":");
+      slotPanels[+i] = slotPanels[+i] === panel ? "" : panel;
+      render();
+      if (slotPanels[+i] === "trocar")
+        document.querySelector(`[data-picker="${i}"]`)?.focus({ preventScroll: true });
+    }));
   // Meu time: picker com imagem/tier (sem re-render, pra não perder o foco)
   document.querySelectorAll("[data-picker]").forEach((input) => {
     const show = () => {
@@ -1462,6 +1550,7 @@ function bind() {
       box.querySelectorAll("[data-pick]").forEach((b) =>
         b.addEventListener("click", () => {
           state.team[+b.dataset.pick].name = b.dataset.pickName;
+          slotPanels[+b.dataset.pick] = ""; // escolheu: painel fecha, card limpo
           persist(); render();
         }));
     };
@@ -1471,6 +1560,7 @@ function bind() {
   document.querySelectorAll("[data-slot-clear]").forEach((b) =>
     b.addEventListener("click", () => {
       state.team[+b.dataset.slotClear] = slotDefault();
+      slotPanels[+b.dataset.slotClear] = "";
       persist(); render();
     }));
   document.querySelectorAll("[data-slot-move]").forEach((b) =>
@@ -1489,6 +1579,7 @@ function bind() {
       if (target < 0) return;
       // Só troca o Pokémon; dano/held/estrela/boost o usuário ajusta no slot.
       state.team[target].name = b.dataset.applySwap;
+      slotPanels[target] = "";
       persist(); render();
     }));
   document.querySelectorAll("[data-variant]").forEach((b) =>
