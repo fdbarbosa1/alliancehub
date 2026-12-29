@@ -209,13 +209,79 @@ tr:last-child td{border-bottom:none}
 .poke-main{min-width:0;flex:1}
 .poke-name{font-size:1.06rem;font-weight:800;letter-spacing:-.01em}
 .poke-meta{color:var(--muted);font-size:.88rem;margin-top:3px}
+/* Moveset expandido: uma linha por ataque, grade alinhada —
+   slot discreto · nome · elemento · cooldown à direita. */
 .moveset{margin-top:10px;padding-top:8px}
-.moveset summary{cursor:pointer;font-weight:700;font-size:.92rem}
-.move-list{display:grid;gap:4px;margin-top:8px}
-.move-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem}
-.move-slot{font-weight:800;font-size:.78rem;color:var(--muted);min-width:44px}
-.move-name{font-weight:650}
-.move-source{font-size:.8rem;margin:6px 0 0}
+.moveset summary{
+  cursor:pointer;font-weight:750;font-size:.92rem;list-style:none;
+  display:flex;align-items:center;gap:9px;
+}
+.moveset summary::-webkit-details-marker{display:none}
+.moveset summary::after{
+  content:"";width:7px;height:7px;flex:none;margin-left:auto;
+  border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);
+  transform:rotate(-45deg);transition:transform .25s var(--ease);
+}
+.moveset[open] summary::after{transform:rotate(45deg)}
+.moveset-count{
+  font-size:.74rem;font-weight:800;color:var(--accent);
+  border:1px solid rgba(255,203,5,.45);background:rgba(255,203,5,.08);
+  padding:2px 9px;border-radius:999px;white-space:nowrap;
+}
+.move-list{display:grid;gap:5px;margin-top:9px}
+.move-row{
+  display:grid;grid-template-columns:32px minmax(0,1fr) auto 40px;
+  align-items:center;gap:9px;padding:6px 10px 6px 7px;
+  border:1px solid var(--line);border-radius:10px;font-size:.9rem;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--el,#8c9ee0) 13%,transparent),rgba(11,17,36,.5) 58%);
+  box-shadow:inset 3px 0 0 var(--el,#8c9ee0);
+  transition:border-color .2s var(--ease),transform .2s var(--ease);
+}
+.move-row:hover{border-color:color-mix(in srgb,var(--el,#8c9ee0) 55%,transparent);transform:translateX(2px)}
+.move-slot{
+  font-size:.7rem;font-weight:850;letter-spacing:.04em;text-align:center;
+  color:var(--faint);background:rgba(11,17,36,.65);
+  border:1px solid var(--line);border-radius:6px;padding:2px 0;
+}
+.move-name{display:flex;align-items:center;gap:7px;min-width:0;font-weight:650}
+.move-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.move-area{
+  flex:none;font-size:.64rem;font-weight:850;letter-spacing:.08em;
+  color:var(--accent);border:1px solid rgba(255,203,5,.5);
+  background:rgba(255,203,5,.09);padding:1px 6px;border-radius:999px;
+}
+.move-el{
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  font-size:.74rem;font-weight:750;color:var(--el,#fff);
+  border:1px solid color-mix(in srgb,var(--el,#888) 60%,transparent);
+  background:color-mix(in srgb,var(--el,#888) 16%,transparent);
+  padding:2px 9px;border-radius:999px;line-height:1.35;
+}
+.move-el::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--el,#888);flex:none}
+.move-cd{
+  text-align:right;font-size:.82rem;font-weight:700;color:var(--muted);
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+/* Passiva: destaque dourado, fora da contagem de ataques */
+.move-row.passive{
+  border-color:rgba(255,203,5,.5);
+  background:linear-gradient(90deg,rgba(255,203,5,.14),color-mix(in srgb,var(--el,#8c9ee0) 12%,transparent) 65%,rgba(11,17,36,.5));
+  box-shadow:inset 3px 0 0 var(--accent),0 0 14px rgba(255,203,5,.08);
+}
+.move-row.passive .move-slot{color:var(--accent);border-color:rgba(255,203,5,.45)}
+.move-tag{
+  flex:none;font-size:.64rem;font-weight:850;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--accent-ink);background:linear-gradient(180deg,#ffe066,var(--accent));
+  padding:2px 7px;border-radius:999px;
+}
+.move-source{font-size:.78rem;margin:7px 2px 0}
+@media (max-width:640px){
+  .move-row{grid-template-columns:28px minmax(0,1fr) auto 34px;gap:7px;padding:5px 8px 5px 6px;font-size:.86rem}
+  .move-slot{font-size:.66rem}
+  .move-el{font-size:.7rem;padding:1px 7px;gap:4px}
+  .move-el::before{width:6px;height:6px}
+  .move-cd{font-size:.78rem}
+}
 .avatar{
   width:72px;height:72px;border-radius:16px;flex:none;position:relative;overflow:hidden;
   display:grid;place-items:center;font-weight:850;font-size:1.35rem;color:rgba(242,244,255,.85);
