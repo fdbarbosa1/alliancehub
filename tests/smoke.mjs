@@ -107,3 +107,66 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
     "contadores shiny por tier mudaram: " + JSON.stringify(counts));
   console.log("cache versionado + tier list agrupada OK — shiny:", JSON.stringify(counts));
 }
+
+// ---------- Ferramentas renovadas (29/12/2026) ----------
+{
+  const { stageRemaining, stageComplete, heldCost, heldTierOf, starCost,
+    boostCost, ballPlan, sessionGroups, exportBackup, parseBackup, multiplier: mult }
+    = await import("../public/assets/logic.js");
+  const { typesOf } = await import("../public/assets/data.js");
+  // Tipos de todas as espécies: Hunts SR+ enxerga a base inteira
+  assert.deepEqual(typesOf(149), ["Dragão", "Voador"]);
+  assert.deepEqual(typesOf(301), ["Normal"]);
+  const srPlus = merged.filter((e) => e.variant === "shiny" && ["Mythic","Legendary","Ultra Rare","Super Rare"].includes(e.tier));
+  assert.equal(srPlus.length, 75);
+  assert.ok(srPlus.every((e) => e.types.length), "SR+ sem tipo fica fora das hunts");
+  const fairyHunts = srPlus.filter((e) => mult("Fada", e.types, { fairyAura: true }) >= 1.5);
+  assert.ok(fairyHunts.length >= 10, "hunts de Fada SR+: " + fairyHunts.length);
+  assert.ok(fairyHunts.some((e) => e.name === "Salamence" && mult("Fada", e.types, { fairyAura: true }) === 2));
+  // Editor por etapa
+  assert.equal(stageRemaining({}), 12);
+  assert.equal(stageRemaining({ n1: true, s1: true }), 9);
+  assert.equal(stageComplete({ n1: true, n2: true, n3: true, s1: true }), true);
+  // Held sequencial sem pular tier; preço faltando = sem dados
+  assert.equal(heldTierOf("Attack T4"), 4);
+  assert.equal(heldCost(4, 6, { 5: 30, 6: 80 }).cost, 110);
+  assert.equal(heldCost(4, 5, {}).cost, null);
+  assert.deepEqual(heldCost(4, 6, { 5: 30 }).missingPrices, [6]);
+  // Estrela = Diamonds + kk; boost para em +70 (acima = sem dados)
+  assert.deepEqual(starCost(0, 2, { diamondsPerStar: 10, kkPerStar: 5 }),
+    { stars: 2, diamonds: 20, kk: 10 });
+  assert.equal(starCost(0, 1, {}).diamonds, null);
+  const bc = boostCost(60, 85, 0.1);
+  assert.equal(bc.points, 10); assert.equal(bc.over70, true);
+  // Balls: % do max broke e custo
+  assert.equal(ballPlan(3500, 1750, 0.01).pctOfMax, 50);
+  assert.equal(ballPlan(3500, 0, 0).costKk, null);
+  // Sessões agrupadas por hunt
+  const g = sessionGroups([
+    { hunt: "Mightyena", minutes: 60, balance: 120, xp: 60 },
+    { hunt: "Mightyena", minutes: 30, balance: 90, xp: 30 },
+    { hunt: "Absol", minutes: 60, balance: 100, xp: 10 }]);
+  assert.equal(g[0].hunt, "Mightyena"); assert.equal(g[0].n, 2);
+  assert.equal(Math.round(g[0].perH), 140);
+  // Backup round-trip + rejeita lixo
+  const state = { profile: { char: "Teste" }, team: [{ name: "★Delcatty" }], sessions: [] };
+  assert.deepEqual(parseBackup(exportBackup(state)), state);
+  assert.throws(() => parseBackup('{"app":"outro","state":{}}'));
+  assert.throws(() => parseBackup("não é json"));
+  // Ferramentas presentes no app (hub + modos do Hunt Finder + cenários)
+  const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
+  for (const s of ["Hunts por elemento", "Achar poke", "Pela rotação",
+    "Ranking kill/h (mapeadas)", "Cenários salvos", "Quantas balls levar?",
+    "Craft de boost", "Quests", "Preços do servidor", "Melhorias futuras",
+    "editor por etapa", "normalizeState"])
+    assert.ok(app.includes(s), "ferramenta faltando: " + s);
+  assert.ok(!app.includes("Khda"), "progresso do Flávio não pode ir pro público");
+  console.log("ferramentas OK — tipos SR+ 75/75, etapas, held/estrela/boost, balls, sessões, backup");
+}
+
+// Regressão: damages.map(num) passa o índice como max e zera os danos
+{
+  const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
+  assert.ok(!app.includes(".map(num)"), "map(num) quebra Hazard (índice vira teto)");
+  console.log("regressão map(num) OK");
+}

@@ -41,6 +41,15 @@ const MEGA_SPRITE = {
   "Mega Gallade": 10068, "Mega Audino": 10069,
 };
 
+
+// Tipos da espécie por dex (PokeAPI, conferido 29/12/2026) — a base de 926
+// só trazia tier; sem tipo, Hunts/Rotações só enxergavam os curados.
+// O elemento que BATE (fighting) curado continua mandando (ex.: ★Delcatty).
+const TYPE_NAMES = ["Normal","Fogo","Água","Elétrico","Planta","Gelo","Lutador","Veneno","Terra","Voador","Psíquico","Inseto","Pedra","Fantasma","Dragão","Sombrio","Aço","Fada"];
+const TYPES_BY_DEX = "4,7;4,7;4,7;1;1;1,9;2;2;2;11;11;11,9;11,7;11,7;11,7;0,9;0,9;0,9;0;0;0,9;0,9;7;7;3;3;8;8;7;7;7,8;7;7;7,8;17;17;1;1;0,17;0,17;7,9;7,9;4,7;4,7;4,7;11,4;11,4;11,7;11,7;8;8;0;0;2;2;6;6;1;1;2;2;2,6;10;10;10;6;6;6;4,7;4,7;4,7;2,7;2,7;12,8;12,8;12,8;1;1;2,10;2,10;3,16;3,16;0,9;0,9;0,9;2;2,5;7;7;2;2,5;13,7;13,7;13,7;12,8;10;10;2;2;3;3;4,10;4,10;8;8;6;6;0;7;7;8,12;8,12;0;4;0;2;2;2;2;2;2,10;10,17;11,9;5,10;3;1;11;0;2;2,9;2,5;0;0;2;3;1;0;12,2;12,2;12,2;12,2;12,9;0;5,9;3,9;1,9;14;14;14,9;10;10;4;4;4;1;1;1;2;2;2;0;0;0,9;0,9;11,9;11,9;11,7;11,7;7,9;2,3;2,3;3;17;0,17;17;17,9;10,9;10,9;3;3;3;4;2,17;2,17;12;2;4,9;4,9;4,9;0;4;4;11,9;2,8;2,8;10;15;15,9;2,10;13;10;10;0,10;11;11,16;0;8,9;16,8;17;17;2,7;11,16;11,12;11,6;15,5;0;0;1;1,12;5,8;5,8;2,12;2;2;5,9;2,9;16,9;15,1;15,1;2,14;8;8;0;0;0;6;6;5,10;3;1;0;0;3;1;2;12,8;12,8;12,15;10,9;1,9;10,4;4;4;4;1;1,6;1,6;2;2,8;2,8;15;15;0;0;11;11;11,9;11;11,7;2,4;2,4;2,4;4;4,15;4,15;0,9;0,9;2,9;2,9;10,17;10,17;10,17;11,2;11,9;4;4,6;0;0;0;11,8;11,9;11,13;0;0;0;6;6;0,17;12;0;0;15,13;16,17;16,12;16,12;16,12;6,10;6,10;3;3;3;3;11;11;4,7;7;7;2,15;2,15;2;2;1,8;1,8;1;10;10;0;8;8,14;8,14;4;4,15;0,9;14,9;0;7;12,10;12,10;2,8;2,8;2;2,15;8,10;8,10;12,4;12,4;12,11;12,11;2;2;0;0;13;13;13;13;4,9;10;15;10;5;5;5,2;5,2;5,2;2;2;2;2,12;2;14;14;14,9;16,10;16,10;16,10;12;5;16;14,10;14,10;2;8;14,9;16,10;10;4;4;4,8;1;1,6;1,6;2;2;2,16;0,9;0,9;0,9;0;0,2;11;11;3;3;3;4,7;4,7;12;12;12,16;12,16;11;11,4;11,9;11,9;11,9;3;2;2;4;4;2;2,8;0;13,9;13,9;0;0;13;15,9;0;0;10;7,15;7,15;16,10;16,10;12;10,17;0;0,9;13,15;14,8;14,8;14,8;0;6;6,16;8;8;7,11;7,15;7,6;7,6;4;2;2;2,9;4,5;4,5;15,5;3,16;0;8,12;4;3;1;17,9;11,9;4;5;8,9;5,8;0;10,6;12,16;13;5,13;3,13;10;10;10;16,14;2,14;1,16;0;13,14;10;2;2;15;4;0;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;0;;;6;;;;;;;;;;;11,7;;;;;;;;;;;;;;;;;;;;;;;7;7;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;14;;;;;;;;;;;;15,14;15,14;15,14;;;;;;;;;;;;;;;;;;;;;;;;0;0,8;;;;;;;;;17;17;17;4;4;;;;;;;;;;;;;;;;;;7,14;;;;;;;;;17;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;13,17".split(";").map((s) =>
+  s === "" ? [] : s.split(",").map((i) => TYPE_NAMES[+i]));
+export const typesOf = (dex) => TYPES_BY_DEX[dex - 1] || [];
+
 const CURATED = [
   // Fada / time de referência
   E("Clefable", 36, ["Fada"], "mega", "T1", 1, { label: "Mega Clefable", spriteId: MEGA_SPRITE["Mega Clefable"] }),
@@ -160,9 +169,10 @@ export function mergeCatalog(entries) {
     const ultimate = e.tier === "ULTIMATE";
     const c = curated.get(e.dexId + ":" + e.variant);
     const name = c?.name || byDex.get(e.dexId) || nameFromRoute(e.route, e.dexId);
-    return { name, dex: e.dexId, types: c?.types || [], variant: ultimate ? "ultimate" : e.variant,
+    return { name, dex: e.dexId, types: c?.types || typesOf(e.dexId), variant: ultimate ? "ultimate" : e.variant,
       shiny: e.variant === "shiny",
-      tier: ultimate ? null : e.tier, gen: genOf(e.dexId), fighting: c?.fighting || null,
+      tier: ultimate ? null : e.tier, gen: genOf(e.dexId), fighting: c?.fighting || (c?.types || typesOf(e.dexId))[0] || null,
+      fightingAssumed: !c?.fighting,
       fairyAura: c?.fairyAura, moves: c?.moves, note: ultimate ? "Ultimate — ainda não disponível no jogo." : c?.note,
       label: ultimate ? "Ultimate " + name + (e.variant === "shiny" ? " ★" : "") : undefined,
       hp: e.hp, level: e.level, source: e.source };
@@ -174,7 +184,7 @@ export function mergeCatalog(entries) {
 }
 export async function loadCatalog() {
   try {
-    const r = await fetch("data/catalog.json?v=20261229b");
+    const r = await fetch("data/catalog.json?v=20261229c");
     if (r.ok) { const j = await r.json(); mergeCatalog(j.entries || j); }
   } catch { /* fica o catálogo curado */ }
   return CATALOG;

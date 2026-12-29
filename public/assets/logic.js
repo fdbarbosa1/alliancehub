@@ -111,3 +111,91 @@ export const fmtK = (n) => {
   if (Math.abs(n) >= 1e3) return (n / 1e3).toFixed(1).replace(".", ",") + "k";
   return fmt(n);
 };
+
+// ---------- Ferramentas (renovação 29/12/2026) ----------
+
+/** Etapas de Pokélog: normal +1/+3/+6=10, shiny +2/+6/+12=20; rota = normal + 1ª shiny. */
+export const STAGES = [
+  { id: "n1", label: "Normal 1ª", points: 1 }, { id: "n2", label: "Normal 2ª", points: 3 },
+  { id: "n3", label: "Normal 3ª", points: 6 }, { id: "s1", label: "Shiny 1ª", points: 2 },
+];
+export function stageRemaining(done = {}) {
+  return STAGES.filter((s) => !done[s.id]).reduce((sum, s) => sum + s.points, 0);
+}
+export const stageComplete = (done = {}) => STAGES.every((s) => done[s.id]);
+
+/** Held é sequencial, sem revenda e sem pular tier: T4→T6 = preço T5 + T6.
+ *  prices = {1:kk,2:kk,...}; preço faltando = null (sem dados, não inventa). */
+export function heldCost(fromTier, toTier, prices = {}) {
+  const from = clamp(fromTier, 0, 10), to = clamp(toTier, 0, 10);
+  if (to <= from) return { cost: 0, missingPrices: [] };
+  let cost = 0; const missingPrices = [];
+  for (let t = from + 1; t <= to; t++) {
+    const p = Number(prices[t]);
+    if (Number.isFinite(p) && p > 0) cost += p; else missingPrices.push(t);
+  }
+  return { cost: missingPrices.length ? null : cost, partial: cost, missingPrices };
+}
+export const heldTierOf = (label) => {
+  const m = String(label || "").match(/T\s*([0-9]+)/i);
+  return m ? clamp(+m[1], 0, 10) : 0;
+};
+
+/** Estrelar custa Diamonds MAIS kk (os dois). Valores por estrela são do
+ *  usuário (estimativa); sem valor = null. */
+export function starCost(fromStar, toStar, { diamondsPerStar, kkPerStar } = {}) {
+  const n = Math.max(0, clamp(toStar, 0, 10) - clamp(fromStar, 0, 10));
+  if (!n) return { stars: 0, diamonds: 0, kk: 0 };
+  const d = Number(diamondsPerStar), k = Number(kkPerStar);
+  return { stars: n,
+    diamonds: Number.isFinite(d) && d > 0 ? n * d : null,
+    kk: Number.isFinite(k) && k > 0 ? n * k : null };
+}
+
+/** Boost: custo por ponto é do usuário (estimativa). Acima de +70 o método
+ *  muda e NÃO temos dados — o cálculo para em +70 e sinaliza. */
+export function boostCost(fromBoost, toBoost, kkPerPoint) {
+  const from = clamp(fromBoost, 0, 200), to = clamp(toBoost, 0, 200);
+  const cappedTo = Math.min(to, 70);
+  const points = Math.max(0, cappedTo - Math.min(from, 70));
+  const p = Number(kkPerPoint);
+  return { points, over70: to > 70 || from > 70,
+    kk: points === 0 ? 0 : (Number.isFinite(p) && p > 0 ? points * p : null) };
+}
+
+/** Balls: referência da comunidade é max broke por tier (estimativa).
+ *  Sem distribuição publicada aqui = não inventamos mediana/p80 da comunidade. */
+export function ballPlan(refMax, carry, ballPriceKk) {
+  const ref = Math.max(0, Number(refMax) || 0), c = Math.max(0, Number(carry) || 0);
+  const price = Number(ballPriceKk);
+  return { ref, carry: c,
+    pctOfMax: ref && c ? Math.min(999, c / ref * 100) : null,
+    costKk: c && Number.isFinite(price) && price > 0 ? c * price : null };
+}
+
+/** Sessões: agrupa por hunt (média de balance/h e XP/h). */
+export function sessionGroups(sessions = []) {
+  const by = new Map();
+  for (const s of sessions) {
+    const minutes = Number(s.minutes) || 0;
+    if (!s.hunt || minutes <= 0) continue;
+    const g = by.get(s.hunt) || { hunt: s.hunt, n: 0, minutes: 0, balance: 0, xp: 0 };
+    g.n++; g.minutes += minutes; g.balance += Number(s.balance) || 0; g.xp += Number(s.xp) || 0;
+    by.set(s.hunt, g);
+  }
+  return [...by.values()].map((g) => ({ ...g,
+    perH: g.balance / (g.minutes / 60), xpH: g.xp / (g.minutes / 60) }))
+    .sort((a, b) => b.perH - a.perH);
+}
+
+/** Backup: export/import com validação e teto — round-trip testável. */
+export function exportBackup(state) {
+  return JSON.stringify({ app: "alliancehub", version: 1, state }, null, 2);
+}
+export function parseBackup(text) {
+  if (typeof text !== "string" || text.length > 1_000_000) throw new Error("tamanho");
+  const j = JSON.parse(text);
+  if (j.app !== "alliancehub" || typeof j.state !== "object" || !j.state || Array.isArray(j.state))
+    throw new Error("formato");
+  return j.state;
+}

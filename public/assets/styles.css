@@ -54,3 +54,13 @@ dialog::backdrop{background:rgba(0,0,0,.65)}hr{border-color:var(--line)}
 .tier-head.tier-2{border-color:#4fc3f7}.tier-head.tier-3{border-color:#37d67a}
 .tier-head.tier-4{border-color:var(--accent)}.tier-head.tier-5{border-color:#ffb74d}
 .tier-head.tier-6{border-color:#90a4ae}
+.toolnav{margin-bottom:14px}
+.toolpanel h2{margin-top:0}
+.toolpanel h3{margin:20px 0 8px}
+.logrow{border-bottom:1px solid var(--line);padding:10px 0}
+.logrow .stages{margin-top:6px}
+label.stage{display:inline-flex;align-items:center;gap:6px;margin:0;border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
+label.stage:has(input:checked){border-color:var(--ok);color:var(--ok)}
+.verdict{border:1px solid var(--accent);border-radius:12px;padding:12px;background:rgba(255,203,5,.08)}
+details .row{margin-top:8px}
+@media(max-width:760px){.toolnav{overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px}.toolnav .btn{white-space:nowrap}}
