@@ -209,6 +209,13 @@ tr:last-child td{border-bottom:none}
 .poke-main{min-width:0;flex:1}
 .poke-name{font-size:1.06rem;font-weight:800;letter-spacing:-.01em}
 .poke-meta{color:var(--muted);font-size:.88rem;margin-top:3px}
+.moveset{margin-top:10px;padding-top:8px}
+.moveset summary{cursor:pointer;font-weight:700;font-size:.92rem}
+.move-list{display:grid;gap:4px;margin-top:8px}
+.move-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem}
+.move-slot{font-weight:800;font-size:.78rem;color:var(--muted);min-width:44px}
+.move-name{font-weight:650}
+.move-source{font-size:.8rem;margin:6px 0 0}
 .avatar{
   width:72px;height:72px;border-radius:16px;flex:none;position:relative;overflow:hidden;
   display:grid;place-items:center;font-weight:850;font-size:1.35rem;color:rgba(242,244,255,.85);

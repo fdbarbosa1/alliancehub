@@ -1,11 +1,11 @@
-import { CATALOG, CATALOG_COUNT, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229m";
+import { CATALOG, CATALOG_COUNT, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229n";
 import { multiplier, runeStatus, shardPlan, hazard, lureGroups, HAZARD_TABLE, hazardRequired, hazardLevelFor, clamp, stats, fmt, fmtK, TYPES,
   STAGES, stageRemaining, stageComplete, heldCost, heldTierOf, starCost, boostCost,
   ballPlan, sessionGroups, exportBackup, parseBackup,
   teamDamageSummary, rankOptions, swapCostKk, parseDamage, migrateDamage, parseKk, fmtKk,
   typesHitBy, matchesElement, rotationTeam, swapCandidates, nextSteps,
   BOOST_BANDS, BOOST_EARLY, BOOST_DIRECT_DEFAULT_PRICE, boostPlan, directBoostStats,
-  STAR_TIERS, starPlan } from "./logic.js?v=20261229m";
+  STAR_TIERS, starPlan } from "./logic.js?v=20261229n";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -324,6 +324,21 @@ function bestHunts(element, fairyAura, limit = 6) {
 const sourceSeal = (e) => e.source === "wiki" ? '<span class="chip ok">wiki oficial</span>'
   : e.source === "wiki-es" ? '<span class="chip">wiki ES · comunidade</span>'
   : e.source ? '<span class="chip">comunidade</span>' : "";
+// Moveset na ficha expandida: resumo curto na frente (só a contagem),
+// detalhe abrindo. [slot, nome, cooldown, elemento]; sem fonte = sem dados.
+function movesetHtml(e) {
+  if (!e.moves?.length)
+    return `<details class="moveset"><summary>Moveset <span class="chip">sem dados</span></summary>
+      <p class="muted">Ataques ainda não publicados na fonte — sem dados, sem inventar.</p></details>`;
+  const rows = e.moves.map(([slot, name, cd, el]) =>
+    `<div class="move-row"><span class="move-slot">${esc(slot || "·")}</span>
+      <span class="move-name">${esc(name)}</span>
+      ${cd ? `<span class="muted">${esc(cd)}</span>` : ""}
+      ${el ? elChip(el) : ""}</div>`).join("");
+  return `<details class="moveset"><summary>Moveset · ${e.moves.length} ataques</summary>
+    <div class="move-list">${rows}</div>
+    <p class="muted move-source">Fonte: ${esc(e.movesSource || "wiki oficial · 29/12/2026")}</p></details>`;
+}
 function pokeCard(e, extra = "") {
   const name = entryName(e).replace("★", '<span class="star">★</span>');
   const el = e.fighting || e.types[0];
@@ -332,7 +347,7 @@ function pokeCard(e, extra = "") {
     <div class="poke-meta">#${e.dex}${e.types.length ? " · " + esc(e.types.join("/")) : ""} · gen ${e.gen}${e.hp ? " · HP " + e.hp : ""}${e.level ? " · lvl " + e.level : ""}</div>
     ${e.fighting ? `<div>${elChip(e.fighting, (e.fighting !== e.types[0] ? " · bate" : "") + (e.fightingAssumed ? " (pelo tipo)" : ""))}</div>` : ""}
     ${e.note ? `<div class="muted">${esc(e.note)}</div>` : ""}${extra}
-    ${e.moves ? `<details><summary>Moveset</summary>${e.moves.map((m) => `<div>${esc(m)}</div>`).join("")}</details>` : ""}
+    ${movesetHtml(e)}
     </div></div>`;
 }
 const huntLine = (h) => `<div class="hunt-line">${spriteImg(h.e)}
@@ -525,7 +540,7 @@ function pickerResultsHtml(i, query) {
     const name = label.replace("★", '<span class="star">★</span>');
     return `<button type="button" class="picker-item" data-pick="${i}" data-pick-name="${esc(label)}">
       ${spriteImg(e)}<span class="picker-main"><strong>${name}</strong>
-      <span class="muted">${e.fighting ? "bate " + esc(e.fighting) + (e.fightingAssumed ? " (pelo tipo)" : "") : "elemento sem dados"} · ${esc(e.types.join("/"))}</span></span>
+      <span class="muted">${e.fighting ? "bate " + esc(e.fighting) + (e.fightingAssumed ? " (pelo tipo)" : "") : "elemento sem dados"} · ${esc(e.types.join("/"))} · ${e.moves?.length ? e.moves.length + " ataques" : "moveset sem dados"}</span></span>
       ${e.tier ? tierChip(e.tier) : '<span class="chip">Mega · sem dados</span>'}
       ${inTeam.has(label) ? '<span class="chip">no time</span>' : ""}</button>`;
   }).join("");
@@ -865,7 +880,7 @@ function toolRotacoes() {
       <h3>Rotação ${elChip(rotationElement)}${rot ? ` <span class="chip">#${rot.rank} de ${ROTATIONS.length}${rot.score ? " · " + rot.score + " pts" : ""}</span>` : ""}</h3>
       <p>Bate 2× em: <strong>${typesHitBy(rotationElement).join(", ") || "—"}</strong>${rotationElement === "Fada" ? " · Fairy Aura: 2× em todo Dragão" : ""}</p>
       <h3>Time ideal da rotação</h3>
-      <div class="row">${ideal.map((e) => `<span class="chip team-chip">${spriteImg(e)}<span><strong>${esc(entryName(e))}</strong><br>${e.tier ? tierChip(e.tier) : '<span class="chip">Mega · sem dados</span>'}${teamLabels.has(entryName(e)) ? ' <span class="check">no seu time ✓</span>' : ""}</span></span>`).join("")}</div>
+      <div class="row">${ideal.map((e) => `<span class="chip team-chip">${spriteImg(e)}<span><strong>${esc(entryName(e))}</strong><br>${e.tier ? tierChip(e.tier) : '<span class="chip">Mega · sem dados</span>'} <span class="muted">${e.moves?.length ? e.moves.length + " ataques" : "moveset sem dados"}</span>${teamLabels.has(entryName(e)) ? ' <span class="check">no seu time ✓</span>' : ""}</span></span>`).join("")}</div>
       ${ideal.length < 6 ? `<p class="muted">⚠ A base só tem ${ideal.length} que batem ${esc(rotationElement)} como elemento principal — o resto dessa rotação está <strong>sem dados</strong> aqui.</p>` : ""}
       <p class="muted">Montado da tier list atual: melhores shiny/Mega que batem ${esc(rotationElement)} (★Smeargle elemental é T1).
       Melhorias do seu time nascem daqui — veja em Meu time.</p>

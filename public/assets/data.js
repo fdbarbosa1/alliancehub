@@ -13,12 +13,18 @@ const E = (name, dex, types, variant, tier, gen, extra = {}) =>
 // "Moveset" da página shiny + PKA Helper; Mimikyu também palavra do Flávio).
 // Shiny e normal PODEM diferir (ex.: Ursaring normal Normal, shiny Terra),
 // por isso o mapa é por variante. Sem entrada aqui = "(pelo tipo)".
+// ★Cacturne: PKA Tools diz Sombrio, mas a wiki oficial lista só ataques de
+// Inseto (zero Sombrio) e o PKA Helper diz Inseto — vale Inseto até o jogo
+// dizer o contrário. Bloco "ataques wiki" abaixo: correções de quem estava
+// "(pelo tipo)" e tem ≥60% dos ataques (fora Normal) de um elemento só na
+// wiki oficial (29/12/2026). Smeargle genérico fica fora: a página dele é o
+// set Sombrio padrão e quem vale é o elemental de cada elemento.
 const MOVESET_SHINY = {
   // divergem do 1º tipo
   778:"Fada",282:"Fada",212:"Aço",295:"Gelo",277:"Voador",389:"Terra",115:"Lutador",
   128:"Sombrio",247:"Terra",257:"Lutador",260:"Terra",464:"Pedra",472:"Voador",398:"Voador",
   460:"Gelo",357:"Voador",203:"Sombrio",195:"Terra",267:"Voador",269:"Veneno",279:"Voador",
-  284:"Voador",291:"Voador",292:"Fantasma",323:"Terra",332:"Sombrio",340:"Terra",342:"Sombrio",
+  284:"Voador",291:"Voador",292:"Fantasma",323:"Terra",332:"Inseto",340:"Terra",342:"Sombrio",
   346:"Planta",352:"Sombrio",199:"Psíquico",18:"Voador",31:"Terra",62:"Lutador",73:"Veneno",
   82:"Aço",83:"Voador",85:"Voador",103:"Psíquico",131:"Gelo",164:"Voador",169:"Voador",
   171:"Elétrico",205:"Aço",208:"Terra",214:"Lutador",217:"Terra",219:"Pedra",221:"Terra",
@@ -33,8 +39,24 @@ const MOVESET_SHINY = {
   272:"Água",275:"Planta",286:"Planta",302:"Sombrio",303:"Aço",308:"Lutador",315:"Planta",
   337:"Pedra",338:"Pedra",344:"Terra",369:"Água",375:"Aço",634:"Sombrio",335:"Normal",
   234:"Normal",242:"Normal",264:"Normal",289:"Normal",
+  // ataques wiki (correção do "(pelo tipo)")
+  17:"Voador",20:"Sombrio",21:"Voador",22:"Voador",39:"Fada",52:"Sombrio",86:"Gelo",
+  87:"Gelo",91:"Gelo",137:"Psíquico",163:"Voador",166:"Lutador",170:"Elétrico",207:"Inseto",
+  211:"Veneno",274:"Sombrio",276:"Voador",283:"Água",287:"Lutador",290:"Terra",298:"Água",
+  333:"Voador",343:"Psíquico",345:"Planta",
 };
-const MOVESET_NORMAL = { 778:"Fada", 282:"Fada" }; // conferidos nas duas variantes
+const MOVESET_NORMAL = { 778:"Fada", 282:"Fada", // conferidos nas duas variantes
+  // ataques wiki (correção do "(pelo tipo)"; ex.: Houndoom normal Fogo ×
+  // shiny Sombrio, Audino normal Fada, Lucario normal Aço)
+  17:"Voador",18:"Voador",21:"Voador",22:"Voador",31:"Terra",39:"Fada",40:"Fada",
+  52:"Sombrio",53:"Sombrio",82:"Aço",83:"Voador",85:"Voador",86:"Gelo",87:"Gelo",
+  91:"Gelo",112:"Pedra",131:"Gelo",137:"Psíquico",163:"Voador",169:"Voador",199:"Psíquico",
+  205:"Aço",207:"Inseto",211:"Veneno",214:"Lutador",226:"Voador",229:"Fogo",257:"Lutador",
+  274:"Sombrio",276:"Voador",277:"Voador",283:"Água",287:"Lutador",290:"Terra",298:"Água",
+  302:"Fantasma",308:"Psíquico",332:"Sombrio",333:"Voador",337:"Psíquico",342:"Sombrio",
+  343:"Psíquico",345:"Planta",346:"Planta",389:"Terra",428:"Lutador",448:"Aço",460:"Gelo",
+  464:"Pedra",472:"Voador",491:"Fantasma",531:"Fada",
+};
 export const movesetOf = (dex, variant) =>
   (variant === "shiny" ? MOVESET_SHINY[dex] : MOVESET_NORMAL[dex]) || null;
 
@@ -91,7 +113,12 @@ const CURATED = [
   E("Wigglytuff", 40, ["Normal", "Fada"], "shiny", "T1", 1, { fighting: "Fada" }),
   E("Delcatty", 301, ["Normal"], "shiny", "T1", 3, {
     fighting: "Fada", fairyAura: true,
-    moves: ["Heart Pound · 40s · ÁREA", "Draining Kiss · 40s · ÁREA", "Moonblast · 40s · ÁREA", "Metronome · 50s · ÁREA", "PASSIVA Fairy Aura — 2× em todo Dragão"],
+    // Conferido no jogo (print 28/12/2026) — a wiki oficial lista outro set
+    // (Normal) pra ela; o do jogo manda. [slot, nome, cooldown, elemento]
+    moves: [["", "Heart Pound", "40s · ÁREA", "Fada"], ["", "Draining Kiss", "40s · ÁREA", "Fada"],
+      ["", "Moonblast", "40s · ÁREA", "Fada"], ["", "Metronome", "50s · ÁREA", "Fada"],
+      ["PASSIVA", "Fairy Aura — 2× em todo Dragão", "", "Fada"]],
+    movesSource: "conferido no jogo · 28/12/2026 (wiki lista outro set)",
     note: "Tipo Normal, mas moveset todo Fada (conferido no jogo, 28/12/2026).",
   }),
   E("Delcatty", 301, ["Normal"], "normal", "T3", 3),
@@ -140,10 +167,17 @@ const CURATED = [
   E("Gengar", 94, ["Fantasma", "Veneno"], "ultimate", null, 1, { label: "Ultimate Gengar", note: "Ainda não disponível no jogo." }),
 ];
 
-// Smeargles elementais shiny = T1 (um por elemento)
-for (const el of ["Fogo","Água","Elétrico","Planta","Gelo","Lutador","Veneno","Terra","Voador","Psíquico","Inseto","Pedra","Fantasma","Dragão","Sombrio","Aço","Fada","Normal"]) {
+// Smeargles elementais shiny = T1 (um por elemento). Ataques da página do
+// Smeargle elemental na wiki oficial (movesRoute em data/moves.json).
+const SMEARGLE_ROUTE = { Fogo:"fire", "Água":"water", "Elétrico":"electric", Planta:"grass",
+  Gelo:"ice", Lutador:"fighting", Veneno:"poison", Terra:"ground", Voador:"flying",
+  "Psíquico":"psychic", Inseto:"bug", Pedra:"rock", Fantasma:"ghost", "Dragão":"dragon",
+  Sombrio:"dark", "Aço":"steel", Fada:"fairy", Normal:"normal" };
+for (const el of Object.keys(SMEARGLE_ROUTE)) {
   CURATED.push(E("Smeargle", 235, ["Normal"], "shiny", "T1", 2, {
     fighting: el, label: `★Smeargle ${el}`, fairyAura: el === "Fada",
+    movesRoute: `gen/2/smeargle_${SMEARGLE_ROUTE[el]}`,
+    movesSource: "wiki oficial (Smeargle elemental) · 29/12/2026",
     note: `Smeargle elemental de ${el}.`,
   }));
 }
@@ -197,7 +231,11 @@ function nameFromRoute(route, dex) {
   if (!slug) return DEX_NAME[dex] || ("#" + dex);
   return NAME_FIX[slug] || slug.split(/[-_]/).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 }
-export function mergeCatalog(entries) {
+// Ataques por rota (data/moves.json, wiki oficial 29/12/2026):
+// [slot, nome, cooldown, elemento]. Rota ausente = "sem dados" na ficha —
+// nunca inventar ataque. Curado com moves próprio (★Delcatty, conferido no
+// jogo) manda sobre a wiki.
+export function mergeCatalog(entries, movesByRoute = {}) {
   const byDex = new Map();
   for (const e of entries) if (e.route && !byDex.has(e.dexId)) byDex.set(e.dexId, nameFromRoute(e.route, e.dexId));
   const curated = new Map(CURATED.filter((e) => e.variant !== "mega" && e.variant !== "ultimate" && !e.label?.startsWith("★Smeargle"))
@@ -206,24 +244,39 @@ export function mergeCatalog(entries) {
     const ultimate = e.tier === "ULTIMATE";
     const c = curated.get(e.dexId + ":" + e.variant);
     const name = c?.name || byDex.get(e.dexId) || nameFromRoute(e.route, e.dexId);
+    const wikiMoves = e.route ? movesByRoute[e.route] : null;
     return { name, dex: e.dexId, types: c?.types || typesOf(e.dexId), variant: ultimate ? "ultimate" : e.variant,
       shiny: e.variant === "shiny",
       tier: ultimate ? null : e.tier, gen: genOf(e.dexId),
       fighting: movesetOf(e.dexId, e.variant) || (c?.fightingExplicit ? c.fighting : (c?.types || typesOf(e.dexId))[0]) || null,
       fightingAssumed: !movesetOf(e.dexId, e.variant) && !c?.fightingExplicit,
-      fairyAura: c?.fairyAura, moves: c?.moves, note: ultimate ? "Ultimate — ainda não disponível no jogo." : c?.note,
+      fairyAura: c?.fairyAura,
+      moves: c?.moves || wikiMoves || null,
+      movesSource: c?.moves ? c.movesSource : (wikiMoves ? "wiki oficial · 29/12/2026" : null),
+      note: ultimate ? "Ultimate — ainda não disponível no jogo."
+        : (e.dexId === 332 && e.variant === "shiny"
+          ? "Ataques de Inseto na wiki oficial/PKA Helper; PKA Tools marca Sombrio — conferir no jogo."
+          : c?.note),
       label: ultimate ? "Ultimate " + name + (e.variant === "shiny" ? " ★" : "") : undefined,
       hp: e.hp, level: e.level, source: e.source };
   });
-  const extras = CURATED.filter((e) => e.variant === "mega" || e.label?.startsWith("★Smeargle"));
+  const extras = CURATED.filter((e) => e.variant === "mega" || e.label?.startsWith("★Smeargle"))
+    .map((e) => ({ ...e, moves: e.movesRoute ? (movesByRoute[e.movesRoute] || null) : (e.moves || null) }));
   CATALOG = [...base, ...extras];
   CATALOG_COUNT = entries.length;
   return CATALOG;
 }
 export async function loadCatalog() {
   try {
-    const r = await fetch("data/catalog.json?v=20261229m");
-    if (r.ok) { const j = await r.json(); mergeCatalog(j.entries || j); }
+    const [r, rm] = await Promise.all([
+      fetch("data/catalog.json?v=20261229n"),
+      fetch("data/moves.json?v=20261229n").catch(() => null),
+    ]);
+    if (r.ok) {
+      const j = await r.json();
+      const moves = rm?.ok ? (await rm.json()).moves || {} : {};
+      mergeCatalog(j.entries || j, moves);
+    }
   } catch { /* fica o catálogo curado */ }
   return CATALOG;
 }

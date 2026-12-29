@@ -474,6 +474,62 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   console.log("movesets OK — Mimikyu/Gardevoir Fada, divergências auditadas aplicadas");
 }
 
+// Ataques por Pokémon (wiki oficial, 29/12/2026): cobertura e consistência
+{
+  const movesJson = JSON.parse(readFileSync(new URL("../public/data/moves.json", import.meta.url), "utf8"));
+  assert.equal(movesJson.source, "wiki oficial");
+  const withMoves = mergeCatalog(catalogJson.entries, movesJson.moves);
+  const byDex = (dex, variant) => withMoves.find((e) => e.dex === dex && e.variant === variant);
+  const base = withMoves.slice(0, 926);
+  // Cobertura da base: 783/926 (normal 399/491, shiny 375/408,
+  // ultimate 9/27); resto = sem dados
+  assert.equal(base.filter((e) => e.moves?.length).length, 783);
+  assert.equal(base.filter((e) => e.variant === "normal" && e.moves?.length).length, 399);
+  assert.equal(base.filter((e) => e.variant === "shiny" && e.moves?.length).length, 375);
+  assert.equal(base.filter((e) => e.variant === "ultimate" && e.moves?.length).length, 9);
+  assert.equal(base.filter((e) => !e.moves).length, 143);
+  // Extras: 18 Smeargles elementais com ataques, 38 Megas sem dados
+  const smeargles = withMoves.filter((e) => e.label?.startsWith("★Smeargle"));
+  assert.equal(smeargles.length, 18);
+  assert.ok(smeargles.every((e) => e.moves?.length), "Smeargle elemental sem ataques");
+  assert.ok(withMoves.filter((e) => e.variant === "mega").every((e) => !e.moves),
+    "Mega com ataque inventado");
+  // Mimikyu: ataques de Fada nas duas variantes, bate Fada
+  for (const v of ["normal", "shiny"]) {
+    const m = byDex(778, v);
+    assert.equal(m.fighting, "Fada");
+    assert.ok(m.moves.some(([, name]) => name === "Play Rough"), "Mimikyu " + v);
+    assert.ok(m.moves.filter(([, , , el]) => el === "Fada").length >= 6, "Mimikyu " + v + " Fada");
+  }
+  // ★Delcatty: set do jogo manda sobre a wiki (nada de Swift/Normal)
+  const del = byDex(301, "shiny");
+  assert.ok(del.moves.some(([, name]) => name === "Heart Pound"));
+  assert.ok(del.moves.some(([slot, name]) => slot === "PASSIVA" && name.includes("Fairy Aura")));
+  assert.ok(!del.moves.some(([, name]) => name === "Swift"), "wiki não pode sobrescrever o jogo");
+  assert.match(del.movesSource, /conferido no jogo/);
+  // ★Cacturne: wiki só tem Inseto (zero Sombrio) -> bate Inseto, com aviso
+  const cac = byDex(332, "shiny");
+  assert.equal(cac.fighting, "Inseto");
+  assert.ok(cac.moves.every(([, , , el]) => el !== "Sombrio"));
+  assert.match(cac.note, /conferir no jogo/);
+  // Correções "(pelo tipo)" pela wiki: normal ≠ shiny onde o set difere
+  assert.equal(byDex(531, "normal").fighting, "Fada"); // Audino normal
+  assert.equal(byDex(229, "normal").fighting, "Fogo"); // Houndoom normal
+  assert.equal(byDex(229, "shiny").fighting, "Sombrio"); // shiny segue
+  assert.equal(byDex(389, "normal").fighting, "Terra"); // Torterra normal
+  assert.equal(byDex(448, "normal").fighting, "Aço"); // Lucario normal
+  assert.equal(byDex(282, "shiny").fighting, "Fada"); // Gardevoir segue auditada
+  // Sem fonte = sem dados (nunca inventar): ★Infernape e Mega Clefable
+  assert.equal(byDex(392, "shiny").moves, null);
+  assert.equal(withMoves.find((e) => e.label === "Mega Clefable").moves, null);
+  // Ficha expandida no app, com selo sem dados e fonte
+  const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
+  assert.ok(app.includes("movesetHtml(e)"), "pokeCard sem moveset");
+  assert.ok(app.includes("Moveset <span class=\"chip\">sem dados</span>"), "sem selo sem dados");
+  assert.ok(app.includes("ataques\""), "picker/rotação sem contagem de ataques");
+  console.log("ataques OK — 783/926 + 18 Smeargles, Mimikyu/Delcatty/Cacturne conferidos");
+}
+
 // Tabela de dano por Hazard (enviada pelo Flávio, 29/12/2026): H0–H17 × R0–R5
 {
   const { HAZARD_TABLE, hazardRequired, hazardLevelFor, hazard: hz } =
