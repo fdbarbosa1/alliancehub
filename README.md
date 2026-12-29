@@ -8,7 +8,7 @@ Cloudflare. Toda versão nova que entra no GitHub (push na branch principal)
 **atualiza o site sozinha** em ~1 minuto — sem zip, sem upload manual.
 
 > Regra de ouro: a chave **publishable/anon** do Supabase pode aparecer no
-> site (ela fica em `assets/config.js`, pública de propósito — quem protege
+> site (ela fica em `public/assets/config.js`, pública de propósito — quem protege
 > os dados é o RLS no banco). A chave **secret/service_role** é segredo —
 > nunca cole ela em lugar nenhum do site nem do GitHub.
 
@@ -46,7 +46,7 @@ sozinho a cada versão nova, é só ligar o repositório uma vez:
    no ar sozinho. Dá pra acompanhar em **Deployments** no projeto.
 
 Não precisa cadastrar variável nenhuma no Cloudflare: a URL e a chave
-pública do Supabase já vão dentro do código, em `assets/config.js`.
+pública do Supabase já vão dentro do código, em `public/assets/config.js`.
 
 ## Parte 3 — Endereços do login no Supabase
 
@@ -110,8 +110,8 @@ Em **Authentication → Providers**:
 
 ### 5. Cloudflare Workers + GitHub (deploy automático)
 O site é um Worker de arquivos estáticos (`wrangler.toml` com `[assets]`
-servindo a raiz; `.assetsignore` tira do ar o que não é site — README,
-testes, SQL, `functions/` legado etc.). Não há build.
+servindo **só a pasta `public/`** — é o que vai pro ar, nada além; README,
+testes e SQL ficam no repo sem publicar). Não há build.
 1. Repositório no GitHub com esta pasta (branch principal `main`).
 2. Cloudflare → **Workers & Pages** → **alliancehub** → **Settings** →
    **Build** → **Connect** → autorize e escolha o repositório.
@@ -120,11 +120,9 @@ testes, SQL, `functions/` legado etc.). Não há build.
    Endereço: `https://alliancehub.fdbarbosa18.workers.dev`.
 
 ### 6. Config do Supabase no site
-Sem variáveis no Cloudflare: `assets/config.js` (versionado no git) guarda
+Sem variáveis no Cloudflare: `public/assets/config.js` (versionado no git) guarda
 só a **Project URL** e a chave **publishable/anon**, pública por design.
 A chave **secret/service_role** nunca entra no repo nem no site.
-`functions/` é legado da época Pages (config/ping) e **não** é publicado
-(está no `.assetsignore`).
 
 ### 7. Ping anti-pausa (Supabase Free pausa após ~1 semana sem uso)
 `.github/workflows/keepalive.yml` pinga o Supabase e o site a cada 3 dias.
@@ -147,13 +145,13 @@ npm test          # testes das regras PKA + arquivos + RLS
 npm run serve     # http://localhost:8080 (modo visitante/demo)
 ```
 
-O login já funciona local: `assets/config.js` (versionado, só chave pública)
+O login já funciona local: `public/assets/config.js` (versionado, só chave pública)
 aponta pro Supabase de produção. Pra testar com outro projeto Supabase,
-troque URL/chave nesse arquivo (modelo em `assets/config.example.js`).
+troque URL/chave nesse arquivo (modelo em `config.example.js na raiz`).
 
 ## Catálogo / Tier List
 
-Já está completo: `data/catalog.json` tem os **926 registros** de tier do
+Já está completo: `public/data/catalog.json` tem os **926 registros** de tier do
 site pessoal (só `dexId, hp, level, route, source, tier, variant` — nenhum
 dado pessoal, nenhum time). A Tier List carrega esse arquivo sozinha.
 Normal/★Shiny/Mega/Ultimate separados, estrela dourada no nome, ★Delcatty
@@ -164,10 +162,10 @@ projeto PokeAPI/sprites via CDN, com fallback — nenhuma imagem quebrada.
 ## Segurança — o que já está feito
 
 - RLS em todas as tabelas, policies só do dono, `anon` sem acesso às tabelas.
-- Só a chave publishable/anon pública no frontend (`assets/config.js`);
+- Só a chave publishable/anon pública no frontend (`public/assets/config.js`);
   nenhum segredo no repo (`.gitignore` cobre `.env*`/`.dev.vars`/zips).
 - CSP + `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`,
-  HSTS e `frame-ancestors 'none'` em `_headers`.
+  HSTS e `frame-ancestors 'none'` em `public/_headers`.
 - Entradas validadas/clampadas no front; estado por usuário limitado a 1 MB
   no banco; import de backup com teto de tamanho e confirmação.
 - Senhas ficam com o Supabase Auth (hash + confirmação de e-mail +
@@ -186,18 +184,16 @@ projeto PokeAPI/sprites via CDN, com fallback — nenhuma imagem quebrada.
 ## Estrutura
 
 ```
-index.html                  página única (6 abas)
-assets/app.js               UI + auth + sincronização
-assets/logic.js             regras PKA (multiplicador, runa, shards, Hazard)
-assets/data.js              catálogo (926) + rota, rotações
-data/catalog.json           base de tiers (926 registros)
-assets/styles.css           tema escuro, mobile com barra inferior
-assets/config.js            URL + chave publishable do Supabase (pública)
+public/index.html           página única (6 abas) — public/ é o site
+public/assets/app.js        UI + auth + sincronização
+public/assets/logic.js      regras PKA (multiplicador, runa, shards, Hazard)
+public/assets/data.js       catálogo (926) + rota, rotações
+public/data/catalog.json    base de tiers (926 registros)
+public/assets/styles.css    tema escuro, mobile com barra inferior
+public/assets/config.js     URL + chave publishable do Supabase (pública)
+public/_headers             CSP e headers de segurança
 wrangler.toml               Workers static assets (deploy via GitHub)
-.assetsignore               o que do repo NÃO vai pro site
-functions/                  legado Pages (não publicado)
 supabase/schema.sql         tabelas + RLS + trigger de cadastro
-_headers                    CSP e headers de segurança
 tests/smoke.mjs             testes (npm test)
 ```
 

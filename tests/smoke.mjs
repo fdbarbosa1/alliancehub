@@ -1,0 +1,85 @@
+import assert from "node:assert";
+import { readFileSync, existsSync } from "node:fs";
+import { multiplier, runeStatus, shardPlan, hazard } from "../public/assets/logic.js";
+import { CATALOG, mergeCatalog, spriteUrls, POKELOG_ROUTE } from "../public/assets/data.js";
+
+// Regras PKA
+assert.equal(multiplier("Fada", ["Dragão", "Voador"]), 2, "Fairy Aura 2x em Dragão");
+assert.equal(multiplier("Gelo", ["Dragão", "Terra"]), 2, "teto 2x, nunca 4x");
+assert.equal(multiplier("Fogo", ["Pedra", "Planta"]), 1, "líquido dual: fraqueza+resistência");
+assert.equal(multiplier("Fada", ["Lutador", "Aço"]), 1, "fraqueza simples anulada por resistência");
+assert.equal(multiplier("Água", ["Fogo"]), 2);
+assert.equal(multiplier("Elétrico", ["Terra"]), 0);
+// Runa gasta pontos
+assert.deepEqual(runeStatus(6, 2), { next: 3, cost: 275, missing: 269, canBuy: false });
+assert.equal(runeStatus(275, 2).canBuy, true);
+// Plano: Paras sem shard primeiro
+const plan = shardPlan(269, { stock: 0 });
+assert.equal(plan.afterFree, 257);
+assert.ok(plan.shards >= 10 && plan.shards <= 12, "≈11 shards");
+// Hazard 6 danos, lure mais fraco manda
+const hz = hazard([210000, 210000, 221000, 210000, 210000, 219000], "3x3", 652000);
+assert.deepEqual(hz.lures, [641000, 639000]);
+assert.equal(hz.missing, 13000);
+assert.deepEqual(hazard([1,2,3,4,5,6], "2x2x2", 0).lures, [3, 7, 11]);
+// Delcatty shiny conta como Fada; normal segue Normal/T3
+const del = CATALOG.find((e) => e.name === "Delcatty" && e.variant === "shiny");
+assert.equal(del.fighting, "Fada"); assert.equal(del.tier, "T1"); assert.equal(del.fairyAura, true);
+assert.equal(CATALOG.find((e) => e.name === "Delcatty" && e.variant === "normal").tier, "T3");
+assert.equal(CATALOG.filter((e) => e.name === "Smeargle" && e.variant === "shiny" && e.tier === "T1").length, 18);
+// Arquivos e segurança
+for (const f of ["public/index.html", "public/assets/app.js", "public/assets/styles.css",
+  "public/assets/config.js", "public/data/catalog.json", "supabase/schema.sql",
+  "public/_headers", ".env.example", "README.md", "wrangler.toml"])
+  assert.ok(existsSync(new URL("../" + f, import.meta.url)), "falta " + f);
+const schema = readFileSync(new URL("../supabase/schema.sql", import.meta.url), "utf8");
+assert.match(schema, /enable row level security/);
+assert.match(schema, /auth\.uid\(\)/);
+const all = ["public/index.html", "public/assets/app.js", "public/assets/config.js", "public/_headers"]
+  .map((f) => readFileSync(new URL("../" + f, import.meta.url), "utf8")).join("\n");
+assert.ok(!/service_role\s*[:=]\s*["'][A-Za-z0-9]/.test(all), "service_role vazou");
+assert.ok(!all.includes("Khda"), "progresso do Flávio não pode ir pro público");
+console.log("smoke OK — regras PKA, catálogo, RLS e arquivos conferidos");
+
+// Base completa do site pessoal: 926, só officialTiers, sem dados pessoais
+const catalogJson = JSON.parse(readFileSync(new URL("../public/data/catalog.json", import.meta.url), "utf8"));
+assert.equal(catalogJson.entries.length, 926);
+for (const e of catalogJson.entries)
+  assert.deepEqual(Object.keys(e).sort(), ["dexId","hp","level","route","source","tier","variant"]);
+assert.ok(!JSON.stringify(catalogJson).includes("Khda"));
+const merged = mergeCatalog(catalogJson.entries);
+assert.equal(merged.filter((e) => e.variant === "ultimate").length, 27);
+assert.ok(merged.some((e) => e.variant === "mega"));
+assert.equal(merged.filter((e) => e.label?.startsWith("★Smeargle")).length, 18);
+const del2 = merged.find((e) => e.name === "Delcatty" && e.variant === "shiny");
+assert.equal(del2.fighting, "Fada"); assert.equal(del2.tier, "T1"); assert.equal(del2.fairyAura, true);
+assert.ok(merged.find((e) => e.dex === 392 && e.variant === "shiny").tier === "Super Rare");
+console.log("catálogo 926 OK — Mega/Ultimate/Smeargles/Delcatty preservados");
+
+// Sprites: todo mundo tem URL própria (shiny/mega) ou fallback da espécie
+for (const e of merged) {
+  const urls = spriteUrls(e);
+  assert.ok(urls.length >= 2 && urls.every((u) => u.startsWith("https://")), "sprite " + e.name);
+  if (e.variant === "shiny") assert.match(urls[0], /\/shiny\/\d+\.png$/, "shiny " + e.name);
+  if (e.variant === "mega") assert.ok(e.spriteId > 10000, "mega sem spriteId: " + e.label);
+}
+assert.equal(merged.filter((e) => e.variant === "mega").length, 38);
+assert.match(spriteUrls(merged.find((e) => e.label === "Mega Charizard X"))[0], /10034\.png$/);
+assert.match(spriteUrls(del2)[0], /\/shiny\/301\.png$/);
+for (const l of POKELOG_ROUTE) assert.ok(l.dexes?.length, "rota sem sprite: " + l.id);
+console.log("sprites OK — 982 fichas com imagem/fallback, 38 Megas com forma própria");
+
+// Git → Cloudflare Workers: config pública versionada, resto fora do site
+const gitignore = readFileSync(new URL("../.gitignore", import.meta.url), "utf8");
+assert.ok(!/config\.js$/m.test(gitignore), "config.js NÃO pode ser ignorado (login quebra)");
+assert.match(gitignore, /^\.env$/m);
+const wrangler = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
+assert.match(wrangler, /name = "alliancehub"/);
+assert.match(wrangler, /\[assets\]/);
+assert.match(wrangler, /directory = "\.\/public"/, "assets tem que apontar pra public/");
+assert.ok(!existsSync(new URL("../.assetsignore", import.meta.url)), ".assetsignore não deve existir");
+assert.ok(!existsSync(new URL("../index.html", import.meta.url)), "index velho na raiz quebra o deploy");
+const headers = readFileSync(new URL("../public/_headers", import.meta.url), "utf8");
+assert.match(headers, /img-src[^;]*cdn\.jsdelivr\.net/);
+assert.match(headers, /img-src[^;]*raw\.githubusercontent\.com/);
+console.log("git-ready OK — Workers static assets em public/ + CSP de imagens");

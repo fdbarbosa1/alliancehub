@@ -1,0 +1,1 @@
+{"_comment":"Formato para importar a base completa (926 registros do site pessoal). Exporte de lá, salve como data/catalog.json e carregue em assets/data.js. Só tier confirmado por fonte atual; sem tier = fora da Tier List.","entries":[{"dex":301,"fairyAura":true,"fighting":"Fada","gen":3,"name":"Delcatty","tier":"T1","types":["Normal"],"variant":"shiny"}]}

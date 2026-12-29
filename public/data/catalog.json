@@ -1,0 +1,8340 @@
+{
+ "_comment": "Base de tiers do site pessoal (só officialTiers; sem dados pessoais).",
+ "count": 926,
+ "entries": [
+  {
+   "dexId": 1,
+   "hp": 600,
+   "level": 1,
+   "route": "gen/1/bulbasaur",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 1,
+   "hp": 600,
+   "level": 40,
+   "route": "shiny/001_shiny_bulbasaur",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 2,
+   "hp": 1100,
+   "level": 40,
+   "route": "gen/1/ivysaur",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 2,
+   "hp": 1100,
+   "level": 50,
+   "route": "shiny/002_shiny_ivysaur",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 3,
+   "hp": 2200,
+   "level": 80,
+   "route": "gen/1/venusaur",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 3,
+   "hp": 2200,
+   "level": 120,
+   "route": "shiny/003_shiny_venusaur",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 4,
+   "hp": 500,
+   "level": 1,
+   "route": "gen/1/charmander",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 4,
+   "hp": 500,
+   "level": 40,
+   "route": "shiny/004_shiny_charmander",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 5,
+   "hp": 900,
+   "level": 40,
+   "route": "gen/1/charmeleon",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 5,
+   "hp": 900,
+   "level": 50,
+   "route": "shiny/005_shiny_charmeleon",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 6,
+   "hp": 1700,
+   "level": 80,
+   "route": "gen/1/charizard",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 6,
+   "hp": 1700,
+   "level": 120,
+   "route": "shiny/006_shiny_charizard",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 7,
+   "hp": 700,
+   "level": 1,
+   "route": "gen/1/squirtle",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 7,
+   "hp": 700,
+   "level": 40,
+   "route": "shiny/007_shiny_squirtle",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 8,
+   "hp": 1300,
+   "level": 40,
+   "route": "gen/1/wartortle",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 8,
+   "hp": 1300,
+   "level": 50,
+   "route": "shiny/008_shiny_wartortle",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 9,
+   "hp": 2800,
+   "level": 80,
+   "route": "gen/1/blastoise",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 9,
+   "hp": 2800,
+   "level": 120,
+   "route": "shiny/009_shiny_blastoise",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 10,
+   "hp": 200,
+   "level": 1,
+   "route": "gen/1/caterpie",
+   "source": "wiki",
+   "tier": "T7",
+   "variant": "normal"
+  },
+  {
+   "dexId": 10,
+   "hp": 200,
+   "level": 30,
+   "route": "shiny/010_shiny_caterpie",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 11,
+   "hp": 700,
+   "level": 20,
+   "route": "gen/1/metapod",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 11,
+   "hp": 700,
+   "level": 40,
+   "route": "shiny/011_shiny_metapod",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 12,
+   "hp": 800,
+   "level": 40,
+   "route": "gen/1/butterfree",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 12,
+   "hp": 800,
+   "level": 50,
+   "route": "shiny/012_shiny_butterfree",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 13,
+   "hp": 300,
+   "level": 1,
+   "route": "gen/1/weedle",
+   "source": "wiki",
+   "tier": "T7",
+   "variant": "normal"
+  },
+  {
+   "dexId": 13,
+   "hp": 300,
+   "level": 20,
+   "route": "shiny/013_shiny_weedle",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 14,
+   "hp": 700,
+   "level": 20,
+   "route": "gen/1/kakuna",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 14,
+   "hp": 700,
+   "level": 40,
+   "route": "shiny/014_shiny_kakuna",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 15,
+   "hp": 900,
+   "level": 40,
+   "route": "gen/1/beedrill",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 15,
+   "hp": 900,
+   "level": 50,
+   "route": "shiny/015_shiny_beedrill",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 16,
+   "hp": 300,
+   "level": 1,
+   "route": "gen/1/pidgey",
+   "source": "wiki",
+   "tier": "T7",
+   "variant": "normal"
+  },
+  {
+   "dexId": 16,
+   "hp": 300,
+   "level": 20,
+   "route": "shiny/016_shiny_pidgey",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 17,
+   "hp": 700,
+   "level": 20,
+   "route": "gen/1/pidgeotto",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 17,
+   "hp": 700,
+   "level": 50,
+   "route": "shiny/017_shiny_pidgeotto",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 18,
+   "hp": 1600,
+   "level": 80,
+   "route": "gen/1/pidgeot",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 18,
+   "hp": 1600,
+   "level": 120,
+   "route": "shiny/018_shiny_pidgeot",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 19,
+   "hp": 100,
+   "level": 1,
+   "route": "gen/1/rattata",
+   "source": "wiki",
+   "tier": "T7",
+   "variant": "normal"
+  },
+  {
+   "dexId": 19,
+   "hp": 100,
+   "level": 20,
+   "route": "shiny/019_shiny_rattata",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 20,
+   "hp": 1000,
+   "level": 40,
+   "route": "gen/1/raticate",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 20,
+   "hp": 1000,
+   "level": 50,
+   "route": "shiny/020_shiny_raticate",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 21,
+   "hp": 500,
+   "level": 1,
+   "route": "gen/1/spearow",
+   "source": "wiki",
+   "tier": "T7",
+   "variant": "normal"
+  },
+  {
+   "dexId": 21,
+   "hp": 500,
+   "level": 20,
+   "route": "shiny/021_shiny_spearow",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 22,
+   "hp": 1300,
+   "level": 50,
+   "route": "gen/1/fearow",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 22,
+   "hp": 1300,
+   "level": 80,
+   "route": "shiny/022_shiny_fearow",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 23,
+   "hp": 500,
+   "level": 20,
+   "route": "gen/1/ekans",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 23,
+   "hp": 500,
+   "level": 40,
+   "route": "shiny/023_shiny_ekans",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 24,
+   "hp": 1300,
+   "level": 50,
+   "route": "gen/1/arbok",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 24,
+   "hp": 1300,
+   "level": 80,
+   "route": "shiny/024_shiny_arbok",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 25,
+   "hp": 500,
+   "level": 40,
+   "route": "gen/1/pikachu",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 25,
+   "hp": 500,
+   "level": 50,
+   "route": "shiny/025_shiny_pikachu",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 26,
+   "hp": 900,
+   "level": 80,
+   "route": "gen/1/raichu",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 26,
+   "hp": 900,
+   "level": 120,
+   "route": "shiny/026_shiny_raichu",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 27,
+   "hp": 400,
+   "level": 20,
+   "route": "gen/1/sandshrew",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 27,
+   "hp": 400,
+   "level": 40,
+   "route": "shiny/027_shiny_sandshrew",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 28,
+   "hp": 1200,
+   "level": 50,
+   "route": "gen/1/sandslash",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 28,
+   "hp": 1300,
+   "level": 80,
+   "route": "shiny/028_shiny_sandslash",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 29,
+   "hp": 600,
+   "level": 20,
+   "route": "gen/1/nidoran_female",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 29,
+   "hp": 600,
+   "level": 40,
+   "route": "shiny/029_shiny_nidoran_female",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 30,
+   "hp": 1200,
+   "level": 40,
+   "route": "gen/1/nidorina",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 30,
+   "hp": 1200,
+   "level": 50,
+   "route": "shiny/030_shiny_nidorina",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 31,
+   "hp": 2600,
+   "level": 80,
+   "route": "gen/1/nidoqueen",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 31,
+   "hp": 2600,
+   "level": 120,
+   "route": "shiny/031_shiny_nidoqueen",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 32,
+   "hp": 500,
+   "level": 20,
+   "route": "gen/1/nidoran_male",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 32,
+   "hp": 500,
+   "level": 40,
+   "route": "shiny/032_shiny_nidoran_male",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 33,
+   "hp": 1000,
+   "level": 40,
+   "route": "gen/1/nidorino",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 33,
+   "hp": 1000,
+   "level": 50,
+   "route": "shiny/033_shiny_nidorino",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 34,
+   "hp": 2100,
+   "level": 80,
+   "route": "gen/1/nidoking",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 34,
+   "hp": 2100,
+   "level": 120,
+   "route": "shiny/034_shiny_nidoking",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 35,
+   "hp": 500,
+   "level": 20,
+   "route": "gen/1/clefairy",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 35,
+   "hp": 500,
+   "level": 40,
+   "route": "shiny/035_shiny_clefairy",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 36,
+   "hp": 1300,
+   "level": 50,
+   "route": "gen/1/clefable",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 36,
+   "hp": 1300,
+   "level": 80,
+   "route": "shiny/036_shiny_clefable",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 37,
+   "hp": 400,
+   "level": 20,
+   "route": "gen/1/vulpix",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 37,
+   "hp": 400,
+   "level": 40,
+   "route": "shiny/037_shiny_vulpix",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 38,
+   "hp": 1500,
+   "level": 80,
+   "route": "gen/1/ninetales",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 38,
+   "hp": 1500,
+   "level": 120,
+   "route": "shiny/038_shiny_ninetales",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 39,
+   "hp": 500,
+   "level": 20,
+   "route": "gen/1/jigglypuff",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 39,
+   "hp": 500,
+   "level": 40,
+   "route": "shiny/039_shiny_jigglypuff",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 40,
+   "hp": 1300,
+   "level": 50,
+   "route": "gen/1/wigglytuff",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 40,
+   "hp": 1300,
+   "level": 100,
+   "route": "shiny/040_shiny_wigglytuff",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 41,
+   "hp": 300,
+   "level": 1,
+   "route": "gen/1/zubat",
+   "source": "wiki",
+   "tier": "T7",
+   "variant": "normal"
+  },
+  {
+   "dexId": 41,
+   "hp": 300,
+   "level": 40,
+   "route": "shiny/041_shiny_zubat",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 42,
+   "hp": 900,
+   "level": 40,
+   "route": "gen/1/golbat",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 42,
+   "hp": 900,
+   "level": 50,
+   "route": "shiny/042_shiny_golbat",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 43,
+   "hp": 300,
+   "level": 1,
+   "route": "gen/1/oddish",
+   "source": "wiki",
+   "tier": "T7",
+   "variant": "normal"
+  },
+  {
+   "dexId": 43,
+   "hp": 300,
+   "level": 20,
+   "route": "shiny/043_shiny_oddish",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 44,
+   "hp": 700,
+   "level": 20,
+   "route": "gen/1/gloom",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 44,
+   "hp": 700,
+   "level": 40,
+   "route": "shiny/044_shiny_gloom",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 45,
+   "hp": 1500,
+   "level": 50,
+   "route": "gen/1/vileplume",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 45,
+   "hp": 1500,
+   "level": 80,
+   "route": "shiny/045_shiny_vileplume",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 46,
+   "hp": 400,
+   "level": 1,
+   "route": "gen/1/paras",
+   "source": "wiki",
+   "tier": "T7",
+   "variant": "normal"
+  },
+  {
+   "dexId": 46,
+   "hp": 400,
+   "level": 40,
+   "route": "shiny/046_shiny_paras",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 47,
+   "hp": 1100,
+   "level": 40,
+   "route": "gen/1/parasect",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 47,
+   "hp": 1100,
+   "level": 50,
+   "route": "shiny/047_shiny_parasect",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 48,
+   "hp": 300,
+   "level": 20,
+   "route": "gen/1/venonat",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 48,
+   "hp": 300,
+   "level": 40,
+   "route": "shiny/048_shiny_venonat",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 49,
+   "hp": 900,
+   "level": 50,
+   "route": "gen/1/venomoth",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 49,
+   "hp": 900,
+   "level": 100,
+   "route": "shiny/049_shiny_venomoth",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 50,
+   "hp": 400,
+   "level": 1,
+   "route": "gen/1/diglett",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 50,
+   "hp": 400,
+   "level": 40,
+   "route": "shiny/050_shiny_diglett",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 51,
+   "hp": 1200,
+   "level": 50,
+   "route": "gen/1/dugtrio",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 51,
+   "hp": 1200,
+   "level": 80,
+   "route": "shiny/051_shiny_dugtrio",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 52,
+   "hp": 400,
+   "level": 20,
+   "route": "gen/1/meowth",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 52,
+   "hp": 400,
+   "level": 40,
+   "route": "shiny/052_shiny_meowth",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 53,
+   "hp": 900,
+   "level": 50,
+   "route": "gen/1/persian",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 53,
+   "hp": 900,
+   "level": 100,
+   "route": "shiny/053_shiny_persian",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 54,
+   "hp": 400,
+   "level": 20,
+   "route": "gen/1/psyduck",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 54,
+   "hp": 400,
+   "level": 40,
+   "route": "shiny/054_shiny_psyduck",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 55,
+   "hp": 1200,
+   "level": 50,
+   "route": "gen/1/golduck",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 55,
+   "hp": 1200,
+   "level": 80,
+   "route": "shiny/055_shiny_golduck",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 56,
+   "hp": 500,
+   "level": 20,
+   "route": "gen/1/mankey",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 56,
+   "hp": 500,
+   "level": 40,
+   "route": "shiny/056_shiny_mankey",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 57,
+   "hp": 1600,
+   "level": 50,
+   "route": "gen/1/primeape",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 57,
+   "hp": 1600,
+   "level": 80,
+   "route": "shiny/057_shiny_primeape",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 58,
+   "hp": 400,
+   "level": 20,
+   "route": "gen/1/growlithe",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 58,
+   "hp": 400,
+   "level": 40,
+   "route": "shiny/058_shiny_growlithe",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 59,
+   "hp": 1600,
+   "level": 100,
+   "route": "gen/1/arcanine",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 59,
+   "hp": 1200,
+   "level": 120,
+   "route": "shiny/059_shiny_arcanine",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 60,
+   "hp": 300,
+   "level": 1,
+   "route": "gen/1/poliwag",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 60,
+   "hp": 300,
+   "level": 40,
+   "route": "shiny/060_shiny_poliwag",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 61,
+   "hp": 1000,
+   "level": 20,
+   "route": "gen/1/poliwhirl",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 61,
+   "hp": 1000,
+   "level": 50,
+   "route": "shiny/061_shiny_poliwhirl",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 62,
+   "hp": 1900,
+   "level": 80,
+   "route": "gen/1/poliwrath",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 62,
+   "hp": 1900,
+   "level": 120,
+   "route": "shiny/062_shiny_poliwrath",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 63,
+   "hp": 650,
+   "level": 20,
+   "route": "gen/1/abra",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 63,
+   "hp": 650,
+   "level": 40,
+   "route": "shiny/063_shiny_abra",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 64,
+   "hp": 600,
+   "level": 40,
+   "route": "gen/1/kadabra",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 64,
+   "hp": 600,
+   "level": 50,
+   "route": "shiny/064_shiny_kadabra",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 65,
+   "hp": 1200,
+   "level": 100,
+   "route": "gen/1/alakazam",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 65,
+   "hp": 1200,
+   "level": 120,
+   "route": "shiny/065_shiny_alakazam",
+   "source": "wiki",
+   "tier": "Legendary",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 66,
+   "hp": 50,
+   "level": 20,
+   "route": "gen/1/machop",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 66,
+   "hp": 50,
+   "level": 30,
+   "route": "shiny/066_shiny_machop",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 67,
+   "hp": 1200,
+   "level": 40,
+   "route": "gen/1/machoke",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 67,
+   "hp": 1200,
+   "level": 50,
+   "route": "shiny/067_shiny_machoke",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 68,
+   "hp": 2100,
+   "level": 80,
+   "route": "gen/1/machamp",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 68,
+   "hp": 2100,
+   "level": 120,
+   "route": "shiny/068_shiny_machamp",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 69,
+   "hp": 400,
+   "level": 1,
+   "route": "gen/1/bellsprout",
+   "source": "wiki",
+   "tier": "T7",
+   "variant": "normal"
+  },
+  {
+   "dexId": 69,
+   "hp": 400,
+   "level": 40,
+   "route": "shiny/069_shiny_bellsprout",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 70,
+   "hp": 800,
+   "level": 40,
+   "route": "gen/1/weepinbell",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 70,
+   "hp": 800,
+   "level": 50,
+   "route": "shiny/070_shiny_weepinbell",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 71,
+   "hp": 1500,
+   "level": 50,
+   "route": "gen/1/victreebel",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 71,
+   "hp": 1500,
+   "level": 80,
+   "route": "shiny/071_shiny_victreebel",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 72,
+   "hp": 400,
+   "level": 20,
+   "route": "gen/1/tentacool",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 72,
+   "hp": 400,
+   "level": 40,
+   "route": "shiny/072_shiny_tentacool",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 73,
+   "hp": 1700,
+   "level": 80,
+   "route": "gen/1/tentacruel",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 73,
+   "hp": 1700,
+   "level": 120,
+   "route": "shiny/073_shiny_tentacruel",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 74,
+   "hp": 600,
+   "level": 1,
+   "route": "gen/1/geodude",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 74,
+   "hp": 600,
+   "level": 40,
+   "route": "shiny/074_shiny_geodude",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 75,
+   "hp": 1300,
+   "level": 40,
+   "route": "gen/1/graveler",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 75,
+   "hp": 1300,
+   "level": 50,
+   "route": "shiny/075_shiny_graveler",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 76,
+   "hp": 1900,
+   "level": 80,
+   "route": "gen/1/golem",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 76,
+   "hp": 1900,
+   "level": 120,
+   "route": "shiny/076_shiny_golem",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 77,
+   "hp": 500,
+   "level": 20,
+   "route": "gen/1/ponyta",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 77,
+   "hp": 500,
+   "level": 40,
+   "route": "shiny/077_shiny_ponyta",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 78,
+   "hp": 1400,
+   "level": 80,
+   "route": "gen/1/rapidash",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 78,
+   "hp": 1400,
+   "level": 120,
+   "route": "shiny/078_shiny_rapidash",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 79,
+   "hp": 500,
+   "level": 20,
+   "route": "gen/1/slowpoke",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 79,
+   "hp": 500,
+   "level": 50,
+   "route": "shiny/079_shiny_slowpoke",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 80,
+   "hp": 1500,
+   "level": 40,
+   "route": "gen/1/slowbro",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 80,
+   "hp": 1500,
+   "level": 50,
+   "route": "shiny/080_shiny_slowbro",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 81,
+   "hp": 500,
+   "level": 20,
+   "route": "gen/1/magnemite",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 81,
+   "hp": 500,
+   "level": 40,
+   "route": "shiny/081_shiny_magnemite",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 82,
+   "hp": 1300,
+   "level": 80,
+   "route": "gen/1/magneton",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 82,
+   "hp": 1300,
+   "level": 100,
+   "route": "shiny/082_shiny_magneton",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 83,
+   "hp": 1000,
+   "level": 50,
+   "route": "gen/1/farfetchd",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 83,
+   "hp": 1000,
+   "level": 120,
+   "route": "shiny/083_shiny_farfetch_d",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 84,
+   "hp": 400,
+   "level": 20,
+   "route": "gen/1/doduo",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 84,
+   "hp": 400,
+   "level": 40,
+   "route": "shiny/084_shiny_doduo",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 85,
+   "hp": 1100,
+   "level": 50,
+   "route": "gen/1/dodrio",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 85,
+   "hp": 1100,
+   "level": 120,
+   "route": "shiny/085_shiny_dodrio",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 86,
+   "hp": 500,
+   "level": 20,
+   "route": "gen/1/seel",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 86,
+   "hp": 500,
+   "level": 40,
+   "route": "shiny/086_shiny_seel",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 87,
+   "hp": 1500,
+   "level": 50,
+   "route": "gen/1/dewgong",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 87,
+   "hp": 1500,
+   "level": 80,
+   "route": "shiny/087_shiny_dewgong",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 88,
+   "hp": 500,
+   "level": 20,
+   "route": "gen/1/grimer",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 88,
+   "hp": 500,
+   "level": 40,
+   "route": "shiny/088_shiny_grimer",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 89,
+   "hp": 120,
+   "level": 80,
+   "route": "gen/1/muk",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 89,
+   "hp": 1200,
+   "level": 120,
+   "route": "shiny/089_shiny_muk",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 90,
+   "hp": 400,
+   "level": 20,
+   "route": "gen/1/shellder",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 90,
+   "hp": 400,
+   "level": 40,
+   "route": "shiny/090_shiny_shellder",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 91,
+   "hp": 1600,
+   "level": 50,
+   "route": "gen/1/cloyster",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 91,
+   "hp": 1600,
+   "level": 80,
+   "route": "shiny/091_shiny_cloyster",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 92,
+   "hp": 400,
+   "level": 20,
+   "route": "gen/1/gastly",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 92,
+   "hp": 400,
+   "level": 40,
+   "route": "shiny/092_shiny_gastly",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 93,
+   "hp": 700,
+   "level": 40,
+   "route": "gen/1/haunter",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 93,
+   "hp": 700,
+   "level": 50,
+   "route": "shiny/093_shiny_haunter",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 94,
+   "hp": 700,
+   "level": 100,
+   "route": "gen/1/gengar",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 94,
+   "hp": 1300,
+   "level": 120,
+   "route": "shiny/094_shiny_gengar",
+   "source": "wiki",
+   "tier": "Legendary",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 95,
+   "hp": 1700,
+   "level": 50,
+   "route": "gen/1/onix",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 95,
+   "hp": 1700,
+   "level": 80,
+   "route": "shiny/095_shiny_onix",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 96,
+   "hp": 800,
+   "level": 20,
+   "route": "gen/1/drowzee",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 96,
+   "hp": 800,
+   "level": 40,
+   "route": "shiny/096_shiny_drowzee",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 97,
+   "hp": 1400,
+   "level": 50,
+   "route": "gen/1/hypno",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 97,
+   "hp": 1400,
+   "level": 100,
+   "route": "shiny/097_shiny_hypno",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 98,
+   "hp": 400,
+   "level": 20,
+   "route": "gen/1/krabby",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 98,
+   "hp": 400,
+   "level": 40,
+   "route": "shiny/098_shiny_krabby",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 99,
+   "hp": 1100,
+   "level": 50,
+   "route": "gen/1/kingler",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 99,
+   "hp": 1100,
+   "level": 80,
+   "route": "shiny/099_shiny_kingler",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 100,
+   "hp": 500,
+   "level": 20,
+   "route": "gen/1/voltorb",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 100,
+   "hp": 500,
+   "level": 40,
+   "route": "shiny/100_shiny_voltorb",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 101,
+   "hp": 1200,
+   "level": 50,
+   "route": "gen/1/electrode",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 101,
+   "hp": 1200,
+   "level": 80,
+   "route": "shiny/101_shiny_electrode",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 102,
+   "hp": 300,
+   "level": 20,
+   "route": "gen/1/exeggcute",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 102,
+   "hp": 300,
+   "level": 40,
+   "route": "shiny/102_shiny_exeggcute",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 103,
+   "hp": 1100,
+   "level": 80,
+   "route": "gen/1/exeggutor",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 103,
+   "hp": 1100,
+   "level": 100,
+   "route": "shiny/103_shiny_exeggutor",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 104,
+   "hp": 500,
+   "level": 20,
+   "route": "gen/1/cubone",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 104,
+   "hp": 500,
+   "level": 40,
+   "route": "shiny/104_shiny_cubone",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 105,
+   "hp": 1400,
+   "level": 50,
+   "route": "gen/1/marowak",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 105,
+   "hp": 1400,
+   "level": 120,
+   "route": "shiny/105_shiny_marowak",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 106,
+   "hp": 1900,
+   "level": 50,
+   "route": "gen/1/hitmonlee",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 106,
+   "hp": 1900,
+   "level": 120,
+   "route": "shiny/106_shiny_hitmonlee",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 107,
+   "hp": 1800,
+   "level": 50,
+   "route": "gen/1/hitmonchan",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 107,
+   "hp": 1800,
+   "level": 120,
+   "route": "shiny/107_shiny_hitmonchan",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 108,
+   "hp": 1300,
+   "level": 50,
+   "route": "gen/1/lickitung",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 108,
+   "hp": 1300,
+   "level": 80,
+   "route": "shiny/108_shiny_lickitung",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 109,
+   "hp": 500,
+   "level": 20,
+   "route": "gen/1/koffing",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 109,
+   "hp": 500,
+   "level": 40,
+   "route": "shiny/109_shiny_koffing",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 110,
+   "hp": 1100,
+   "level": 50,
+   "route": "gen/1/weezing",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 110,
+   "hp": 1100,
+   "level": 80,
+   "route": "shiny/110_shiny_weezing",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 111,
+   "hp": 900,
+   "level": 20,
+   "route": "gen/1/rhyhorn",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 111,
+   "hp": 900,
+   "level": 40,
+   "route": "shiny/111_shiny_rhyhorn",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 112,
+   "hp": 200,
+   "level": 80,
+   "route": "gen/1/rhydon",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 112,
+   "hp": 200,
+   "level": 100,
+   "route": "shiny/112_shiny_rhydon",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 113,
+   "hp": 1400,
+   "level": 50,
+   "route": "gen/1/chansey",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 113,
+   "hp": 1400,
+   "level": 80,
+   "route": "shiny/113_shiny_chansey",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 114,
+   "hp": 800,
+   "level": 50,
+   "route": "gen/1/tangela",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 114,
+   "hp": 800,
+   "level": 80,
+   "route": "shiny/114_shiny_tangela",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 115,
+   "hp": 1800,
+   "level": 80,
+   "route": "gen/1/kangaskhan",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 115,
+   "hp": 1800,
+   "level": 120,
+   "route": "shiny/115_shiny_kangaskhan",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 116,
+   "hp": 400,
+   "level": 20,
+   "route": "gen/1/horsea",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 116,
+   "hp": 400,
+   "level": 40,
+   "route": "shiny/116_shiny_horsea",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 117,
+   "hp": 1100,
+   "level": 40,
+   "route": "gen/1/seadra",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 117,
+   "hp": 1100,
+   "level": 50,
+   "route": "shiny/117_shiny_seadra",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 118,
+   "hp": 400,
+   "level": 20,
+   "route": "gen/1/goldeen",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 118,
+   "hp": 400,
+   "level": 40,
+   "route": "shiny/118_shiny_goldeen",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 119,
+   "hp": 1000,
+   "level": 50,
+   "route": "gen/1/seaking",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 119,
+   "hp": 1000,
+   "level": 80,
+   "route": "shiny/119_shiny_seaking",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 120,
+   "hp": 500,
+   "level": 20,
+   "route": "gen/1/staryu",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 120,
+   "hp": 500,
+   "level": 40,
+   "route": "shiny/120_shiny_staryu",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 121,
+   "hp": 1400,
+   "level": 50,
+   "route": "gen/1/starmie",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 121,
+   "hp": 1400,
+   "level": 100,
+   "route": "shiny/121_shiny_starmie",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 122,
+   "hp": 900,
+   "level": 80,
+   "route": "gen/1/mr._mime",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 122,
+   "hp": 900,
+   "level": 120,
+   "route": "shiny/122_shiny_mr_mime",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 123,
+   "hp": 1100,
+   "level": 80,
+   "route": "gen/1/scyther",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 123,
+   "hp": 1600,
+   "level": 120,
+   "route": "shiny/123_shiny_scyther",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 124,
+   "hp": 1100,
+   "level": 100,
+   "route": "gen/1/jynx",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 124,
+   "hp": 1100,
+   "level": 120,
+   "route": "shiny/124_shiny_jynx",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 125,
+   "hp": 1300,
+   "level": 100,
+   "route": "gen/1/electabuzz",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 125,
+   "hp": 2000,
+   "level": 100,
+   "route": "shiny/125_shiny_electabuzz",
+   "source": "wiki",
+   "tier": "Legendary",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 126,
+   "hp": 1600,
+   "level": 100,
+   "route": "gen/1/magmar",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 126,
+   "hp": 1600,
+   "level": 100,
+   "route": "shiny/126_shiny_magmar",
+   "source": "wiki",
+   "tier": "Legendary",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 127,
+   "hp": 1600,
+   "level": 80,
+   "route": "gen/1/pinsir",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 127,
+   "hp": 1600,
+   "level": 120,
+   "route": "shiny/127_shiny_pinsir",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 128,
+   "hp": 1800,
+   "level": 80,
+   "route": "gen/1/tauros",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 128,
+   "hp": 1800,
+   "level": 120,
+   "route": "shiny/128_shiny_tauros",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 129,
+   "hp": 100,
+   "level": 1,
+   "route": "gen/1/magikarp",
+   "source": "wiki",
+   "tier": "T7",
+   "variant": "normal"
+  },
+  {
+   "dexId": 129,
+   "hp": 100,
+   "level": 20,
+   "route": "shiny/129_shiny_magikarp",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 130,
+   "hp": 1700,
+   "level": 100,
+   "route": "gen/1/gyarados",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 130,
+   "hp": 1900,
+   "level": 120,
+   "route": "shiny/130_shiny_gyarados",
+   "source": "wiki",
+   "tier": "Legendary",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 131,
+   "hp": 1700,
+   "level": 100,
+   "route": "gen/1/lapras",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 131,
+   "hp": 1700,
+   "level": 120,
+   "route": "shiny/131_shiny_lapras",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 132,
+   "hp": 80,
+   "level": 1,
+   "route": "gen/1/ditto",
+   "source": "wiki",
+   "tier": "T7",
+   "variant": "normal"
+  },
+  {
+   "dexId": 132,
+   "hp": 80,
+   "level": 1,
+   "route": "shiny/132_shiny_ditto",
+   "source": "wiki",
+   "tier": "T7",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 133,
+   "hp": 500,
+   "level": 20,
+   "route": "gen/1/eevee",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 133,
+   "hp": 500,
+   "level": 40,
+   "route": "shiny/133_shiny_eevee",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 134,
+   "hp": 1200,
+   "level": 80,
+   "route": "gen/1/vaporeon",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 134,
+   "hp": 1500,
+   "level": 120,
+   "route": "shiny/134_shiny_vaporeon",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 135,
+   "hp": 1100,
+   "level": 80,
+   "route": "gen/1/jolteon",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 135,
+   "hp": 1100,
+   "level": 120,
+   "route": "shiny/135_shiny_jolteon",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 136,
+   "hp": 1200,
+   "level": 80,
+   "route": "gen/1/flareon",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 136,
+   "hp": 1200,
+   "level": 120,
+   "route": "shiny/136_shiny_flareon",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 137,
+   "hp": 800,
+   "level": 40,
+   "route": "gen/1/porygon",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 137,
+   "hp": 800,
+   "level": 50,
+   "route": "shiny/137_shiny_porygon",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 138,
+   "hp": 500,
+   "level": 20,
+   "route": "gen/1/omanyte",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 138,
+   "hp": 500,
+   "level": 40,
+   "route": "shiny/138_shiny_omanyte",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 139,
+   "hp": 1700,
+   "level": 100,
+   "route": "gen/1/omastar",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 139,
+   "hp": 1700,
+   "level": 120,
+   "route": "shiny/139_shiny_omastar",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 140,
+   "hp": 500,
+   "level": 20,
+   "route": "gen/1/kabuto",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 140,
+   "hp": 500,
+   "level": 40,
+   "route": "shiny/140_shiny_kabuto",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 141,
+   "hp": 1500,
+   "level": 80,
+   "route": "gen/1/kabutops",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 141,
+   "hp": 1500,
+   "level": 120,
+   "route": "shiny/141_shiny_kabutops",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 142,
+   "hp": 9000,
+   "level": 120,
+   "route": "gen/1/aerodactyl",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "normal"
+  },
+  {
+   "dexId": 142,
+   "hp": 9000,
+   "level": 120,
+   "route": "shiny/142_shiny_aerodactyl",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 143,
+   "hp": 3100,
+   "level": 100,
+   "route": "gen/1/snorlax",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 143,
+   "hp": 3100,
+   "level": 120,
+   "route": "shiny/143_shiny_snorlax",
+   "source": "wiki",
+   "tier": "Legendary",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 144,
+   "hp": 220,
+   "level": 120,
+   "route": "gen/1/articuno",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "normal"
+  },
+  {
+   "dexId": 145,
+   "hp": 210,
+   "level": 120,
+   "route": "gen/1/zapdos",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "normal"
+  },
+  {
+   "dexId": 146,
+   "hp": 220,
+   "level": 120,
+   "route": "gen/1/moltres",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "normal"
+  },
+  {
+   "dexId": 147,
+   "hp": 400,
+   "level": 40,
+   "route": "gen/1/dratini",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 147,
+   "hp": 400,
+   "level": 50,
+   "route": "shiny/147_shiny_dratini",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 148,
+   "hp": 1400,
+   "level": 50,
+   "route": "gen/1/dragonair",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 148,
+   "hp": 1400,
+   "level": 120,
+   "route": "shiny/148_shiny_dragonair",
+   "source": "wiki",
+   "tier": "Legendary",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 149,
+   "hp": 2700,
+   "level": 100,
+   "route": "gen/1/dragonite",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 149,
+   "hp": 2700,
+   "level": 120,
+   "route": "shiny/149_shiny_dragonite",
+   "source": "wiki",
+   "tier": "Mythic",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 150,
+   "hp": 180,
+   "level": 120,
+   "route": "gen/1/mewtwo",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "normal"
+  },
+  {
+   "dexId": 151,
+   "hp": 120,
+   "level": 120,
+   "route": "gen/1/mew",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "normal"
+  },
+  {
+   "dexId": 152,
+   "hp": 60,
+   "level": 1,
+   "route": "gen/2/chikorita",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 152,
+   "hp": 60,
+   "level": 30,
+   "route": "shiny/152_shiny_chikorita",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 153,
+   "hp": 110,
+   "level": 40,
+   "route": "gen/2/bayleef",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 153,
+   "hp": 110,
+   "level": 50,
+   "route": "shiny/153_shiny_bayleef",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 154,
+   "hp": 220,
+   "level": 80,
+   "route": "gen/2/meganium",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 154,
+   "hp": 1200,
+   "level": 120,
+   "route": "shiny/154_shiny_meganium",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 155,
+   "hp": 50,
+   "level": 1,
+   "route": "gen/2/cyndaquil",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 155,
+   "hp": 50,
+   "level": 30,
+   "route": "shiny/155_shiny_cyndaquil",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 156,
+   "hp": 90,
+   "level": 40,
+   "route": "gen/2/quilava",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 156,
+   "hp": 90,
+   "level": 50,
+   "route": "shiny/156_shiny_quilava",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 157,
+   "hp": 170,
+   "level": 80,
+   "route": "gen/2/typhlosion",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 157,
+   "hp": 170,
+   "level": 120,
+   "route": "shiny/157_shiny_typhlosion",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 158,
+   "hp": 70,
+   "level": 1,
+   "route": "gen/2/totodile",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 158,
+   "hp": 70,
+   "level": 30,
+   "route": "shiny/158_shiny_totodile",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 159,
+   "hp": 130,
+   "level": 40,
+   "route": "gen/2/croconaw",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 159,
+   "hp": 130,
+   "level": 50,
+   "route": "shiny/159_shiny_croconaw",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 160,
+   "hp": 280,
+   "level": 80,
+   "route": "gen/2/feraligatr",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 160,
+   "hp": 280,
+   "level": 120,
+   "route": "shiny/160_shiny_feraligatr",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 161,
+   "hp": 50,
+   "level": 1,
+   "route": "gen/2/sentret",
+   "source": "wiki",
+   "tier": "T7",
+   "variant": "normal"
+  },
+  {
+   "dexId": 161,
+   "hp": 50,
+   "level": 40,
+   "route": "shiny/161_shiny_sentret",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 162,
+   "hp": 100,
+   "level": 50,
+   "route": "gen/2/furret",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 162,
+   "hp": 100,
+   "level": 50,
+   "route": "shiny/162_shiny_furret",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 163,
+   "hp": 40,
+   "level": 1,
+   "route": "gen/2/hoothoot",
+   "source": "wiki",
+   "tier": "T7",
+   "variant": "normal"
+  },
+  {
+   "dexId": 163,
+   "hp": 40,
+   "level": 40,
+   "route": "shiny/163_shiny_hoothoot",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 164,
+   "hp": 110,
+   "level": 50,
+   "route": "gen/2/noctowl",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 164,
+   "hp": 110,
+   "level": 100,
+   "route": "shiny/164_shiny_noctowl",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 165,
+   "hp": 50,
+   "level": 20,
+   "route": "gen/2/ledyba",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 165,
+   "hp": 50,
+   "level": 40,
+   "route": "shiny/165_shiny_ledyba",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 166,
+   "hp": 100,
+   "level": 50,
+   "route": "gen/2/ledian",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 166,
+   "hp": 100,
+   "level": 80,
+   "route": "shiny/166_shiny_ledian",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 167,
+   "hp": 30,
+   "level": 20,
+   "route": "gen/2/spinarak",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 167,
+   "hp": 30,
+   "level": 40,
+   "route": "shiny/167_shiny_spinarak",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 168,
+   "hp": 90,
+   "level": 50,
+   "route": "gen/2/ariados",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 168,
+   "hp": 90,
+   "level": 80,
+   "route": "shiny/168_shiny_ariados",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 169,
+   "hp": 140,
+   "level": 80,
+   "route": "gen/2/crobat",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 169,
+   "hp": 140,
+   "level": 100,
+   "route": "shiny/169_shiny_crobat",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 170,
+   "hp": 30,
+   "level": 20,
+   "route": "gen/2/chinchou",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 170,
+   "hp": 30,
+   "level": 40,
+   "route": "shiny/170_shiny_chinchou",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 171,
+   "hp": 100,
+   "level": 80,
+   "route": "gen/2/lanturn",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 171,
+   "hp": 100,
+   "level": 100,
+   "route": "shiny/171_shiny_lanturn",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 172,
+   "hp": 20,
+   "level": 20,
+   "route": "gen/2/pichu",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 172,
+   "hp": 20,
+   "level": 40,
+   "route": "shiny/172_shiny_pichu",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 173,
+   "hp": 40,
+   "level": 20,
+   "route": "gen/2/cleffa",
+   "source": "wiki",
+   "tier": "T7",
+   "variant": "normal"
+  },
+  {
+   "dexId": 173,
+   "hp": 40,
+   "level": 20,
+   "route": "shiny/173_shiny_cleffa",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 174,
+   "hp": 40,
+   "level": 20,
+   "route": "gen/2/igglybuff",
+   "source": "wiki",
+   "tier": "T7",
+   "variant": "normal"
+  },
+  {
+   "dexId": 174,
+   "hp": 40,
+   "level": 20,
+   "route": "shiny/174_shiny_igglybuff",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 175,
+   "hp": 40,
+   "level": 1,
+   "route": "gen/2/togepi",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 175,
+   "hp": 40,
+   "level": 5,
+   "route": "shiny/175_shiny_togepi",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 176,
+   "hp": 110,
+   "level": 50,
+   "route": "gen/2/togetic",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 176,
+   "hp": 1200,
+   "level": 80,
+   "route": "shiny/176_shiny_togetic",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 177,
+   "hp": 40,
+   "level": 20,
+   "route": "gen/2/natu",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 177,
+   "hp": 40,
+   "level": 40,
+   "route": "shiny/177_shiny_natu",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 178,
+   "hp": 40,
+   "level": 80,
+   "route": "gen/2/xatu",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 178,
+   "hp": 1300,
+   "level": 100,
+   "route": "shiny/178_shiny_xatu",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 179,
+   "hp": 30,
+   "level": 20,
+   "route": "gen/2/mareep",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 179,
+   "hp": 30,
+   "level": 40,
+   "route": "shiny/179_shiny_mareep",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 180,
+   "hp": 50,
+   "level": 40,
+   "route": "gen/2/flaaffy",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 180,
+   "hp": 50,
+   "level": 50,
+   "route": "shiny/180_shiny_flaaffy",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 181,
+   "hp": 90,
+   "level": 80,
+   "route": "gen/2/ampharos",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 181,
+   "hp": 90,
+   "level": 120,
+   "route": "shiny/181_shiny_ampharos",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 182,
+   "hp": 150,
+   "level": 50,
+   "route": "gen/2/bellossom",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 182,
+   "hp": 150,
+   "level": 80,
+   "route": "shiny/182_shiny_bellossom",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 183,
+   "hp": 40,
+   "level": 20,
+   "route": "gen/2/marill",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 183,
+   "hp": 40,
+   "level": 40,
+   "route": "shiny/183_shiny_marill",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 184,
+   "hp": 110,
+   "level": 50,
+   "route": "gen/2/azumarill",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 184,
+   "hp": 1300,
+   "level": 80,
+   "route": "shiny/184_shiny_azumarill",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 185,
+   "hp": 200,
+   "level": 100,
+   "route": "gen/2/sudowoodo",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 185,
+   "hp": 200,
+   "level": 120,
+   "route": "shiny/185_shiny_sudowoodo",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 186,
+   "hp": 190,
+   "level": 50,
+   "route": "gen/2/politoed",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 186,
+   "hp": 190,
+   "level": 120,
+   "route": "shiny/186_shiny_politoed",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 187,
+   "hp": 40,
+   "level": 1,
+   "route": "gen/2/hoppip",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 187,
+   "hp": 40,
+   "level": 40,
+   "route": "shiny/187_shiny_hoppip",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 188,
+   "hp": 40,
+   "level": 40,
+   "route": "gen/2/skiploom",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 188,
+   "hp": 40,
+   "level": 50,
+   "route": "shiny/188_shiny_skiploom",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 189,
+   "hp": 40,
+   "level": 50,
+   "route": "gen/2/jumpluff",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 189,
+   "hp": 40,
+   "level": 80,
+   "route": "shiny/189_shiny_jumpluff",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 190,
+   "hp": 90,
+   "level": 20,
+   "route": "gen/2/aipom",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 190,
+   "hp": 90,
+   "level": 40,
+   "route": "shiny/190_shiny_aipom",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 191,
+   "hp": 50,
+   "level": 1,
+   "route": "gen/2/sunkern",
+   "source": "wiki",
+   "tier": "T7",
+   "variant": "normal"
+  },
+  {
+   "dexId": 191,
+   "hp": 50,
+   "level": 40,
+   "route": "shiny/191_shiny_sunkern",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 192,
+   "hp": 80,
+   "level": 40,
+   "route": "gen/2/sunflora",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 192,
+   "hp": 80,
+   "level": 50,
+   "route": "shiny/192_shiny_sunflora",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 193,
+   "hp": 40,
+   "level": 40,
+   "route": "gen/2/yanma",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 193,
+   "hp": 40,
+   "level": 80,
+   "route": "shiny/193_shiny_yanma",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 194,
+   "hp": 40,
+   "level": 20,
+   "route": "gen/2/wooper",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 194,
+   "hp": 40,
+   "level": 40,
+   "route": "shiny/194_shiny_wooper",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 195,
+   "hp": 40,
+   "level": 50,
+   "route": "gen/2/quagsire",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 195,
+   "hp": 40,
+   "level": 100,
+   "route": "shiny/195_shiny_quagsire",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 196,
+   "hp": 110,
+   "level": 50,
+   "route": "gen/2/espeon",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 196,
+   "hp": 110,
+   "level": 120,
+   "route": "shiny/196_shiny_espeon",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 197,
+   "hp": 40,
+   "level": 50,
+   "route": "gen/2/umbreon",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 197,
+   "hp": 40,
+   "level": 120,
+   "route": "shiny/197_shiny_umbreon",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 198,
+   "hp": 40,
+   "level": 40,
+   "route": "gen/2/murkrow",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 198,
+   "hp": 40,
+   "level": 80,
+   "route": "shiny/198_shiny_murkrow",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 199,
+   "hp": 150,
+   "level": 100,
+   "route": "gen/2/slowking",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 199,
+   "hp": 150,
+   "level": 120,
+   "route": "shiny/199_shiny_slowking",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 200,
+   "hp": 130,
+   "level": 80,
+   "route": "gen/2/misdreavus",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 200,
+   "hp": 1300,
+   "level": 120,
+   "route": "shiny/200_shiny_misdreavus",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 201,
+   "hp": 40,
+   "level": 20,
+   "route": "gen/2/unown",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 201,
+   "hp": 40,
+   "level": 40,
+   "route": "shiny/201_shiny_unown",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 202,
+   "hp": 40,
+   "level": 100,
+   "route": "gen/2/wobbuffet",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 202,
+   "hp": 1600,
+   "level": 120,
+   "route": "shiny/202_shiny_wobbuffet",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 203,
+   "hp": 40,
+   "level": 80,
+   "route": "gen/2/girafarig",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 203,
+   "hp": 40,
+   "level": 100,
+   "route": "shiny/203_shiny_girafarig",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 204,
+   "hp": 40,
+   "level": 20,
+   "route": "gen/2/pineco",
+   "source": "wiki",
+   "tier": "T7",
+   "variant": "normal"
+  },
+  {
+   "dexId": 204,
+   "hp": 40,
+   "level": 40,
+   "route": "shiny/204_shiny_pineco",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 205,
+   "hp": 40,
+   "level": 80,
+   "route": "gen/2/forretress",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 205,
+   "hp": 40,
+   "level": 100,
+   "route": "shiny/205_shiny_forretress",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 206,
+   "hp": 130,
+   "level": 40,
+   "route": "gen/2/dunsparce",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 206,
+   "hp": 130,
+   "level": 50,
+   "route": "shiny/206_shiny_dunsparce",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 207,
+   "hp": 40,
+   "level": 40,
+   "route": "gen/2/gligar",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 207,
+   "hp": 40,
+   "level": 50,
+   "route": "shiny/207_shiny_gligar",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 208,
+   "hp": 40,
+   "level": 100,
+   "route": "gen/2/steelix",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 208,
+   "hp": 40,
+   "level": 120,
+   "route": "shiny/208_shiny_steelix",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 209,
+   "hp": 50,
+   "level": 20,
+   "route": "gen/2/snubbull",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 209,
+   "hp": 50,
+   "level": 40,
+   "route": "shiny/209_shiny_snubbull",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 210,
+   "hp": 100,
+   "level": 80,
+   "route": "gen/2/granbull",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 210,
+   "hp": 920,
+   "level": 100,
+   "route": "shiny/210_shiny_granbull",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 211,
+   "hp": 40,
+   "level": 50,
+   "route": "gen/2/qwilfish",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 211,
+   "hp": 40,
+   "level": 80,
+   "route": "shiny/211_shiny_qwilfish",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 212,
+   "hp": 170,
+   "level": 100,
+   "route": "gen/2/scizor",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 212,
+   "hp": 170,
+   "level": 120,
+   "route": "shiny/212_shiny_scizor",
+   "source": "wiki",
+   "tier": "Legendary",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 213,
+   "hp": 40,
+   "level": 40,
+   "route": "gen/2/shuckle",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 213,
+   "hp": 40,
+   "level": 50,
+   "route": "shiny/213_shiny_shuckle",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 214,
+   "hp": 40,
+   "level": 80,
+   "route": "gen/2/heracross",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 214,
+   "hp": 1100,
+   "level": 100,
+   "route": "shiny/214_shiny_heracross",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 215,
+   "hp": 40,
+   "level": 50,
+   "route": "gen/2/sneasel",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 215,
+   "hp": 40,
+   "level": 80,
+   "route": "shiny/215_shiny_sneasel",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 216,
+   "hp": 50,
+   "level": 40,
+   "route": "gen/2/teddiursa",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 216,
+   "hp": 50,
+   "level": 50,
+   "route": "shiny/216_shiny_teddiursa",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 217,
+   "hp": 40,
+   "level": 100,
+   "route": "gen/2/ursaring",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 217,
+   "hp": 40,
+   "level": 120,
+   "route": "shiny/217_shiny_ursaring",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 218,
+   "hp": 40,
+   "level": 20,
+   "route": "gen/2/slugma",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 218,
+   "hp": 40,
+   "level": 40,
+   "route": "shiny/218_shiny_slugma",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 219,
+   "hp": 150,
+   "level": 80,
+   "route": "gen/2/magcargo",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 219,
+   "hp": 920,
+   "level": 100,
+   "route": "shiny/219_shiny_magcargo",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 220,
+   "hp": 40,
+   "level": 20,
+   "route": "gen/2/swinub",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 220,
+   "hp": 40,
+   "level": 40,
+   "route": "shiny/220_shiny_swinub",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 221,
+   "hp": 40,
+   "level": 80,
+   "route": "gen/2/piloswine",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 221,
+   "hp": 40,
+   "level": 100,
+   "route": "shiny/221_shiny_piloswine",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 222,
+   "hp": 40,
+   "level": 40,
+   "route": "gen/2/corsola",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 222,
+   "hp": 40,
+   "level": 50,
+   "route": "shiny/222_shiny_corsola",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 223,
+   "hp": 30,
+   "level": 20,
+   "route": "gen/2/remoraid",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 223,
+   "hp": 30,
+   "level": 40,
+   "route": "shiny/223_shiny_remoraid",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 224,
+   "hp": 100,
+   "level": 50,
+   "route": "gen/2/octillery",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 224,
+   "hp": 100,
+   "level": 80,
+   "route": "shiny/224_shiny_octillery",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 225,
+   "hp": 40,
+   "level": 50,
+   "route": "gen/2/delibird",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 225,
+   "hp": 40,
+   "level": 80,
+   "route": "shiny/225_shiny_delibird",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 226,
+   "hp": 170,
+   "level": 80,
+   "route": "gen/2/mantine",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 226,
+   "hp": 170,
+   "level": 120,
+   "route": "shiny/226_shiny_mantine",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 227,
+   "hp": 720,
+   "level": 100,
+   "route": "gen/2/skarmory",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 227,
+   "hp": 1400,
+   "level": 120,
+   "route": "shiny/227_shiny_skarmory",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 228,
+   "hp": 40,
+   "level": 20,
+   "route": "gen/2/houndour",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 228,
+   "hp": 40,
+   "level": 40,
+   "route": "shiny/228_shiny_houndour",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 229,
+   "hp": 40,
+   "level": 100,
+   "route": "gen/2/houndoom",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 229,
+   "hp": 2100,
+   "level": 120,
+   "route": "shiny/229_shiny_houndoom",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 230,
+   "hp": 150,
+   "level": 100,
+   "route": "gen/2/kingdra",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 230,
+   "hp": 150,
+   "level": 120,
+   "route": "shiny/230_shiny_kingdra",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 231,
+   "hp": 40,
+   "level": 20,
+   "route": "gen/2/phanpy",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 231,
+   "hp": 40,
+   "level": 40,
+   "route": "shiny/231_shiny_phanpy",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 232,
+   "hp": 120,
+   "level": 80,
+   "route": "gen/2/donphan",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 232,
+   "hp": 1200,
+   "level": 100,
+   "route": "shiny/232_shiny_donphan",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 233,
+   "hp": 160,
+   "level": 80,
+   "route": "gen/2/porygon2",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 233,
+   "hp": 160,
+   "level": 100,
+   "route": "shiny/233_shiny_porygon2",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 234,
+   "hp": 180,
+   "level": 50,
+   "route": "gen/2/stantler",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 234,
+   "hp": 180,
+   "level": 100,
+   "route": "shiny/234_shiny_stantler",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 235,
+   "hp": 1300,
+   "level": 100,
+   "route": "gen/2/smeargle",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 235,
+   "hp": 1200,
+   "level": 120,
+   "route": "shiny/235_shiny_smeargle",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 236,
+   "hp": 40,
+   "level": 40,
+   "route": "gen/2/tyrogue",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 236,
+   "hp": 40,
+   "level": 50,
+   "route": "shiny/236_shiny_tyrogue",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 237,
+   "hp": 190,
+   "level": 50,
+   "route": "gen/2/hitmontop",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 237,
+   "hp": 1900,
+   "level": 120,
+   "route": "shiny/237_shiny_hitmontop",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 238,
+   "hp": 40,
+   "level": 20,
+   "route": "gen/2/smoochum",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 238,
+   "hp": 40,
+   "level": 40,
+   "route": "shiny/238_shiny_smoochum",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 239,
+   "hp": 60,
+   "level": 20,
+   "route": "gen/2/elekid",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 239,
+   "hp": 60,
+   "level": 40,
+   "route": "shiny/239_shiny_elekid",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 240,
+   "hp": 40,
+   "level": 20,
+   "route": "gen/2/magby",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 240,
+   "hp": 40,
+   "level": 40,
+   "route": "shiny/240_shiny_magby",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 241,
+   "hp": 180,
+   "level": 80,
+   "route": "gen/2/miltank",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 241,
+   "hp": 180,
+   "level": 120,
+   "route": "shiny/241_shiny_miltank",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 242,
+   "hp": 140,
+   "level": 100,
+   "route": "gen/2/blissey",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 242,
+   "hp": 140,
+   "level": 120,
+   "route": "shiny/242_shiny_blissey",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 243,
+   "hp": 40,
+   "level": 120,
+   "route": "gen/2/raikou",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "normal"
+  },
+  {
+   "dexId": 243,
+   "hp": 40,
+   "level": 120,
+   "route": "shiny/243_shiny_raikou",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 244,
+   "hp": 40,
+   "level": 120,
+   "route": "gen/2/entei",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "normal"
+  },
+  {
+   "dexId": 244,
+   "hp": 40,
+   "level": 120,
+   "route": "shiny/244_shiny_entei",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 245,
+   "hp": 40,
+   "level": 120,
+   "route": "gen/2/suicune",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "normal"
+  },
+  {
+   "dexId": 245,
+   "hp": 40,
+   "level": 120,
+   "route": "shiny/245_shiny_suicune",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 246,
+   "hp": 40,
+   "level": 20,
+   "route": "gen/2/larvitar",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 246,
+   "hp": 40,
+   "level": 40,
+   "route": "shiny/246_shiny_larvitar",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 247,
+   "hp": 130,
+   "level": 50,
+   "route": "gen/2/pupitar",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 247,
+   "hp": 3200,
+   "level": 120,
+   "route": "shiny/247_shiny_pupitar",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 248,
+   "hp": 1900,
+   "level": 100,
+   "route": "gen/2/tyranitar",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 248,
+   "hp": 190,
+   "level": 120,
+   "route": "shiny/248_shiny_tyranitar",
+   "source": "wiki",
+   "tier": "Mythic",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 249,
+   "hp": 40,
+   "level": 120,
+   "route": "gen/2/lugia",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "normal"
+  },
+  {
+   "dexId": 249,
+   "hp": 40,
+   "level": 120,
+   "route": "shiny/249_shiny_lugia",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 250,
+   "hp": 170,
+   "level": 120,
+   "route": "gen/2/ho-oh",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "normal"
+  },
+  {
+   "dexId": 250,
+   "hp": 170,
+   "level": 120,
+   "route": "shiny/250_shiny_ho_oh",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 251,
+   "hp": 40,
+   "level": 120,
+   "route": "gen/2/celebi",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "normal"
+  },
+  {
+   "dexId": 251,
+   "hp": 40,
+   "level": 120,
+   "route": "shiny/251_shiny_celebi",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 252,
+   "hp": 500,
+   "level": 40,
+   "route": "gen/3/treecko",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 252,
+   "hp": 500,
+   "level": 50,
+   "route": "shiny/252_shiny_treecko",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 253,
+   "hp": 650,
+   "level": 50,
+   "route": "gen/3/grovyle",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 253,
+   "hp": 650,
+   "level": 80,
+   "route": "shiny/253_shiny_grovyle",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 254,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/sceptile",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 254,
+   "hp": 1300,
+   "level": 120,
+   "route": "shiny/254_shiny_sceptile",
+   "source": "wiki",
+   "tier": "Ultra Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 255,
+   "hp": 500,
+   "level": 40,
+   "route": "gen/3/torchic",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 255,
+   "hp": 500,
+   "level": 50,
+   "route": "shiny/255_shiny_torchic",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 256,
+   "hp": 650,
+   "level": 50,
+   "route": "gen/3/combusken",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 256,
+   "hp": 650,
+   "level": 80,
+   "route": "shiny/256_shiny_combusken",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 257,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/blaziken",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 257,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/257_shiny_blaziken",
+   "source": "wiki",
+   "tier": "Ultra Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 258,
+   "hp": 500,
+   "level": 40,
+   "route": "gen/3/mudkip",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 258,
+   "hp": 500,
+   "level": 50,
+   "route": "shiny/258_shiny_mudkip",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 259,
+   "hp": 650,
+   "level": 50,
+   "route": "gen/3/marshtomp",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 259,
+   "hp": 650,
+   "level": 80,
+   "route": "shiny/259_shiny_marshtomp",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 260,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/swampert",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 260,
+   "hp": 1900,
+   "level": 120,
+   "route": "shiny/260_shiny_swampert",
+   "source": "wiki",
+   "tier": "Ultra Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 261,
+   "hp": 500,
+   "level": 40,
+   "route": "gen/3/poochyena",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 261,
+   "hp": 500,
+   "level": 50,
+   "route": "shiny/261_shiny_poochyena",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 262,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/mightyena",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 262,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/262_shiny_mightyena",
+   "source": "wiki",
+   "tier": "Ultra Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 263,
+   "hp": 250,
+   "level": 40,
+   "route": "gen/3/zigzagoon",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 263,
+   "hp": 250,
+   "level": 50,
+   "route": "shiny/263_shiny_zigzagoon",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 264,
+   "hp": 520,
+   "level": 50,
+   "route": "gen/3/linoone",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 264,
+   "hp": 520,
+   "level": 100,
+   "route": "shiny/264_shiny_linoone",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 265,
+   "hp": 280,
+   "level": 1,
+   "route": "gen/3/wurmple",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 265,
+   "hp": 280,
+   "level": 40,
+   "route": "shiny/265_shiny_wurmple",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 266,
+   "hp": 400,
+   "level": 1,
+   "route": "gen/3/silcoon",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 266,
+   "hp": 400,
+   "level": 40,
+   "route": "shiny/266_shiny_silcoon",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 267,
+   "hp": 600,
+   "level": 80,
+   "route": "gen/3/beautifly",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 267,
+   "hp": 1200,
+   "level": 120,
+   "route": "shiny/267_shiny_beautifly",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 268,
+   "hp": 400,
+   "level": 1,
+   "route": "gen/3/cascoon",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 268,
+   "hp": 400,
+   "level": 40,
+   "route": "shiny/268_shiny_cascoon",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 269,
+   "hp": 600,
+   "level": 80,
+   "route": "gen/3/dustox",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 269,
+   "hp": 600,
+   "level": 120,
+   "route": "shiny/269_shiny_dustox",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 270,
+   "hp": 470,
+   "level": 40,
+   "route": "gen/3/lotad",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 270,
+   "hp": 470,
+   "level": 50,
+   "route": "shiny/270_shiny_lotad",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 271,
+   "hp": 620,
+   "level": 50,
+   "route": "gen/3/lombre",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 271,
+   "hp": 620,
+   "level": 80,
+   "route": "shiny/271_shiny_lombre",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 272,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/ludicolo",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 272,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/272_shiny_ludicolo",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 273,
+   "hp": 270,
+   "level": 40,
+   "route": "gen/3/seedot",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 273,
+   "hp": 270,
+   "level": 50,
+   "route": "shiny/273_shiny_seedot",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 274,
+   "hp": 970,
+   "level": 50,
+   "route": "gen/3/nuzleaf",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 274,
+   "hp": 970,
+   "level": 80,
+   "route": "shiny/274_shiny_nuzleaf",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 275,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/shiftry",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 275,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/275_shiny_shiftry",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 276,
+   "hp": 550,
+   "level": 60,
+   "route": "gen/3/taillow",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 276,
+   "hp": 550,
+   "level": 50,
+   "route": "shiny/276_shiny_taillow",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 277,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/swellow",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 277,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/277_shiny_swellow",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 278,
+   "hp": 450,
+   "level": 40,
+   "route": "gen/3/wingull",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 278,
+   "hp": 450,
+   "level": 50,
+   "route": "shiny/278_shiny_wingull",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 279,
+   "hp": 830,
+   "level": 100,
+   "route": "gen/3/pelipper",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 279,
+   "hp": 830,
+   "level": 120,
+   "route": "shiny/279_shiny_pelipper",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 280,
+   "hp": 400,
+   "level": 40,
+   "route": "gen/3/ralts",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 280,
+   "hp": 400,
+   "level": 50,
+   "route": "shiny/280_shiny_ralts",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 281,
+   "hp": 805,
+   "level": 50,
+   "route": "gen/3/kirlia",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 281,
+   "hp": 805,
+   "level": 80,
+   "route": "shiny/281_shiny_kirlia",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 282,
+   "hp": 650,
+   "level": 100,
+   "route": "gen/3/gardevoir",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 282,
+   "hp": 1100,
+   "level": 120,
+   "route": "shiny/282_shiny_gardevoir",
+   "source": "wiki",
+   "tier": "Ultra Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 283,
+   "hp": 470,
+   "level": 40,
+   "route": "gen/3/surskit",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 283,
+   "hp": 470,
+   "level": 50,
+   "route": "shiny/283_shiny_surskit",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 284,
+   "hp": 700,
+   "level": 80,
+   "route": "gen/3/masquerain",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 284,
+   "hp": 700,
+   "level": 120,
+   "route": "shiny/284_shiny_masquerain",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 285,
+   "hp": 480,
+   "level": 40,
+   "route": "gen/3/shroomish",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 285,
+   "hp": 480,
+   "level": 50,
+   "route": "shiny/285_shiny_shroomish",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 286,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/breloom",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 286,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/286_shiny_breloom",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 287,
+   "hp": 370,
+   "level": 40,
+   "route": "gen/3/slakoth",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 287,
+   "hp": 370,
+   "level": 50,
+   "route": "shiny/287_shiny_slakoth",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 288,
+   "hp": 970,
+   "level": 50,
+   "route": "gen/3/vigoroth",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 288,
+   "hp": 970,
+   "level": 80,
+   "route": "shiny/288_shiny_vigoroth",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 289,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/slaking",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 289,
+   "hp": 970,
+   "level": 200,
+   "route": "shiny/289_shiny_slaking",
+   "source": "wiki",
+   "tier": "Mythic",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 290,
+   "hp": 290,
+   "level": 40,
+   "route": "gen/3/nincada",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 290,
+   "hp": 290,
+   "level": 50,
+   "route": "shiny/290_shiny_nincada",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 291,
+   "hp": 935,
+   "level": 100,
+   "route": "gen/3/ninjask",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 291,
+   "hp": 935,
+   "level": 120,
+   "route": "shiny/291_shiny_ninjask",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 292,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/shedinja",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 292,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/292_shiny_shedinja",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 293,
+   "hp": 520,
+   "level": 40,
+   "route": "gen/3/whismur",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 293,
+   "hp": 520,
+   "level": 50,
+   "route": "shiny/293_shiny_whismur",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 294,
+   "hp": 970,
+   "level": 50,
+   "route": "gen/3/loudred",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 294,
+   "hp": 970,
+   "level": 80,
+   "route": "shiny/294_shiny_loudred",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 295,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/exploud",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 295,
+   "hp": 1300,
+   "level": 120,
+   "route": "shiny/295_shiny_exploud",
+   "source": "wiki",
+   "tier": "Ultra Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 296,
+   "hp": 970,
+   "level": 50,
+   "route": "gen/3/makuhita",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 296,
+   "hp": 970,
+   "level": 80,
+   "route": "shiny/296_shiny_makuhita",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 297,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/hariyama",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 297,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/297_shiny_hariyama",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 298,
+   "hp": 90,
+   "level": 50,
+   "route": "gen/3/azurill",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 298,
+   "hp": 90,
+   "level": 80,
+   "route": "shiny/298_shiny_azurill",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 299,
+   "hp": 700,
+   "level": 50,
+   "route": "gen/3/nosepass",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 299,
+   "hp": 700,
+   "level": 80,
+   "route": "shiny/299_shiny_nosepass",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 300,
+   "hp": 90,
+   "level": 40,
+   "route": "gen/3/skitty",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 300,
+   "hp": 90,
+   "level": 50,
+   "route": "shiny/300_shiny_skitty",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 301,
+   "hp": 970,
+   "level": 80,
+   "route": "gen/3/delcatty",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 301,
+   "hp": 90,
+   "level": 120,
+   "route": "shiny/301_shiny_delcatty",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 302,
+   "hp": 770,
+   "level": 100,
+   "route": "gen/3/sableye",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 302,
+   "hp": 770,
+   "level": 120,
+   "route": "shiny/302_shiny_sableye",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 303,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/mawile",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 303,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/303_shiny_mawile",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 304,
+   "hp": 570,
+   "level": 40,
+   "route": "gen/3/aron",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 304,
+   "hp": 570,
+   "level": 50,
+   "route": "shiny/304_shiny_aron",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 305,
+   "hp": 970,
+   "level": 50,
+   "route": "gen/3/lairon",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 305,
+   "hp": 970,
+   "level": 80,
+   "route": "shiny/305_shiny_lairon",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 306,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/aggron",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 306,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/306_shiny_aggron",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 307,
+   "hp": 560,
+   "level": 40,
+   "route": "gen/3/meditite",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 307,
+   "hp": 560,
+   "level": 50,
+   "route": "shiny/307_shiny_meditite",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 308,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/medicham",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 308,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/308_shiny_medicham",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 309,
+   "hp": 470,
+   "level": 40,
+   "route": "gen/3/electrike",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 309,
+   "hp": 470,
+   "level": 50,
+   "route": "shiny/309_shiny_electrike",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 310,
+   "hp": 630,
+   "level": 100,
+   "route": "gen/3/manectric",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 310,
+   "hp": 1200,
+   "level": 120,
+   "route": "shiny/310_shiny_manectric",
+   "source": "wiki",
+   "tier": "Ultra Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 311,
+   "hp": 1500,
+   "level": 50,
+   "route": "gen/3/plusle",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 311,
+   "hp": 1500,
+   "level": 80,
+   "route": "shiny/311_shiny_plusle",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 312,
+   "hp": 1500,
+   "level": 50,
+   "route": "gen/3/minun",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 312,
+   "hp": 1500,
+   "level": 80,
+   "route": "shiny/312_shiny_minun",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 313,
+   "hp": 970,
+   "level": 80,
+   "route": "gen/3/volbeat",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 313,
+   "hp": 90,
+   "level": 100,
+   "route": "shiny/313_shiny_volbeat",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 314,
+   "hp": 970,
+   "level": 80,
+   "route": "gen/3/illumise",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 314,
+   "hp": 90,
+   "level": 100,
+   "route": "shiny/314_shiny_illumise",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 315,
+   "hp": 970,
+   "level": 80,
+   "route": "gen/3/roselia",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 315,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/315_shiny_roselia",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 316,
+   "hp": 900,
+   "level": 50,
+   "route": "gen/3/gulpin",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 316,
+   "hp": 90,
+   "level": 80,
+   "route": "shiny/316_shiny_gulpin",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 317,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/swalot",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 317,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/317_shiny_swalot",
+   "source": "wiki",
+   "tier": "Ultra Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 318,
+   "hp": 500,
+   "level": 50,
+   "route": "gen/3/carvanha",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 318,
+   "hp": 500,
+   "level": 80,
+   "route": "shiny/318_shiny_carvanha",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 319,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/sharpedo",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 319,
+   "hp": 1300,
+   "level": 120,
+   "route": "shiny/319_shiny_sharpedo",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 320,
+   "hp": 1300,
+   "level": 50,
+   "route": "gen/3/wailmer",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 320,
+   "hp": 90,
+   "level": 80,
+   "route": "shiny/320_shiny_wailmer",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 321,
+   "hp": 1200,
+   "level": 100,
+   "route": "gen/3/wailord",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 321,
+   "hp": 1200,
+   "level": 120,
+   "route": "shiny/321_shiny_wailord",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 322,
+   "hp": 570,
+   "level": 40,
+   "route": "gen/3/numel",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 322,
+   "hp": 570,
+   "level": 50,
+   "route": "shiny/322_shiny_numel",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 323,
+   "hp": 1130,
+   "level": 100,
+   "route": "gen/3/camerupt",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 323,
+   "hp": 1130,
+   "level": 120,
+   "route": "shiny/323_shiny_camerupt",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 324,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/torkoal",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 324,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/324_shiny_torkoal",
+   "source": "wiki",
+   "tier": "Ultra Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 325,
+   "hp": 470,
+   "level": 40,
+   "route": "gen/3/spoink",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 325,
+   "hp": 470,
+   "level": 50,
+   "route": "shiny/325_shiny_spoink",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 326,
+   "hp": 270,
+   "level": 80,
+   "route": "gen/3/grumpig",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 326,
+   "hp": 270,
+   "level": 120,
+   "route": "shiny/326_shiny_grumpig",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 327,
+   "hp": 900,
+   "level": 50,
+   "route": "gen/3/spinda",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 327,
+   "hp": 90,
+   "level": 80,
+   "route": "shiny/327_shiny_spinda",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 328,
+   "hp": 320,
+   "level": 40,
+   "route": "gen/3/trapinch",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 328,
+   "hp": 320,
+   "level": 50,
+   "route": "shiny/328_shiny_trapinch",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 329,
+   "hp": 670,
+   "level": 50,
+   "route": "gen/3/vibrava",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 329,
+   "hp": 670,
+   "level": 80,
+   "route": "shiny/329_shiny_vibrava",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 330,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/flygon",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 330,
+   "hp": 1900,
+   "level": 120,
+   "route": "shiny/330_shiny_flygon",
+   "source": "wiki",
+   "tier": "Legendary",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 331,
+   "hp": 670,
+   "level": 40,
+   "route": "gen/3/cacnea",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 331,
+   "hp": 670,
+   "level": 50,
+   "route": "shiny/331_shiny_cacnea",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 332,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/cacturne",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 332,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/332_shiny_cacturne",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 333,
+   "hp": 970,
+   "level": 40,
+   "route": "gen/3/swablu",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 333,
+   "hp": 970,
+   "level": 50,
+   "route": "shiny/333_shiny_swablu",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 334,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/altaria",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 334,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/334_shiny_altaria",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 335,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/zangoose",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 335,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/335_shiny_zangoose",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 336,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/seviper",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 336,
+   "hp": 1300,
+   "level": 120,
+   "route": "shiny/336_shiny_seviper",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 337,
+   "hp": 750,
+   "level": 100,
+   "route": "gen/3/lunatone",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 337,
+   "hp": 1200,
+   "level": 120,
+   "route": "shiny/337_shiny_lunatone",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 338,
+   "hp": 750,
+   "level": 100,
+   "route": "gen/3/solrock",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 338,
+   "hp": 1200,
+   "level": 120,
+   "route": "shiny/338_shiny_solrock",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 339,
+   "hp": 470,
+   "level": 40,
+   "route": "gen/3/barboach",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 339,
+   "hp": 470,
+   "level": 50,
+   "route": "shiny/339_shiny_barboach",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 340,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/whiscash",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 340,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/340_shiny_whiscash",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 341,
+   "hp": 470,
+   "level": 40,
+   "route": "gen/3/corphish",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 341,
+   "hp": 470,
+   "level": 50,
+   "route": "shiny/341_shiny_corphish",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 342,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/crawdaunt",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 342,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/342_shiny_crawdaunt",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 343,
+   "hp": 550,
+   "level": 40,
+   "route": "gen/3/baltoy",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 343,
+   "hp": 550,
+   "level": 50,
+   "route": "shiny/343_shiny_baltoy",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 344,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/claydol",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 344,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/344_shiny_claydol",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 345,
+   "hp": 450,
+   "level": 40,
+   "route": "gen/3/lileep",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 345,
+   "hp": 450,
+   "level": 50,
+   "route": "shiny/345_shiny_lileep",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 346,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/cradily",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 346,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/346_shiny_cradily",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 347,
+   "hp": 450,
+   "level": 40,
+   "route": "gen/3/anorith",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 347,
+   "hp": 450,
+   "level": 50,
+   "route": "shiny/347_shiny_anorith",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 348,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/armaldo",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 348,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/348_shiny_armaldo",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 349,
+   "hp": 210,
+   "level": 40,
+   "route": "gen/3/feebas",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 349,
+   "hp": 210,
+   "level": 50,
+   "route": "shiny/349_shiny_feebas",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 350,
+   "hp": 1200,
+   "level": 100,
+   "route": "gen/3/milotic",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 350,
+   "hp": 1200,
+   "level": 120,
+   "route": "shiny/350_shiny_milotic",
+   "source": "wiki",
+   "tier": "Ultra Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 351,
+   "hp": 870,
+   "level": 100,
+   "route": "gen/3/castform",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 351,
+   "hp": 90,
+   "level": 120,
+   "route": "shiny/351_shiny_castform",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 352,
+   "hp": 970,
+   "level": 80,
+   "route": "gen/3/kecleon",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 352,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/352_shiny_kecleon",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 353,
+   "hp": 370,
+   "level": 40,
+   "route": "gen/3/shuppet",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 353,
+   "hp": 370,
+   "level": 50,
+   "route": "shiny/353_shiny_shuppet",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 354,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/banette",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 354,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/354_shiny_banette",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 355,
+   "hp": 470,
+   "level": 40,
+   "route": "gen/3/duskull",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 355,
+   "hp": 470,
+   "level": 50,
+   "route": "shiny/355_shiny_duskull",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 356,
+   "hp": 1200,
+   "level": 100,
+   "route": "gen/3/dusclops",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 356,
+   "hp": 1200,
+   "level": 120,
+   "route": "shiny/356_shiny_dusclops",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 357,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/tropius",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 357,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/357_shiny_tropius",
+   "source": "wiki",
+   "tier": "Ultra Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 358,
+   "hp": 1200,
+   "level": 80,
+   "route": "gen/3/chimecho",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 358,
+   "hp": 1200,
+   "level": 120,
+   "route": "shiny/358_shiny_chimecho",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 359,
+   "hp": 970,
+   "level": 100,
+   "route": "gen/3/absol",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 359,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/359_shiny_absol",
+   "source": "wiki",
+   "tier": "Legendary",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 360,
+   "hp": 670,
+   "level": 40,
+   "route": "gen/3/wynaut",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 360,
+   "hp": 670,
+   "level": 50,
+   "route": "shiny/360_shiny_wynaut",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 361,
+   "hp": 370,
+   "level": 40,
+   "route": "gen/3/snorunt",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 361,
+   "hp": 370,
+   "level": 50,
+   "route": "shiny/361_shiny_snorunt",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 362,
+   "hp": 1030,
+   "level": 100,
+   "route": "gen/3/glalie",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 362,
+   "hp": 1030,
+   "level": 120,
+   "route": "shiny/362_shiny_glalie",
+   "source": "wiki",
+   "tier": "Ultra Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 363,
+   "hp": 470,
+   "level": 40,
+   "route": "gen/3/spheal",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 363,
+   "hp": 470,
+   "level": 50,
+   "route": "shiny/363_shiny_spheal",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 364,
+   "hp": 1100,
+   "level": 50,
+   "route": "gen/3/sealeo",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 364,
+   "hp": 1100,
+   "level": 80,
+   "route": "shiny/364_shiny_sealeo",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 365,
+   "hp": 1100,
+   "level": 100,
+   "route": "gen/3/walrein",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 365,
+   "hp": 1100,
+   "level": 120,
+   "route": "shiny/365_shiny_walrein",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 366,
+   "hp": 900,
+   "level": 80,
+   "route": "gen/3/clamperl",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 366,
+   "hp": 90,
+   "level": 120,
+   "route": "shiny/366_shiny_clamperl",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 367,
+   "hp": 970,
+   "level": 80,
+   "route": "gen/3/huntail",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 367,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/367_shiny_huntail",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 368,
+   "hp": 970,
+   "level": 80,
+   "route": "gen/3/gorebyss",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 368,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/368_shiny_gorebyss",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 369,
+   "hp": 970,
+   "level": 80,
+   "route": "gen/3/relicanth",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 369,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/369_shiny_relicanth",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 370,
+   "hp": 1200,
+   "level": 80,
+   "route": "gen/3/luvdisc",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "normal"
+  },
+  {
+   "dexId": 370,
+   "hp": 1200,
+   "level": 100,
+   "route": "shiny/370_shiny_luvdisc",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 371,
+   "hp": 970,
+   "level": 40,
+   "route": "gen/3/bagon",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 371,
+   "hp": 970,
+   "level": 50,
+   "route": "shiny/371_shiny_bagon",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 372,
+   "hp": 1200,
+   "level": 50,
+   "route": "gen/3/shelgon",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 372,
+   "hp": 1200,
+   "level": 80,
+   "route": "shiny/372_shiny_shelgon",
+   "source": "wiki",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 373,
+   "hp": 1200,
+   "level": 100,
+   "route": "gen/3/salamence",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 373,
+   "hp": 1200,
+   "level": 120,
+   "route": "shiny/373_shiny_salamence",
+   "source": "wiki",
+   "tier": "Ultra Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 374,
+   "hp": 670,
+   "level": 40,
+   "route": "gen/3/beldum",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 374,
+   "hp": 670,
+   "level": 50,
+   "route": "shiny/374_shiny_beldum",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 375,
+   "hp": 970,
+   "level": 50,
+   "route": "gen/3/metang",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 375,
+   "hp": 970,
+   "level": 120,
+   "route": "shiny/375_shiny_metang",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 376,
+   "hp": 1200,
+   "level": 100,
+   "route": "gen/3/metagross",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 376,
+   "hp": 1200,
+   "level": 120,
+   "route": "shiny/376_shiny_metagross",
+   "source": "wiki",
+   "tier": "Ultra Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 377,
+   "hp": 1000000,
+   "level": 200,
+   "route": "gen/3/regirock",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "normal"
+  },
+  {
+   "dexId": 378,
+   "hp": 90,
+   "level": 200,
+   "route": "gen/3/regice",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "normal"
+  },
+  {
+   "dexId": 379,
+   "hp": 90,
+   "level": 200,
+   "route": "gen/3/registeel",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "normal"
+  },
+  {
+   "dexId": 380,
+   "hp": 1000000,
+   "level": 200,
+   "route": "gen/3/latias",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "normal"
+  },
+  {
+   "dexId": 381,
+   "hp": 1000000,
+   "level": 200,
+   "route": "gen/3/latios",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "normal"
+  },
+  {
+   "dexId": 382,
+   "hp": 10000000,
+   "level": 200,
+   "route": "gen/3/kyogre",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "normal"
+  },
+  {
+   "dexId": 383,
+   "hp": 10000000,
+   "level": 200,
+   "route": "gen/3/groudon",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "normal"
+  },
+  {
+   "dexId": 384,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/3/rayquaza",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "normal"
+  },
+  {
+   "dexId": 385,
+   "hp": 10000000,
+   "level": 200,
+   "route": "gen/3/jirachi",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "normal"
+  },
+  {
+   "dexId": 386,
+   "hp": 10000000,
+   "level": 200,
+   "route": "gen/3/deoxys",
+   "source": "wiki",
+   "tier": "ULTIMATE",
+   "variant": "normal"
+  },
+  {
+   "dexId": 387,
+   "hp": 470,
+   "level": 30,
+   "route": "gen/4/turtwig",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 388,
+   "hp": 770,
+   "level": 80,
+   "route": "gen/4/grotle",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 389,
+   "hp": 1200,
+   "level": 100,
+   "route": "gen/4/torterra",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "normal"
+  },
+  {
+   "dexId": 390,
+   "hp": 470,
+   "level": 30,
+   "route": "gen/4/chimchar",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 391,
+   "hp": 770,
+   "level": 80,
+   "route": "gen/4/monferno",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 392,
+   "hp": 1700,
+   "level": 100,
+   "route": "gen/4/infernape",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "normal"
+  },
+  {
+   "dexId": 393,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/piplup",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 394,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/prinplup",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 395,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/empoleon",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 396,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/starly",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 397,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/staravia",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 398,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/staraptor",
+   "source": "wiki-es",
+   "tier": "T1",
+   "variant": "normal"
+  },
+  {
+   "dexId": 399,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/bidoof",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 400,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/bibarel",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 401,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/kricketot",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 402,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/kricketune",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 403,
+   "hp": 470,
+   "level": 30,
+   "route": "gen/4/shinx",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 404,
+   "hp": 770,
+   "level": 80,
+   "route": "gen/4/luxio",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 405,
+   "hp": 1200,
+   "level": 120,
+   "route": "gen/4/luxray",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "normal"
+  },
+  {
+   "dexId": 406,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/budew",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 407,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/roserade",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 408,
+   "hp": 900,
+   "level": 60,
+   "route": "gen/4/cranidos",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 409,
+   "hp": 1200,
+   "level": 120,
+   "route": "gen/4/rampardos",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "normal"
+  },
+  {
+   "dexId": 410,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/shieldon",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 411,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/bastiodon",
+   "source": "wiki-es",
+   "tier": "T1",
+   "variant": "normal"
+  },
+  {
+   "dexId": 412,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/burmy",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 413,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/wormadam",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 414,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/mothim",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 415,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/combee",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 416,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/vespiquen",
+   "source": "wiki-es",
+   "tier": "T1",
+   "variant": "normal"
+  },
+  {
+   "dexId": 417,
+   "hp": 1700,
+   "level": 100,
+   "route": "gen/4/pachirisu",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 418,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/buizel",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 419,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/floatzel",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 420,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/cherubi",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 421,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/cherrim",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 422,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/shellos",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 423,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/gastrodon",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 424,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/ambipom",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 425,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/drifloon",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 426,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/drifblim",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 427,
+   "hp": 100,
+   "level": 30,
+   "route": "gen/4/buneary",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 428,
+   "hp": 1700,
+   "level": 80,
+   "route": "gen/4/lopunny",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 428,
+   "hp": 1700,
+   "level": 120,
+   "route": "shiny/428_shiny_lopunny",
+   "source": "wiki",
+   "tier": null,
+   "variant": "shiny"
+  },
+  {
+   "dexId": 429,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/mismagius",
+   "source": "wiki-es",
+   "tier": "T1",
+   "variant": "normal"
+  },
+  {
+   "dexId": 430,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/honchkrow",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 431,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/glameow",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 432,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/purugly",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 433,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/chingling",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 434,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/stunky",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 435,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/skuntank",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 436,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/bronzor",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 437,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/bronzong",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 438,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/bonsly",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 439,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/mime_jr.",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 440,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/happiny",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 441,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/chatot",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 442,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/spiritomb",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 443,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/gible",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 444,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/gabite",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 445,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/garchomp",
+   "source": "wiki-es",
+   "tier": "T1",
+   "variant": "normal"
+  },
+  {
+   "dexId": 446,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/munchlax",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 447,
+   "hp": 1200,
+   "level": 60,
+   "route": "gen/4/riolu",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 448,
+   "hp": 1100,
+   "level": 100,
+   "route": "gen/4/lucario",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 449,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/hippopotas",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 450,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/hippowdon",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 451,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/skorupi",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 452,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/drapion",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 453,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/croagunk",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 453,
+   "hp": 90,
+   "level": 60,
+   "route": "shiny/453_shiny_croagunk",
+   "source": "wiki",
+   "tier": null,
+   "variant": "shiny"
+  },
+  {
+   "dexId": 454,
+   "hp": 1700,
+   "level": 100,
+   "route": "gen/4/toxicroak",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 454,
+   "hp": 3200,
+   "level": 120,
+   "route": "shiny/454_shiny_toxicroak",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 455,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/carnivine",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 456,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/finneon",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 457,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/lumineon",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 458,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/mantyke",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 459,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/snover",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 460,
+   "hp": 1700,
+   "level": 100,
+   "route": "gen/4/abomasnow",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 461,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/weavile",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 462,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/magnezone",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 463,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/lickilicky",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 464,
+   "hp": 1200,
+   "level": 100,
+   "route": "gen/4/rhyperior",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "normal"
+  },
+  {
+   "dexId": 465,
+   "hp": 1200,
+   "level": 120,
+   "route": "gen/4/tangrowth",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "normal"
+  },
+  {
+   "dexId": 466,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/electivire",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 467,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/magmortar",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 468,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/togekiss",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 469,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/yanmega",
+   "source": "wiki-es",
+   "tier": "T1",
+   "variant": "normal"
+  },
+  {
+   "dexId": 470,
+   "hp": 1700,
+   "level": 100,
+   "route": "gen/4/leafeon",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 471,
+   "hp": 1200,
+   "level": 100,
+   "route": "gen/4/glaceon",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 471,
+   "hp": 2000,
+   "level": 120,
+   "route": "shiny/471_shiny_glaceon",
+   "source": "wiki",
+   "tier": "Legendary",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 472,
+   "hp": 1200,
+   "level": 120,
+   "route": "gen/4/gliscor",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "normal"
+  },
+  {
+   "dexId": 473,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/mamoswine",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 474,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/porygon-z",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 475,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/gallade",
+   "source": "wiki-es",
+   "tier": "T1",
+   "variant": "normal"
+  },
+  {
+   "dexId": 476,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/probopass",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 477,
+   "hp": 1700,
+   "level": 120,
+   "route": "gen/4/dusknoir",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "normal"
+  },
+  {
+   "dexId": 478,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/froslass",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 479,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/rotom",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 480,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/uxie",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 481,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/mesprit",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 482,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/azelf",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 483,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/dialga",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 484,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/palkia",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 485,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/heatran",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 486,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/regigigas",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 487,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/giratina",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 488,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/cresselia",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 489,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/phione",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 490,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/manaphy",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 491,
+   "hp": 500000,
+   "level": 60,
+   "route": "gen/4/darkrai",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 492,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/shaymin",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 493,
+   "hp": 90,
+   "level": 60,
+   "route": "gen/4/arceus",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 531,
+   "hp": 3100,
+   "level": 100,
+   "route": "gen/5/audino",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 545,
+   "hp": 1200,
+   "level": 100,
+   "route": "gen/5/scolipede",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 621,
+   "hp": 1200,
+   "level": 100,
+   "route": "gen/5/druddigon",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 621,
+   "hp": 1500,
+   "level": 120,
+   "route": "shiny/621_shiny_druddigon",
+   "source": "wiki",
+   "tier": "T1",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 633,
+   "hp": 700,
+   "level": 50,
+   "route": "gen/5/deino",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 633,
+   "hp": 700,
+   "level": 50,
+   "route": "shiny/633_shiny_deino",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 634,
+   "hp": 1200,
+   "level": 100,
+   "route": "gen/5/zweilous",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 634,
+   "hp": 1200,
+   "level": 100,
+   "route": "shiny/634_shiny_zweilous",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 635,
+   "hp": 1200,
+   "level": 100,
+   "route": "gen/5/hydreigon",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 635,
+   "hp": 1500,
+   "level": 120,
+   "route": "shiny/635_shiny_hydreigon",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 659,
+   "hp": 100,
+   "level": 1,
+   "route": "gen/6/bunnelby",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 660,
+   "hp": 2000,
+   "level": 1,
+   "route": "gen/6/diggersby",
+   "source": "wiki",
+   "tier": null,
+   "variant": "normal"
+  },
+  {
+   "dexId": 669,
+   "hp": 700,
+   "level": 20,
+   "route": "gen/6/flabébé",
+   "source": "wiki",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 669,
+   "hp": 700,
+   "level": 40,
+   "route": "shiny/669_shiny_flabebe",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 670,
+   "hp": 90,
+   "level": 40,
+   "route": "gen/6/floette",
+   "source": "wiki",
+   "tier": "T5",
+   "variant": "normal"
+  },
+  {
+   "dexId": 670,
+   "hp": 1300,
+   "level": 50,
+   "route": "shiny/670_shiny_floette",
+   "source": "wiki",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 671,
+   "hp": 950,
+   "level": 100,
+   "route": "gen/6/florges",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 671,
+   "hp": 2700,
+   "level": 120,
+   "route": "shiny/671_shiny_florges",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 691,
+   "hp": 1200,
+   "level": 100,
+   "route": "gen/6/dragalge",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 700,
+   "hp": 1700,
+   "level": 100,
+   "route": "gen/6/sylveon",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 700,
+   "hp": 2100,
+   "level": 120,
+   "route": "shiny/700_shiny_sylveon",
+   "source": "wiki",
+   "tier": "Legendary",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 778,
+   "hp": 1300,
+   "level": 100,
+   "route": "gen/7/mimikyu",
+   "source": "wiki",
+   "tier": "T2",
+   "variant": "normal"
+  },
+  {
+   "dexId": 778,
+   "hp": 1300,
+   "level": 120,
+   "route": "shiny/778_shiny_mimikyu",
+   "source": "wiki",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 387,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 388,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 389,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 390,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 391,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 392,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 405,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 408,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 409,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "Ultra Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 417,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 447,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 448,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "Legendary",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 464,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "Legendary",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 465,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 470,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "Legendary",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 472,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 477,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 568,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "T6",
+   "variant": "normal"
+  },
+  {
+   "dexId": 568,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "T4",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 569,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "T1",
+   "variant": "normal"
+  },
+  {
+   "dexId": 569,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "Legendary",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 672,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "T4",
+   "variant": "normal"
+  },
+  {
+   "dexId": 672,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "T3",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 673,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "T1",
+   "variant": "normal"
+  },
+  {
+   "dexId": 673,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 398,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "Legendary",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 416,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "Ultra Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 469,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "Legendary",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 445,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 534,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "T1",
+   "variant": "normal"
+  },
+  {
+   "dexId": 534,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 460,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 475,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "Ultra Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 411,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "Super Rare",
+   "variant": "shiny"
+  },
+  {
+   "dexId": 429,
+   "hp": null,
+   "level": null,
+   "route": "",
+   "source": "wiki-es",
+   "tier": "Ultra Rare",
+   "variant": "shiny"
+  }
+ ]
+}

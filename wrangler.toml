@@ -1,9 +1,9 @@
 # AllianceHub — Cloudflare Workers (static assets), deploy via GitHub.
 # Conectado ao repositório, todo push na branch principal roda
 # `npx wrangler deploy` e atualiza o site sozinho.
-# Sem build: serve a raiz; o que NÃO é site fica fora via .assetsignore.
+# O site mora SÓ em public/ — é isso que vai pro ar, nada além.
 name = "alliancehub"
 compatibility_date = "2026-12-29"
 
 [assets]
-directory = "."
+directory = "./public"

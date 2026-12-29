@@ -1,0 +1,181 @@
+// Base completa: data/catalog.json (926 registros officialTiers do site
+// pessoal, só dexId/hp/level/route/source/tier/variant — sem dados pessoais).
+// CURATED abaixo guarda tipos/elemento/moveset conhecidos e as variantes
+// Mega/Ultimate/Smeargles elementais; loadCatalog() funde os dois.
+// variant: normal | shiny | mega | ultimate. fighting = elemento que ele BATE
+// (moveset/passiva), que pode diferir do tipo — ex.: ★Delcatty é Normal,
+// mas moveset todo Fada + Fairy Aura, então conta como Fada.
+const E = (name, dex, types, variant, tier, gen, extra = {}) =>
+  ({ name, dex, types, variant, tier, gen, fighting: extra.fighting || types[0], ...extra });
+
+// Sprites: PokeAPI/sprites via jsDelivr (CDN), espelho no raw do GitHub.
+// Shiny usa sprite shiny; Mega usa o sprite da forma mega (id próprio);
+// Ultimate (original do PKA) cai no sprite da espécie (shiny se for shiny).
+// A estrela dourada fica só no NOME, nunca sobre a imagem.
+const SPRITE_HOSTS = [
+  "https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/",
+  "https://raw.githubusercontent.com/PokeAPI/sprites/master/",
+];
+export function spriteUrls(e) {
+  const shiny = e.variant === "shiny" || e.shiny === true;
+  const id = e.spriteId || e.dex;
+  const path = `sprites/pokemon/${shiny && !e.spriteId ? "shiny/" : ""}${id}.png`;
+  const urls = SPRITE_HOSTS.map((h) => h + path);
+  if (id !== e.dex || shiny) urls.push(SPRITE_HOSTS[0] + `sprites/pokemon/${e.dex}.png`);
+  return urls;
+}
+// Ids das formas Mega na PokeAPI (conferidos: sprite 200 em todas).
+const MEGA_SPRITE = {
+  "Mega Clefable": 10278, "Mega Venusaur": 10033, "Mega Charizard X": 10034,
+  "Mega Charizard Y": 10035, "Mega Blastoise": 10036, "Mega Gengar": 10038,
+  "Mega Kangaskhan": 10039, "Mega Pinsir": 10040, "Mega Gyarados": 10041,
+  "Mega Aerodactyl": 10042, "Mega Mewtwo X": 10043, "Mega Mewtwo Y": 10044,
+  "Mega Ampharos": 10045, "Mega Scizor": 10046, "Mega Heracross": 10047,
+  "Mega Houndoom": 10048, "Mega Tyranitar": 10049, "Mega Blaziken": 10050,
+  "Mega Gardevoir": 10051, "Mega Mawile": 10052, "Mega Aggron": 10053,
+  "Mega Medicham": 10054, "Mega Manectric": 10055, "Mega Banette": 10056,
+  "Mega Absol": 10057, "Mega Garchomp": 10058, "Mega Lucario": 10059,
+  "Mega Abomasnow": 10060, "Mega Salamence": 10089, "Mega Metagross": 10076,
+  "Mega Rayquaza": 10079, "Mega Latias": 10062, "Mega Latios": 10063,
+  "Mega Swampert": 10064, "Mega Sceptile": 10065, "Mega Altaria": 10067,
+  "Mega Gallade": 10068, "Mega Audino": 10069,
+};
+
+const CURATED = [
+  // Fada / time de referência
+  E("Clefable", 36, ["Fada"], "mega", "T1", 1, { label: "Mega Clefable", spriteId: MEGA_SPRITE["Mega Clefable"] }),
+  E("Florges", 671, ["Fada"], "shiny", "Super Rare", 6),
+  E("Florges", 671, ["Fada"], "normal", "T2", 6),
+  E("Mimikyu", 778, ["Fantasma", "Fada"], "shiny", "T1", 7),
+  E("Granbull", 210, ["Fada"], "shiny", "T1", 2),
+  E("Sylveon", 700, ["Fada"], "shiny", "T1", 6),
+  E("Wigglytuff", 40, ["Normal", "Fada"], "shiny", "T1", 1, { fighting: "Fada" }),
+  E("Delcatty", 301, ["Normal"], "shiny", "T1", 3, {
+    fighting: "Fada", fairyAura: true,
+    moves: ["Heart Pound · 40s · ÁREA", "Draining Kiss · 40s · ÁREA", "Moonblast · 40s · ÁREA", "Metronome · 50s · ÁREA", "PASSIVA Fairy Aura — 2× em todo Dragão"],
+    note: "Tipo Normal, mas moveset todo Fada (conferido no jogo, 28/12/2026).",
+  }),
+  E("Delcatty", 301, ["Normal"], "normal", "T3", 3),
+  E("Audino", 531, ["Normal"], "shiny", "T1", 5, { fighting: "Fada", note: "Bate de Fada pelo moveset." }),
+  E("Persian", 53, ["Normal"], "shiny", "T1", 1, { fighting: "Sombrio", note: "Bate de Sombrio pelo moveset." }),
+  E("Lopunny", 428, ["Normal"], "shiny", "T1", 4, { fighting: "Lutador", note: "Bate de Lutador pelo moveset." }),
+  // Hunts SR+ de referência
+  E("Mightyena", 262, ["Sombrio"], "shiny", "Ultra Rare", 3),
+  E("Salamence", 373, ["Dragão", "Voador"], "shiny", "Ultra Rare", 3),
+  E("Absol", 359, ["Sombrio"], "shiny", "Legendary", 3),
+  E("Hariyama", 297, ["Lutador"], "shiny", "Super Rare", 3),
+  E("Infernape", 392, ["Fogo", "Lutador"], "shiny", "Super Rare", 4, { fighting: "Fogo" }),
+  E("Infernape", 392, ["Fogo", "Lutador"], "normal", "T1", 4, { fighting: "Fogo" }),
+  E("Arcanine", 59, ["Fogo"], "shiny", "Super Rare", 1),
+  E("Tangrowth", 465, ["Planta"], "shiny", "Super Rare", 4),
+  E("Aggron", 306, ["Aço", "Pedra"], "shiny", "Super Rare", 3, { fighting: "Aço" }),
+  E("Flygon", 330, ["Terra", "Dragão"], "shiny", "Legendary", 3, { fighting: "Terra" }),
+  E("Dragonair", 148, ["Dragão"], "shiny", "Legendary", 1),
+  E("Garchomp", 445, ["Dragão", "Terra"], "shiny", "Super Rare", 4, { fighting: "Dragão" }),
+  E("Hydreigon", 635, ["Sombrio", "Dragão"], "shiny", "Super Rare", 5, { fighting: "Sombrio" }),
+  E("Gengar", 94, ["Fantasma", "Veneno"], "shiny", "Legendary", 1, { fighting: "Fantasma" }),
+  E("Dragonite", 149, ["Dragão", "Voador"], "shiny", "Mythic", 1),
+  E("Charizard", 6, ["Fogo", "Voador"], "shiny", "T1", 1),
+  E("Raichu", 26, ["Elétrico"], "shiny", "T1", 1),
+  E("Tangela", 114, ["Planta"], "shiny", "T2", 1),
+  // Megas (tier só onde confirmado; resto = sem dados, fora do ranking)
+  ...["Venusaur|3|Planta,Veneno|1","Charizard X|6|Fogo,Dragão|1","Charizard Y|6|Fogo,Voador|1",
+      "Blastoise|9|Água|1","Gengar|94|Fantasma,Veneno|1","Kangaskhan|115|Normal|1",
+      "Pinsir|127|Inseto,Voador|1","Gyarados|130|Água,Sombrio|1","Aerodactyl|142|Pedra,Voador|1",
+      "Mewtwo X|150|Psíquico,Lutador|1","Mewtwo Y|150|Psíquico|1","Ampharos|181|Elétrico,Dragão|2",
+      "Scizor|212|Inseto,Aço|2","Heracross|214|Inseto,Lutador|2","Houndoom|229|Sombrio,Fogo|2",
+      "Tyranitar|248|Pedra,Sombrio|2","Blaziken|257|Fogo,Lutador|3","Gardevoir|282|Psíquico,Fada|3",
+      "Mawile|303|Aço,Fada|3","Aggron|306|Aço|3","Medicham|308|Lutador,Psíquico|3",
+      "Manectric|310|Elétrico|3","Banette|354|Fantasma|3","Absol|359|Sombrio|3",
+      "Garchomp|445|Dragão,Terra|4","Lucario|448|Lutador,Aço|4","Abomasnow|460|Planta,Gelo|4",
+      "Salamence|373|Dragão,Voador|3","Metagross|376|Aço,Psíquico|3","Rayquaza|384|Dragão,Voador|3",
+      "Latias|380|Dragão,Psíquico|3","Latios|381|Dragão,Psíquico|3","Swampert|260|Água,Terra|3",
+      "Sceptile|254|Planta,Dragão|3","Altaria|334|Dragão,Fada|3","Gallade|475|Psíquico,Lutador|4",
+      "Audino|531|Normal,Fada|5"].map((s) => {
+        const [name, dex, types, gen] = s.split("|");
+        return E(name.replace(/ [XY]$/, ""), +dex, types.split(","), "mega", null, +gen,
+          { label: "Mega " + name, spriteId: MEGA_SPRITE["Mega " + name] });
+      }),
+  // Ultimate: separado, ainda não disponível no jogo
+  E("Charizard", 6, ["Fogo", "Voador"], "ultimate", null, 1, { label: "Ultimate Charizard", note: "Ainda não disponível no jogo." }),
+  E("Gengar", 94, ["Fantasma", "Veneno"], "ultimate", null, 1, { label: "Ultimate Gengar", note: "Ainda não disponível no jogo." }),
+];
+
+// Smeargles elementais shiny = T1 (um por elemento)
+for (const el of ["Fogo","Água","Elétrico","Planta","Gelo","Lutador","Veneno","Terra","Voador","Psíquico","Inseto","Pedra","Fantasma","Dragão","Sombrio","Aço","Fada","Normal"]) {
+  CURATED.push(E("Smeargle", 235, ["Normal"], "shiny", "T1", 2, {
+    fighting: el, label: `★Smeargle ${el}`, fairyAura: el === "Fada",
+    note: `Smeargle elemental de ${el}.`,
+  }));
+}
+
+export const TIER_ORDER = ["Mythic", "Legendary", "Ultra Rare", "Super Rare", "T1", "T2", "T3", "T4", "T5", "T6", "T7"];
+export const SR_PLUS = ["Mythic", "Legendary", "Ultra Rare", "Super Rare"];
+// Referência da comunidade: max broke (balls) por tier do shiny — estimativa.
+export const BALL_REF = { Mythic: 50000, Legendary: 22535, "Ultra Rare": 9400, "Super Rare": 3500, T1: 1280, T2: 900, T3: 700, T4: 600, T5: 400, T6: 200 };
+
+// Rota de Pokélogs (normal + 1ª shiny = 12 pts/log). Paras primeiro: sem shard.
+export const POKELOG_ROUTE = [
+  { id: "paras", name: "Paras", dexes: [46], points: 12, shard: null, note: "Sem gastar shard — começa por ele." },
+  { id: "eevee-meowth-rattata", name: "Eevee · Meowth · Rattata", dexes: [133, 52, 19], points: 20, shard: "Eevee", note: "Grupo de shard; desconte etapa já coletada." },
+  { id: "pidgey-spearow", name: "Pidgey · Spearow", dexes: [16, 21], points: 24, shard: "Pidgey" },
+  { id: "caterpie-pineco-weedle", name: "Caterpie · Pineco · Weedle", dexes: [10, 204, 13], points: 36, shard: "Pineco" },
+  { id: "cleffa-flabebe-igglybuff", name: "Cleffa · Flabébé · Igglybuff", dexes: [173, 669, 174], points: 36, shard: "Flabébé", note: "Flabébé é log de 1.500, não 1.000." },
+  { id: "oddish", name: "Oddish", dexes: [43], points: 12, shard: null },
+  { id: "magnemite", name: "Magnemite", dexes: [81], points: 12, shard: null, note: "Log de 1.500." },
+  { id: "mightyena", name: "Mightyena", dexes: [262], points: 12, shard: null, note: "Confira a 1ª medalha: etapa coletada não rende de novo." },
+];
+
+export const ROTATIONS = [
+  { element: "Terra", rank: 1, score: 87 }, { element: "Gelo", rank: 2, score: 85 },
+  { element: "Água", rank: 3 }, { element: "Fogo", rank: 4 }, { element: "Planta", rank: 5 },
+  { element: "Elétrico", rank: 6 }, { element: "Sombrio", rank: 7 }, { element: "Fada", rank: 8, score: 64 },
+  { element: "Fantasma", rank: 9 }, { element: "Lutador", rank: 10 }, { element: "Psíquico", rank: 11 },
+  { element: "Inseto", rank: 12 }, { element: "Pedra", rank: 13 }, { element: "Voador", rank: 14 },
+  { element: "Veneno", rank: 15 }, { element: "Aço", rank: 16 }, { element: "Dragão", rank: 17 },
+];
+
+// Hunts mapeadas (kill/h e mapa ficam na fonte da comunidade — sem inventar).
+export const MAPPED_HUNTS = ["Mightyena","Salamence","Absol","Hariyama","Flygon","Garchomp","Hydreigon","Arcanine","Tangrowth","Aggron","Infernape","Gengar"];
+
+export let CATALOG = [...CURATED];
+export let CATALOG_COUNT = 0; // registros da base (926)
+const GEN_MAX = [151, 251, 386, 493, 649, 721, 809];
+const genOf = (dex) => GEN_MAX.findIndex((m) => dex <= m) + 1 || 7;
+const NAME_FIX = { farfetch_d: "Farfetch'd", "flabébé": "Flabébé", ho_oh: "Ho-Oh",
+  "mime_jr.": "Mime Jr.", "mr._mime": "Mr. Mime", mr_mime: "Mr. Mime",
+  nidoran_female: "Nidoran♀", nidoran_male: "Nidoran♂" };
+const DEX_NAME = { 534: "Conkeldurr", 568: "Trubbish", 569: "Garbodor", 672: "Skiddo", 673: "Gogoat" };
+function nameFromRoute(route, dex) {
+  const slug = String(route || "").split("/").pop().replace(/^\d+_shiny_/, "");
+  if (!slug) return DEX_NAME[dex] || ("#" + dex);
+  return NAME_FIX[slug] || slug.split(/[-_]/).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
+}
+export function mergeCatalog(entries) {
+  const byDex = new Map();
+  for (const e of entries) if (e.route && !byDex.has(e.dexId)) byDex.set(e.dexId, nameFromRoute(e.route, e.dexId));
+  const curated = new Map(CURATED.filter((e) => e.variant !== "mega" && e.variant !== "ultimate" && !e.label?.startsWith("★Smeargle"))
+    .map((e) => [e.dex + ":" + e.variant, e]));
+  const base = entries.map((e) => {
+    const ultimate = e.tier === "ULTIMATE";
+    const c = curated.get(e.dexId + ":" + e.variant);
+    const name = c?.name || byDex.get(e.dexId) || nameFromRoute(e.route, e.dexId);
+    return { name, dex: e.dexId, types: c?.types || [], variant: ultimate ? "ultimate" : e.variant,
+      shiny: e.variant === "shiny",
+      tier: ultimate ? null : e.tier, gen: genOf(e.dexId), fighting: c?.fighting || null,
+      fairyAura: c?.fairyAura, moves: c?.moves, note: ultimate ? "Ultimate — ainda não disponível no jogo." : c?.note,
+      label: ultimate ? "Ultimate " + name + (e.variant === "shiny" ? " ★" : "") : undefined,
+      hp: e.hp, level: e.level, source: e.source };
+  });
+  const extras = CURATED.filter((e) => e.variant === "mega" || e.label?.startsWith("★Smeargle"));
+  CATALOG = [...base, ...extras];
+  CATALOG_COUNT = entries.length;
+  return CATALOG;
+}
+export async function loadCatalog() {
+  try {
+    const r = await fetch("data/catalog.json");
+    if (r.ok) { const j = await r.json(); mergeCatalog(j.entries || j); }
+  } catch { /* fica o catálogo curado */ }
+  return CATALOG;
+}
