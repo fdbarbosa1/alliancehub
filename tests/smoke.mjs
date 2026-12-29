@@ -83,3 +83,27 @@ const headers = readFileSync(new URL("../public/_headers", import.meta.url), "ut
 assert.match(headers, /img-src[^;]*cdn\.jsdelivr\.net/);
 assert.match(headers, /img-src[^;]*raw\.githubusercontent\.com/);
 console.log("git-ready OK — Workers static assets em public/ + CSP de imagens");
+
+// Cache: assets versionados (?v=) — sem isso o navegador segura JS/CSS
+// velho por 1h (max-age) e a versao nova nao aparece (bug das imagens).
+{
+  const idx = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
+  const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
+  const data = readFileSync(new URL("../public/assets/data.js", import.meta.url), "utf8");
+  const v = idx.match(/assets\/app\.js\?v=([\w-]+)/)?.[1];
+  assert.ok(v, "app.js sem ?v= no index (cache velho volta)");
+  for (const ref of [`assets/styles.css?v=${v}`, `assets/config.js?v=${v}`])
+    assert.ok(idx.includes(ref), "index sem " + ref);
+  for (const ref of [`./data.js?v=${v}`, `./logic.js?v=${v}`])
+    assert.ok(app.includes(ref), "app.js sem import " + ref);
+  assert.ok(data.includes(`data/catalog.json?v=${v}`), "catalogo sem ?v=");
+  // Tier List separada por tier na ordem dos dados
+  assert.match(app, /TIER_ORDER\.map\(\(t\) => \(\{ tier: t/);
+  assert.match(app, /tier-head/);
+  const shiny = merged.filter((e) => e.variant === "shiny" && e.tier);
+  const counts = Object.fromEntries(["Mythic","Legendary","Ultra Rare","Super Rare","T1"]
+    .map((t) => [t, shiny.filter((e) => e.tier === t).length]));
+  assert.deepEqual(counts, { Mythic: 3, Legendary: 18, "Ultra Rare": 18, "Super Rare": 36, T1: 97 },
+    "contadores shiny por tier mudaram: " + JSON.stringify(counts));
+  console.log("cache versionado + tier list agrupada OK — shiny:", JSON.stringify(counts));
+}

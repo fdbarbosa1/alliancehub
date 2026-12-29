@@ -6,6 +6,9 @@
 **Como atualiza:** o código mora num repositório no **GitHub** ligado ao
 Cloudflare. Toda versão nova que entra no GitHub (push na branch principal)
 **atualiza o site sozinha** em ~1 minuto — sem zip, sem upload manual.
+Ao publicar mudança em JS/CSS, troque o `?v=` dos assets (index.html,
+imports do app.js e fetch do catálogo, sempre o mesmo valor) — senão o
+navegador de quem já visitou segura a versão velha por até 1h.
 
 > Regra de ouro: a chave **publishable/anon** do Supabase pode aparecer no
 > site (ela fica em `public/assets/config.js`, pública de propósito — quem protege

@@ -1,5 +1,5 @@
-import { CATALOG, CATALOG_COUNT, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js";
-import { multiplier, runeStatus, shardPlan, hazard, clamp, stats, fmt, fmtK, TYPES } from "./logic.js";
+import { CATALOG, CATALOG_COUNT, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229b";
+import { multiplier, runeStatus, shardPlan, hazard, clamp, stats, fmt, fmtK, TYPES } from "./logic.js?v=20261229b";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -54,9 +54,14 @@ const dexImg = (dex, cls = "mini") => spriteImg({ dex, variant: "normal" }, cls)
 document.addEventListener("error", (ev) => {
   const img = ev.target;
   if (!(img instanceof HTMLImageElement) || !img.hasAttribute("data-sprite")) return;
-  const urls = (img.dataset.urls || "").split("|");
-  const next = urls.indexOf(img.src) + 1;
-  if (urls[next]) img.src = urls[next]; else img.remove();
+  const urls = (img.dataset.urls || "").split("|").filter(Boolean);
+  const next = (+img.dataset.step || 0) + 1; // indice proprio: nao depende de img.src normalizado
+  if (urls[next]) { img.dataset.step = next; img.src = urls[next]; } else img.remove();
+}, true);
+document.addEventListener("load", (ev) => {
+  const img = ev.target;
+  if (img instanceof HTMLImageElement && img.hasAttribute("data-sprite"))
+    img.closest(".avatar")?.classList.add("has-img"); // sprite carregou: some a inicial de tras
 }, true);
 
 // ---------- Auth / config ----------
@@ -223,7 +228,7 @@ function viewPokelogs() {
 
 function pokeCard(e, extra = "") {
   const name = entryName(e).replace("★", '<span class="star">★</span>');
-  return `<div class="poke"><div class="avatar" aria-hidden="true">${esc(e.name[0])}${spriteImg(e, "avatar-img")}</div>
+  return `<div class="poke"><div class="avatar" aria-hidden="true"><span class="initial">${esc(e.name[0])}</span>${spriteImg(e, "avatar-img")}</div>
     <div><strong>${name}</strong> ${e.tier ? `<span class="chip gold">${esc(e.tier)}</span>` : '<span class="chip">sem dados</span>'}
     <div class="muted">#${e.dex}${e.types.length ? " · " + esc(e.types.join("/")) : ""}${e.fighting ? " · bate " + esc(e.fighting) : ""} · gen ${e.gen}${e.hp ? " · HP " + e.hp : ""}${e.level ? " · lvl " + e.level : ""}</div>
     ${e.note ? `<div class="muted">${esc(e.note)}</div>` : ""}${extra}
@@ -268,18 +273,31 @@ function viewTime() {
   </div>`;
 }
 
+const TIER_LABEL = { Mythic: "Mythic", Legendary: "Legendary · Lendário",
+  "Ultra Rare": "Ultra Rare", "Super Rare": "Super Rare" };
 function viewTier(q = "") {
   const variant = viewTier.variant || "shiny";
   const list = CATALOG.filter((e) => e.variant === variant && (variant === "ultimate" || e.tier))
     .filter((e) => !q || entryName(e).toLowerCase().includes(q))
-    .sort((a, b) => TIER_ORDER.indexOf(a.tier || "T7") - TIER_ORDER.indexOf(b.tier || "T7") || a.dex - b.dex);
+    .sort((a, b) => a.dex - b.dex);
+  // Separada por tier, na ordem que ja existe nos dados (TIER_ORDER):
+  // Mythic, Legendary, Ultra Rare, Super Rare, T1, T2... Sem tier = fora
+  // da lista; Ultimate tem secao propria (ainda indisponivel no jogo).
+  const groups = variant === "ultimate"
+    ? [{ tier: "Ultimate (indisponível)", items: list }]
+    : TIER_ORDER.map((t) => ({ tier: t, items: list.filter((e) => e.tier === t) }))
+      .filter((g) => g.items.length);
   return `<section class="card"><div class="row spread"><h2>Tier List</h2>
     <span class="chip">fonte atual · base ${CATALOG_COUNT || CATALOG.length} registros</span></div>
     <div class="row">${[["normal", "Normal"], ["shiny", "★ Shiny"], ["mega", "Mega"], ["ultimate", "Ultimate (indisponível)"]]
       .map(([v, l]) => `<button class="btn small ${variant === v ? "primary" : ""}" data-variant="${v}">${l}</button>`).join("")}</div>
     <p class="muted">Normal e ★Shiny separados; estrela dourada no nome. Sem tier em fonte atual = fora da lista.
     Ultimate separado (indisponível). HP/level da fonte quando houver.</p>
-    <div class="grid">${list.map((e) => `<div class="card">${pokeCard(e)}</div>`).join("") || '<p class="muted">Nada nesse filtro.</p>'}</div>
+    ${groups.map((g, i) => `<section class="tier-section">
+      <div class="tier-head tier-${Math.min(i, 6)}"><h3>${esc(TIER_LABEL[g.tier] || g.tier)}</h3>
+      <span class="chip">${g.items.length} Pokémon</span></div>
+      <div class="grid">${g.items.map((e) => `<div class="card">${pokeCard(e)}</div>`).join("")}</div>
+    </section>`).join("") || '<p class="muted">Nada nesse filtro.</p>'}
   </section>`;
 }
 
