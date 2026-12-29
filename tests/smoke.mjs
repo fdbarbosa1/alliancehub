@@ -530,31 +530,32 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   console.log("hazard tabela OK — 643k/R2 = H6 faltam 7k, 423k = nenhum, bordas H0/H17");
 }
 
-// Filtro por elemento da Tier List: padrão = elemento que BATE (moveset)
+// Filtro por elemento da Tier List: pelo(s) TIPO(s) do Pokémon, simples
+// (Flávio, 29/12/2026). O elemento que bate segue valendo fora da Tier List.
 {
   const { matchesElement, TYPES: ALL_TYPES } = await import("../public/assets/logic.js");
   assert.equal(ALL_TYPES.length, 18);
   const shiny = merged.filter((e) => e.variant === "shiny" && e.tier);
-  const names = (el, mode) => shiny.filter((e) => matchesElement(e, el, mode))
+  const names = (el) => shiny.filter((e) => matchesElement(e, el))
     .map((e) => "★" + e.name);
-  const fada = names("Fada", "bate");
-  assert.ok(fada.includes("★Mimikyu"), "Fada (bate) tem que mostrar Mimikyu");
-  assert.ok(fada.includes("★Delcatty"), "Fada (bate) tem que mostrar ★Delcatty");
-  assert.ok(!names("Fantasma", "bate").includes("★Mimikyu"),
-    "Fantasma (bate) não pode mostrar Mimikyu");
-  assert.ok(names("Fantasma", "tipo").includes("★Mimikyu"),
-    "Fantasma (tipo) mostra Mimikyu — critério explícito");
-  assert.ok(names("Fantasma", "ambos").includes("★Mimikyu"));
-  assert.ok(!names("Normal", "bate").includes("★Delcatty"));
-  assert.ok(names("Normal", "tipo").includes("★Delcatty"));
-  assert.equal(shiny.filter((e) => matchesElement(e, "", "bate")).length, shiny.length,
+  const fantasma = names("Fantasma"), fada = names("Fada");
+  assert.ok(fantasma.includes("★Mimikyu"), "Fantasma (tipo) tem que mostrar Mimikyu");
+  assert.ok(fada.includes("★Mimikyu"), "Fada (tipo) também mostra Mimikyu — qualquer tipo conta");
+  assert.ok(names("Normal").includes("★Delcatty"), "Normal (tipo) mostra ★Delcatty");
+  assert.ok(!fada.includes("★Delcatty"), "Fada (tipo) não mostra ★Delcatty — bate Fada, mas é Normal");
+  assert.equal(shiny.filter((e) => matchesElement(e, "")).length, shiny.length,
     "Todos = sem filtro");
   assert.equal(matchesElement(null, "Fada"), false);
-  // UI: chips dos 18 + Todos, critério rotulado, contador, estado efêmero
+  assert.equal(matchesElement({ types: [] }, "Fada"), false);
+  // UI: chips dos 18 + Todos, rótulo simples, contador, estado efêmero,
+  // sem toggle de critério nem texto do "que bate" no filtro
   const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
-  for (const needle of ["data-tier-element", "data-tier-mode", "elemento que bate",
-    "Que bate", "Bate ou tipo", "tier-count", "matchesElement(e, element, mode)"])
+  for (const needle of ["data-tier-element", "tier-count", "matchesElement(e, element)",
+    '<div class="tier-filter-head"><strong>Elemento</strong></div>'])
     assert.ok(app.includes(needle), "app sem: " + needle);
+  for (const gone of ["data-tier-mode", "elementMode", "Que bate", "Bate ou tipo",
+    "Filtrando pelo"])
+    assert.ok(!app.includes(gone), "app ainda tem: " + gone);
   assert.ok(!app.includes("state.tierElement"), "filtro não persiste no estado");
-  console.log(`tier filtro elemento OK — Fada bate ${fada.length} shiny (Mimikyu+Delcatty), Fantasma bate sem Mimikyu`);
+  console.log(`tier filtro elemento OK — pelo tipo: Fantasma ${fantasma.length} shiny (Mimikyu), Fada ${fada.length} (Mimikyu, sem Delcatty), Normal com ★Delcatty`);
 }
