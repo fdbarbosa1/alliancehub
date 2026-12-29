@@ -1,11 +1,11 @@
-import { CATALOG, CATALOG_COUNT, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229i";
+import { CATALOG, CATALOG_COUNT, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229j";
 import { multiplier, runeStatus, shardPlan, hazard, lureGroups, clamp, stats, fmt, fmtK, TYPES,
   STAGES, stageRemaining, stageComplete, heldCost, heldTierOf, starCost, boostCost,
   ballPlan, sessionGroups, exportBackup, parseBackup,
   teamDamageSummary, rankOptions, swapCostKk, parseDamage, migrateDamage, parseKk, fmtKk,
   typesHitBy, rotationTeam, swapCandidates, nextSteps,
   BOOST_BANDS, BOOST_EARLY, BOOST_DIRECT_DEFAULT_PRICE, boostPlan, directBoostStats,
-  STAR_TIERS, starPlan } from "./logic.js?v=20261229i";
+  STAR_TIERS, starPlan } from "./logic.js?v=20261229j";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -322,7 +322,7 @@ function pokeCard(e, extra = "") {
   return `<div class="poke"><div class="avatar" style="--el:${elColor(el)}" aria-hidden="true"><span class="initial">${esc(e.name[0])}</span>${spriteImg(e, "avatar-img")}</div>
     <div class="poke-main"><span class="poke-name">${name}</span> ${tierChip(e.tier)} ${sourceSeal(e)}
     <div class="poke-meta">#${e.dex}${e.types.length ? " · " + esc(e.types.join("/")) : ""} · gen ${e.gen}${e.hp ? " · HP " + e.hp : ""}${e.level ? " · lvl " + e.level : ""}</div>
-    ${e.fighting ? `<div>${elChip(e.fighting, e.fightingAssumed ? " (pelo tipo)" : "")}</div>` : ""}
+    ${e.fighting ? `<div>${elChip(e.fighting, (e.fighting !== e.types[0] ? " · bate" : "") + (e.fightingAssumed ? " (pelo tipo)" : ""))}</div>` : ""}
     ${e.note ? `<div class="muted">${esc(e.note)}</div>` : ""}${extra}
     ${e.moves ? `<details><summary>Moveset</summary>${e.moves.map((m) => `<div>${esc(m)}</div>`).join("")}</details>` : ""}
     </div></div>`;

@@ -280,12 +280,12 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
       `rotação ${r.element} sem Smeargle elemental nos candidatos`);
   }
   const fairy = rotationTeam(CATALOG, "Fada", TIER_ORDER).map(label);
-  assert.ok(fairy.includes("★Delcatty") && fairy.includes("Mega Clefable")
+  assert.ok(fairy.includes("★Delcatty") && fairy.includes("★Mimikyu") && fairy.includes("★Gardevoir")
     && fairy.includes("★Smeargle Fada"), "rotação Fada: " + fairy.join(", "));
-  // Time de exemplo dele: faltam Delcatty e Smeargle pra fechar a rotação
+  // Time de exemplo dele: faltam Delcatty, Gardevoir e Smeargle pra fechar
   const hisTeam = new Set(["Mega Clefable", "★Florges", "★Mimikyu", "★Granbull", "★Sylveon", "★Wigglytuff"]);
   const missing = fairy.filter((l) => !hisTeam.has(l));
-  assert.deepEqual(missing.sort(), ["★Delcatty", "★Smeargle Fada"]);
+  assert.deepEqual(missing.sort(), ["★Delcatty", "★Gardevoir", "★Smeargle Fada"]);
   // Candidatos a troca nascem da rotação, com motivo, fora quem já está
   const cands = swapCandidates(CATALOG, "Fada", hisTeam, TIER_ORDER, SR_PLUS);
   const candLabels = cands.map((c) => label(c.entry));
@@ -454,4 +454,22 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   assert.ok(!app.includes('data-bind="prices.heldT${t}" type="number"'),
     "campo de preço numérico volta a quebrar 30kk/470k");
   console.log("unidades k/kk OK — migração do print (652k/643k), preço 30 = 30kk = 30000k");
+}
+
+// Movesets auditados 29/12/2026: elemento que bate ≠ 1º tipo (PKA Tools/PKA Helper)
+{
+  const byDex = (dex, variant) => merged.find((e) => e.dex === dex && e.variant === variant);
+  // Mimikyu bate Fada nas duas variantes (palavra do Flávio + fonte)
+  assert.equal(byDex(778, "shiny").fighting, "Fada"); assert.equal(byDex(778, "shiny").fightingAssumed, false);
+  assert.equal(byDex(778, "normal").fighting, "Fada");
+  assert.equal(byDex(282, "shiny").fighting, "Fada"); // Gardevoir
+  assert.equal(byDex(212, "shiny").fighting, "Aço"); // Scizor
+  assert.equal(byDex(295, "shiny").fighting, "Gelo"); // Exploud (Normal)
+  assert.equal(byDex(128, "shiny").fighting, "Sombrio"); // Tauros (Normal)
+  assert.equal(byDex(217, "shiny").fighting, "Terra"); // Ursaring shiny
+  assert.notEqual(byDex(217, "normal").fighting, "Terra"); // normal ≠ shiny, sem inventar
+  assert.equal(byDex(301, "shiny").fighting, "Fada"); // ★Delcatty segue
+  assert.equal(byDex(301, "normal").fighting, "Normal");
+  assert.equal(byDex(122, "shiny").fightingAssumed, false); // confirmado, não chute
+  console.log("movesets OK — Mimikyu/Gardevoir Fada, divergências auditadas aplicadas");
 }

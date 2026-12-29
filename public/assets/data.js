@@ -6,7 +6,37 @@
 // (moveset/passiva), que pode diferir do tipo — ex.: ★Delcatty é Normal,
 // mas moveset todo Fada + Fairy Aura, então conta como Fada.
 const E = (name, dex, types, variant, tier, gen, extra = {}) =>
-  ({ name, dex, types, variant, tier, gen, fighting: extra.fighting || types[0], ...extra });
+  ({ name, dex, types, variant, tier, gen, fighting: extra.fighting || types[0],
+     fightingExplicit: !!extra.fighting, ...extra });
+
+// Elemento que BATE pelo moveset, auditado 29/12/2026 (PKA Tools campo
+// "Moveset" da página shiny + PKA Helper; Mimikyu também palavra do Flávio).
+// Shiny e normal PODEM diferir (ex.: Ursaring normal Normal, shiny Terra),
+// por isso o mapa é por variante. Sem entrada aqui = "(pelo tipo)".
+const MOVESET_SHINY = {
+  // divergem do 1º tipo
+  778:"Fada",282:"Fada",212:"Aço",295:"Gelo",277:"Voador",389:"Terra",115:"Lutador",
+  128:"Sombrio",247:"Terra",257:"Lutador",260:"Terra",464:"Pedra",472:"Voador",398:"Voador",
+  460:"Gelo",357:"Voador",203:"Sombrio",195:"Terra",267:"Voador",269:"Veneno",279:"Voador",
+  284:"Voador",291:"Voador",292:"Fantasma",323:"Terra",332:"Sombrio",340:"Terra",342:"Sombrio",
+  346:"Planta",352:"Sombrio",199:"Psíquico",18:"Voador",31:"Terra",62:"Lutador",73:"Veneno",
+  82:"Aço",83:"Voador",85:"Voador",103:"Psíquico",131:"Gelo",164:"Voador",169:"Voador",
+  171:"Elétrico",205:"Aço",208:"Terra",214:"Lutador",217:"Terra",219:"Pedra",221:"Terra",
+  226:"Voador",233:"Psíquico",241:"Pedra",
+  // confirmados batendo o 1º tipo (auditados, não é chute)
+  122:"Psíquico",123:"Inseto",143:"Normal",130:"Água",248:"Pedra",230:"Água",229:"Sombrio",
+  319:"Água",334:"Dragão",348:"Pedra",454:"Veneno",365:"Gelo",376:"Aço",448:"Lutador",
+  411:"Pedra",475:"Psíquico",416:"Inseto",469:"Inseto",336:"Veneno",569:"Veneno",405:"Elétrico",
+  306:"Aço",465:"Planta",254:"Planta",317:"Veneno",324:"Fogo",362:"Gelo",373:"Dragão",
+  445:"Dragão",429:"Fantasma",65:"Psíquico",126:"Fogo",3:"Planta",6:"Fogo",34:"Veneno",
+  49:"Inseto",112:"Terra",121:"Água",124:"Gelo",139:"Pedra",141:"Pedra",178:"Psíquico",
+  272:"Água",275:"Planta",286:"Planta",302:"Sombrio",303:"Aço",308:"Lutador",315:"Planta",
+  337:"Pedra",338:"Pedra",344:"Terra",369:"Água",375:"Aço",634:"Sombrio",335:"Normal",
+  234:"Normal",242:"Normal",264:"Normal",289:"Normal",
+};
+const MOVESET_NORMAL = { 778:"Fada", 282:"Fada" }; // conferidos nas duas variantes
+export const movesetOf = (dex, variant) =>
+  (variant === "shiny" ? MOVESET_SHINY[dex] : MOVESET_NORMAL[dex]) || null;
 
 // Sprites: PokeAPI/sprites via jsDelivr (CDN), espelho no raw do GitHub.
 // Shiny usa sprite shiny; Mega usa o sprite da forma mega (id próprio);
@@ -55,7 +85,7 @@ const CURATED = [
   E("Clefable", 36, ["Fada"], "mega", "T1", 1, { label: "Mega Clefable", spriteId: MEGA_SPRITE["Mega Clefable"] }),
   E("Florges", 671, ["Fada"], "shiny", "Super Rare", 6),
   E("Florges", 671, ["Fada"], "normal", "T2", 6),
-  E("Mimikyu", 778, ["Fantasma", "Fada"], "shiny", "T1", 7),
+  E("Mimikyu", 778, ["Fantasma", "Fada"], "shiny", "Super Rare", 7, { fighting: "Fada", note: "Tipo Fantasma/Fada, mas ataques todos de Fada (conferido no jogo, 29/12/2026)." }),
   E("Granbull", 210, ["Fada"], "shiny", "T1", 2),
   E("Sylveon", 700, ["Fada"], "shiny", "T1", 6),
   E("Wigglytuff", 40, ["Normal", "Fada"], "shiny", "T1", 1, { fighting: "Fada" }),
@@ -178,8 +208,9 @@ export function mergeCatalog(entries) {
     const name = c?.name || byDex.get(e.dexId) || nameFromRoute(e.route, e.dexId);
     return { name, dex: e.dexId, types: c?.types || typesOf(e.dexId), variant: ultimate ? "ultimate" : e.variant,
       shiny: e.variant === "shiny",
-      tier: ultimate ? null : e.tier, gen: genOf(e.dexId), fighting: c?.fighting || (c?.types || typesOf(e.dexId))[0] || null,
-      fightingAssumed: !c?.fighting,
+      tier: ultimate ? null : e.tier, gen: genOf(e.dexId),
+      fighting: movesetOf(e.dexId, e.variant) || (c?.fightingExplicit ? c.fighting : (c?.types || typesOf(e.dexId))[0]) || null,
+      fightingAssumed: !movesetOf(e.dexId, e.variant) && !c?.fightingExplicit,
       fairyAura: c?.fairyAura, moves: c?.moves, note: ultimate ? "Ultimate — ainda não disponível no jogo." : c?.note,
       label: ultimate ? "Ultimate " + name + (e.variant === "shiny" ? " ★" : "") : undefined,
       hp: e.hp, level: e.level, source: e.source };
@@ -191,7 +222,7 @@ export function mergeCatalog(entries) {
 }
 export async function loadCatalog() {
   try {
-    const r = await fetch("data/catalog.json?v=20261229i");
+    const r = await fetch("data/catalog.json?v=20261229j");
     if (r.ok) { const j = await r.json(); mergeCatalog(j.entries || j); }
   } catch { /* fica o catálogo curado */ }
   return CATALOG;
