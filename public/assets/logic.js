@@ -92,6 +92,62 @@ export function hazard(damages, format, requiredPerLure) {
   };
 }
 
+/** Dano exigido por lure por nível de Hazard (H0–H17) × runa de Attack
+ *  (R0–R5), em k — tabela enviada pelo Flávio em 29/12/2026 (print da
+ *  tabela da comunidade). Precisão: 0 até H4, +5/nível a partir do H5.
+ *  Dano do dummy já é final com held e sem runa; a runa só baixa o
+ *  exigido na tabela. O lure mais fraco manda (3x3 = 3+3, 2x2x2 = 2+2+2). */
+export const HAZARD_TABLE = [
+  { requiredK: [560, 548, 537, 526, 515, 505], precision: 0 },
+  { requiredK: [578, 566, 555, 545, 535, 522], precision: 0 },
+  { requiredK: [596, 584, 573, 562, 552, 539], precision: 0 },
+  { requiredK: [614, 600, 590, 579, 568, 556], precision: 0 },
+  { requiredK: [632, 619, 608, 596, 585, 573], precision: 0 },
+  { requiredK: [650, 636, 623, 610, 598, 586], precision: 5 },
+  { requiredK: [663, 649, 638, 625, 614, 603], precision: 10 },
+  { requiredK: [676, 662, 650, 638, 624, 615], precision: 15 },
+  { requiredK: [689, 675, 662, 650, 636, 625], precision: 20 },
+  { requiredK: [702, 688, 675, 662, 650, 638], precision: 25 },
+  { requiredK: [715, 700, 685, 671, 663, 645], precision: 30 },
+  { requiredK: [730, 716, 702, 689, 676, 664], precision: 35 },
+  { requiredK: [740, 725, 712, 699, 685, 673], precision: 40 },
+  { requiredK: [755, 740, 726, 712, 699, 686], precision: 45 },
+  { requiredK: [765, 750, 738, 722, 708, 695], precision: 50 },
+  { requiredK: [780, 765, 750, 736, 722, 704], precision: 55 },
+  { requiredK: [815, 795, 779, 763, 748, 733], precision: 60 },
+  { requiredK: [845, 825, 807, 791, 775, 760], precision: 65 },
+];
+
+/** Exigido (número cheio) de um nível de Hazard na runa dada. */
+export function hazardRequired(level, rune) {
+  const row = HAZARD_TABLE[clamp(level, 0, 17)];
+  return row.requiredK[clamp(rune, 0, 5)] * 1000;
+}
+
+/** Qual Hazard o lure mais fraco fecha na runa dada — e quanto falta pro
+ *  próximo. level = -1 quando não fecha nem o H0 (ex.: 2x2x2 com lure
+ *  fraco de 423k: H0/R2 pede 537k — é a realidade do formato, lure de 2
+ *  soma menos que lure de 3). */
+export function hazardLevelFor(weakest, rune) {
+  const r = clamp(rune, 0, 5);
+  const weak = Math.max(0, Number(weakest) || 0);
+  let level = -1;
+  for (let h = 0; h < HAZARD_TABLE.length; h++)
+    if (weak >= hazardRequired(h, r)) level = h;
+  const nextLevel = level + 1;
+  return {
+    rune: r, weakest: weak, level,
+    required: level >= 0 ? hazardRequired(level, r) : null,
+    precision: level >= 0 ? HAZARD_TABLE[level].precision : null,
+    next: nextLevel <= 17 ? {
+      level: nextLevel,
+      required: hazardRequired(nextLevel, r),
+      missing: hazardRequired(nextLevel, r) - weak,
+      precision: HAZARD_TABLE[nextLevel].precision,
+    } : null,
+  };
+}
+
 export function clamp(n, min, max, fallback = min) {
   const v = Number(n);
   return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;

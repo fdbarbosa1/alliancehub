@@ -1,11 +1,11 @@
-import { CATALOG, CATALOG_COUNT, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229j";
-import { multiplier, runeStatus, shardPlan, hazard, lureGroups, clamp, stats, fmt, fmtK, TYPES,
+import { CATALOG, CATALOG_COUNT, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229k";
+import { multiplier, runeStatus, shardPlan, hazard, lureGroups, HAZARD_TABLE, hazardRequired, hazardLevelFor, clamp, stats, fmt, fmtK, TYPES,
   STAGES, stageRemaining, stageComplete, heldCost, heldTierOf, starCost, boostCost,
   ballPlan, sessionGroups, exportBackup, parseBackup,
   teamDamageSummary, rankOptions, swapCostKk, parseDamage, migrateDamage, parseKk, fmtKk,
   typesHitBy, rotationTeam, swapCandidates, nextSteps,
   BOOST_BANDS, BOOST_EARLY, BOOST_DIRECT_DEFAULT_PRICE, boostPlan, directBoostStats,
-  STAR_TIERS, starPlan } from "./logic.js?v=20261229j";
+  STAR_TIERS, starPlan } from "./logic.js?v=20261229k";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -14,7 +14,7 @@ const LS_KEY = "alliancehub-state-v1";
 const slotDefault = () => ({ name: "", damage: "", held: "Attack T4", star: 0, boost: 0,
   targetHeld: "", targetStar: "", targetBoost: "" });
 const defaultState = () => ({
-  profile: { char: "", world: "", level: "", rune: 0, balance: 0 },
+  profile: { char: "", world: "", level: "", rune: "", balance: 0 }, // rune "" = não preenchida (assume R0 e avisa)
   pokelogs: {},            // id -> true (feito) — legado/checklist
   pokelogStages: {},       // id -> {n1,n2,n3,s1}
   shardStock: 0, shardPrice: "",
@@ -24,8 +24,8 @@ const defaultState = () => ({
   ballLogs: [],            // {pokemon, tier, balls}
   ballCounter: { name: "", count: 0 },
   ballCarry: { tier: "Super Rare", carry: "" },
-  hazard: { format: "3x3", damages: ["", "", "", "", "", ""], required: "", rune: 0, precision: "" },
-  hazardScenarios: [],     // {name, format, damages, required, rune, precision}
+  hazard: { format: "3x3", damages: ["", "", "", "", "", ""], required: "", rune: "", target: "", precision: "" },
+  hazardScenarios: [],     // {name, format, damages, required, rune, target, precision}
   craft: { fragment: "", items: "", stone: "", qty: 1 },
   boostCalc: { from: 0, to: 70, count: 1, reserve: "", slot: "",
     prices: { earlyKk: "", directKk: "", bandKk: {} } }, // vazio = referência comunidade
@@ -72,11 +72,19 @@ function normalizeState(raw) {
     .map((x) => ({ name: String(x.name || "Cenário").slice(0, 60),
       format: x.format === "2x2x2" ? "2x2x2" : "3x3",
       damages: Array.from({ length: 6 }, (_, i) => x.damages?.[i] ?? 0),
-      required: x.required ?? 0, rune: clamp(x.rune, 0, 5),
+      required: x.required ?? 0,
+      rune: x.rune === "" || x.rune == null ? "" : clamp(x.rune, 0, 5),
+      target: x.target === "" || x.target == null ? "" : clamp(x.target, 0, 17),
       precision: clamp(x.precision, 0, 100) }));
   // Dano salvo antigo misturava milhares com número cheio (213 ao lado de
   // 213000 — print 29/12/2026): < 10.000 é lido em k. Preço salvo já era
   // em kk (30 = 30kk) e NÃO muda de unidade.
+  if (out.profile.rune !== "" && out.profile.rune != null)
+    out.profile.rune = clamp(out.profile.rune, 0, 5); else out.profile.rune = "";
+  if (out.hazard.rune !== "" && out.hazard.rune != null)
+    out.hazard.rune = clamp(out.hazard.rune, 0, 5); else out.hazard.rune = "";
+  out.hazard.target = out.hazard.target === "" || out.hazard.target == null
+    ? "" : clamp(out.hazard.target, 0, 17);
   for (const slot of out.team) slot.damage = migrateDamage(slot.damage) || "";
   out.teamHazard.required = migrateDamage(out.teamHazard.required) || "";
   out.hazard.damages = out.hazard.damages.map((d) => migrateDamage(d) || "");
@@ -332,6 +340,30 @@ const huntLine = (h) => `<div class="hunt-line">${spriteImg(h.e)}
   <span class="muted"> · ${esc(h.e.types.join("/"))}${MAPPED_HUNTS.includes(h.e.name) ? " · mapeada" : ""}</span></span>
   ${tierChip(h.e.tier)}${multChip(h.mult)}</div>`;
 
+
+// ---------- Hazard: tabela de dano por nível × runa ----------
+// Tabela enviada pelo Flávio em 29/12/2026 (logic.js: HAZARD_TABLE).
+// Runa do perfil vazia = assume R0 e avisa pra preencher (seletor em Pokélogs).
+const profileRune = () => state.profile.rune === "" || state.profile.rune == null
+  ? { rune: 0, assumed: true } : { rune: clamp(state.profile.rune, 0, 5), assumed: false };
+const hazardSummary = (lvl) => lvl.level >= 0
+  ? `fecha <strong>H${lvl.level}</strong> ✓ · precisão ${lvl.precision} pts`
+    + (lvl.next ? ` · faltam <strong>${fmtK(lvl.next.missing)}</strong> pro H${lvl.next.level} (${fmtK(lvl.next.required)}/lure)` : " · teto da tabela")
+  : `não fecha nem o <strong>H0</strong> · faltam <strong>${fmtK(lvl.next.missing)}</strong> pro H0 (${fmtK(lvl.next.required)}/lure)`;
+const runeWarn = (assumed) => assumed
+  ? '<p class="muted">⚠ Runa não preenchida — assumindo <strong>R0</strong>. Preencha em <button class="btn small ghost" data-goto="pokelogs">Pokélogs · Runa atual</button></p>' : "";
+function hazardTableHtml(rune, closedLevel) {
+  return `<details class="hazard-table"><summary>Tabela de dano por Hazard (H0–H17 × R0–R5)</summary>
+    <p class="muted">Dano exigido por lure · tabela enviada pelo Flávio, 29/12/2026 ·
+    coluna <strong>R${rune}</strong> destacada${closedLevel >= 0 ? ` · linha do <strong>H${closedLevel}</strong> fechado destacada` : ""}.</p>
+    <div class="table-wrap"><table><thead><tr><th>Hazard</th>${[0,1,2,3,4,5].map((r) =>
+      `<th class="${r === rune ? "hz-col" : ""}">R${r}</th>`).join("")}<th>Precisão</th></tr></thead>
+    <tbody>${HAZARD_TABLE.map((row, h) => `<tr class="${h === closedLevel ? "hz-row" : ""}">
+      <th>H${h}</th>${row.requiredK.map((k, r) =>
+        `<td class="${r === rune ? "hz-col" : ""}">${k}k</td>`).join("")}
+      <td>${row.precision} pts</td></tr>`).join("")}</tbody></table></div></details>`;
+}
+
 // ---------- Início ----------
 function viewInicio() {
   const p = state.profile, r = runeStatus(num(p.balance), clamp(p.rune, 0, 5));
@@ -343,6 +375,8 @@ function viewInicio() {
   const s = stats(state.sessions.map((x) => x.minutes ? x.balance / (x.minutes / 60) : 0));
   const damages = state.team.map((x) => num(x.damage));
   const hz3 = hazard(damages, "3x3", 0), hz2 = hazard(damages, "2x2x2", 0);
+  const pr = profileRune();
+  const lvl3 = hazardLevelFor(hz3.weakest, pr.rune), lvl2 = hazardLevelFor(hz2.weakest, pr.rune);
   const pct = r.cost ? Math.min(100, num(p.balance) / r.cost * 100) : 100;
   const toolDesc = { hunts: "quem apanha 2×/1,5×", rotacoes: "Hunt Finder completo",
     hazard: "6 danos, lure fraco manda", balls: "contador e médias", boost: "custo até +70, sem enrolação", estrelas: "Diamonds + kk + cópias", craft: "receita do dia" };
@@ -356,7 +390,7 @@ function viewInicio() {
     </section>
     <section class="card">${eyebrow("rune", "Pokélogs & runa")}
       <div class="rune-hero"><span class="big">${fmt(p.balance)}</span>
-        <span class="of">/ ${fmt(r.cost || p.balance)} pts · runa de Attack nível ${clamp(p.rune, 0, 5)}</span></div>
+        <span class="of">/ ${fmt(r.cost || p.balance)} pts · runa de Attack nível ${pr.rune}${pr.assumed ? " (assumida — preencha em Pokélogs)" : ""}</span></div>
       <div class="bar" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
       <div class="bar-meta"><span>${r.cost ? `Faltam <strong>${fmt(r.missing)} pts</strong> pra runa ${r.next}` : "Runa no máximo ✓"}</span><span>${Math.round(pct)}%</span></div>
       <p class="muted">Comprar a runa gasta os pontos.</p>
@@ -371,10 +405,13 @@ function viewInicio() {
           `<span class="chip team-chip">${spriteImg(t.entry)}<span><strong>${esc(entryName(t.entry))}</strong><br>${elChip(t.entry.fighting)}</span></span>`).join("")}</div>`
         : `<div class="empty">Nenhum Pokémon ainda (máx. 6).</div>`}
       ${damages.some((d) => d > 0) ? `<div class="stat-row">
-        <div class="stat"><b>${fmtK(hz3.weakest)}</b><span>Hazard 3x3 · lure fraco</span></div>
-        <div class="stat"><b>${fmtK(hz2.weakest)}</b><span>Hazard 2x2x2 · lure fraco</span></div>
+        <div class="stat"><b>${lvl3.level >= 0 ? "H" + lvl3.level : "—"}</b><span>Hazard 3x3 fecha · fraco ${fmtK(hz3.weakest)}</span></div>
+        <div class="stat"><b>${lvl2.level >= 0 ? "H" + lvl2.level : "—"}</b><span>Hazard 2x2x2 fecha · fraco ${fmtK(hz2.weakest)}</span></div>
         <div class="stat"><b>${fmtK(damages.reduce((a, b) => a + b, 0))}</b><span>dano total do time</span></div></div>
-        <p class="muted">3x3: ${hz3.lures.map(fmtK).join(" · ")} · 2x2x2: ${hz2.lures.map(fmtK).join(" · ")}</p>` : ""}
+        <p class="muted">Pela tabela (runa R${pr.rune}): 3x3 ${hazardSummary(lvl3)} ·
+        2x2x2 ${hazardSummary(lvl2)}${lvl2.level < 0 ? " — lure de 2 soma menos, é o formato" : ""}.</p>
+        <p class="muted">Lures 3x3: ${hz3.lures.map(fmtK).join(" · ")} · 2x2x2: ${hz2.lures.map(fmtK).join(" · ")}</p>
+        ${runeWarn(pr.assumed)}` : ""}
       ${hunts.length ? `<h3>Melhores hunts SR+ ${elChip(el)}</h3>${hunts.slice(0, 3).map(huntLine).join("")}` : ""}
       <button class="btn" data-goto="time">${team.length ? "Ver meu time" : "Montar time"}</button>
     </section>
@@ -404,8 +441,10 @@ function viewPokelogs() {
       <div class="bar"><i style="width:${r.cost ? Math.min(100, num(p.balance) / r.cost * 100) : 100}%"></i></div>
       <div class="row">
         <label>Saldo de pontos <input data-bind="profile.balance" type="number" min="0" max="100000" value="${esc(p.balance)}"></label>
-        <label>Runa atual <select data-bind="profile.rune">${[0,1,2,3,4,5].map((n) =>
-          `<option ${clamp(p.rune,0,5)===n?"selected":""}>${n}</option>`).join("")}</select></label>
+        <label>Runa atual <select data-bind="profile.rune">
+          <option value="" ${p.rune === "" || p.rune == null ? "selected" : ""}>— preencher</option>
+          ${[0,1,2,3,4,5].map((n) =>
+          `<option value="${n}" ${p.rune !== "" && p.rune != null && clamp(p.rune,0,5)===n?"selected":""}>${n}</option>`).join("")}</select></label>
       </div>
       <button class="btn primary" id="buyRune" ${r.canBuy ? "" : "disabled"}>Comprar runa ${r.next} (−${fmt(r.cost)} pts)</button>
       <p class="muted">Comprar gasta os pontos. Etapa já coletada não rende de novo — confira a 1ª medalha.</p>
@@ -516,9 +555,16 @@ function viewTime() {
     if (!g) { g = { element: t.entry.fighting, members: [] }; elements.push(g); }
     g.members.push(t);
   }
-  const required = num(state.teamHazard?.required);
-  const hzByFormat = ["3x3", "2x2x2"].map((format) =>
-    ({ format, groups: lureGroups(format), res: hazard(damages, format, required) }));
+  const required = num(state.teamHazard?.required); // alvo manual (opcional)
+  const pr = profileRune();
+  const hzByFormat = ["3x3", "2x2x2"].map((format) => {
+    const base = hazard(damages, format, 0);
+    const lvl = hazardLevelFor(base.weakest, pr.rune);
+    // Sem alvo manual, o "falta por lure" mira o próximo Hazard da tabela.
+    const target = required || (lvl.next ? lvl.next.required : lvl.required);
+    return { format, groups: lureGroups(format), lvl, target,
+      res: hazard(damages, format, target) };
+  });
   const teamLabels = new Set(team.map((t) => entryName(t.entry)));
   // Rotação do elemento dominante: time ideal vs time atual. A recomendação
   // de melhoria nasce da rotação (Fada, Fogo...), não solta.
@@ -612,10 +658,12 @@ function viewTime() {
       ${num(s.boost) > 70 || num(s.targetBoost) > 70 ? '<p class="muted">Boost acima de +70: método muda, custo/chance <strong>sem dados</strong> — cálculo para em +70.</p>' : ""}
     </section>`;
   };
-  const lureHtml = ({ format, groups, res }) => `
-    <h3>${format} — lure mais fraco <strong>${fmtK(res.weakest)}</strong>
-      ${res.closes === null ? "" : res.closes ? '<span class="check">fecha ✓</span>'
-        : `<span class="chip gold">faltam ${fmtK(res.missing)}</span>`}</h3>
+  const lureHtml = ({ format, groups, res, lvl, target }) => `
+    <h3>${format} — lure mais fraco <strong>${fmtK(res.weakest)}</strong></h3>
+    <p>${hazardSummary(lvl)} <span class="muted">(tabela, runa R${pr.rune})</span>
+      ${required ? (res.closes ? '<span class="check">alvo manual fecha ✓</span>'
+        : `<span class="chip gold">alvo manual: faltam ${fmtK(res.missing)}</span>`) : ""}</p>
+    ${lvl.level < 0 ? '<p class="muted">Lure de 2 soma menos que lure de 3 — com esse dano o formato não alcança o H0; não é erro de conta.</p>' : ""}
     <div class="row lures">${groups.map((g, li) => `
       <div class="lure${res.lures[li] === res.weakest ? " weak" : ""}">
         <strong>Lure ${li + 1} · ${fmtK(res.lures[li])}</strong>
@@ -623,8 +671,8 @@ function viewTime() {
         ${g.map((i) => { const e = findEntry(state.team[i].name);
           return `<div class="lure-member">${e ? spriteImg(e) : ""}<span>${e ? esc(entryName(e)) : "slot " + (i + 1) + " vazio"}
             <span class="muted">${fmtK(damages[i])}</span></span></div>`; }).join("")}
-        ${res.closes === null ? "" : res.perLureMissing[li] > 0
-          ? `<div class="muted">faltam ${fmtK(res.perLureMissing[li])} neste lure</div>`
+        ${res.perLureMissing[li] > 0
+          ? `<div class="muted">faltam ${fmtK(res.perLureMissing[li])} neste lure pro ${required ? "alvo manual" : lvl.next ? "H" + lvl.next.level : "H" + lvl.level}</div>`
           : '<div class="check">fecha ✓</div>'}
       </div>`).join("")}</div>`;
   return `<datalist id="heldList">${[1,2,3,4,5,6].map((t) => `<option value="Attack T${t}">`).join("")}</datalist>
@@ -649,13 +697,16 @@ function viewTime() {
         : '<p class="muted">Monte o time para ver as hunts de cada elemento.</p>'}
     </section>
     <section class="card">${eyebrow("hazard", "Hazard")}<h2>Hazard com esse dano</h2>
-      <p class="muted">Ordem dos slots = ordem dos lures (↑↓ nos slots pra balancear).
+      <p class="muted">Pela tabela de dano por Hazard (runa R${pr.rune} do seu perfil) — automático.
+      Ordem dos slots = ordem dos lures (↑↓ nos slots pra balancear).
       O lure mais fraco manda. Dano do dummy já é final com held, sem runa.</p>
-      <label>Dano exigido por lure (Hazard alvo)
-        <input data-bind="teamHazard.required" inputmode="decimal" value="${state.teamHazard?.required ? fmtK(num(state.teamHazard.required)) : ""}" placeholder="ex.: 652k"></label>
+      ${runeWarn(pr.assumed)}
       ${summary.filledCount ? hzByFormat.map(lureHtml).join("")
         : '<p class="muted">Preencha o dano do dummy nos slots para ver os lures.</p>'}
-      ${required ? "" : '<p class="muted">Tabela oficial de dano por nível de Hazard: <strong>sem dados aqui</strong> — informe o exigido do seu alvo para ver fecha/falta por lure.</p>'}
+      ${hazardTableHtml(pr.rune, hzByFormat[0].lvl.level)}
+      <details><summary>Alvo manual (opcional, fora da tabela)</summary>
+      <label>Dano exigido por lure
+        <input data-bind="teamHazard.required" inputmode="decimal" value="${state.teamHazard?.required ? fmtK(num(state.teamHazard.required)) : ""}" placeholder="ex.: 652k — vazio usa a tabela"></label></details>
       <p class="muted">Simulação bruta e separada (cenários): <button class="btn small ghost" data-tool="hazard">Dano &amp; Hazard</button></p>
     </section>
     <section class="card">${eyebrow("tier", "Investimento")}<h2>Melhorias futuras · melhorar × trocar</h2>
@@ -826,33 +877,59 @@ function toolRotacoes() {
 }
 function toolHazard() {
   const hz = state.hazard;
-  const res = hazard(hz.damages.map((d) => num(d)), hz.format, num(hz.required));
-  const pct = num(hz.required) ? Math.min(100, res.weakest / num(hz.required) * 100) : 0;
+  const pr = profileRune();
+  // Runa do bruto: a escolhida aqui, senão a do perfil (vazia = R0 assumida).
+  const runeAssumed = hz.rune === "" || hz.rune == null ? pr.assumed : false;
+  const rune = hz.rune === "" || hz.rune == null ? pr.rune : clamp(hz.rune, 0, 5);
+  const base = hazard(hz.damages.map((d) => num(d)), hz.format, 0);
+  const lvl = hazardLevelFor(base.weakest, rune);
+  const hasTarget = hz.target !== "" && hz.target != null;
+  const tableRequired = hasTarget ? hazardRequired(hz.target, rune) : 0;
+  const manual = num(hz.required);
+  const target = manual || tableRequired; // manual continua como alternativa
+  const res = hazard(hz.damages.map((d) => num(d)), hz.format, target);
+  const pct = target ? Math.min(100, res.weakest / target * 100) : 0;
+  const targetLabel = manual ? "alvo manual" : hasTarget ? `H${clamp(hz.target, 0, 17)} (tabela, R${rune})` : "";
   return `<h2>Dano &amp; Hazard (bruto)</h2>
     <p class="muted">Manual e separado do Meu time — nada aqui importa nem altera seu time.
     Sempre 6 danos; 3x3 = 3+3, 2x2x2 = 2+2+2; o lure mais fraco manda.
-    Dano do dummy já é final com held, sem runa. Unidade: 1k = 1.000, 1kk = 1.000.000 (213, 213k e 213.000 são o mesmo dano). Runa/precisão ficam só
-    registradas no cenário — informe o dano exigido já considerando as duas.</p>
+    Dano do dummy já é final com held, sem runa. Unidade: 1k = 1.000, 1kk = 1.000.000 (213, 213k e 213.000 são o mesmo dano).
+    O exigido vem da tabela de dano por Hazard; o campo manual, se preenchido, manda no lugar dela.</p>
+    ${runeWarn(runeAssumed)}
     <div class="row"><label>Formato <select data-bind="hazard.format">
       ${["3x3", "2x2x2"].map((f) => `<option ${hz.format === f ? "selected" : ""}>${f}</option>`).join("")}</select></label>
-      <label>Dano exigido por lure (k/kk) <input data-bind="hazard.required" inputmode="decimal" value="${hz.required ? fmtK(num(hz.required)) : ""}" placeholder="ex.: 652k"></label>
-      <label>Runa <input data-bind="hazard.rune" type="number" min="0" max="5" value="${esc(hz.rune)}"></label>
-      <label>Precisão <input data-bind="hazard.precision" type="number" min="0" max="100" value="${esc(hz.precision)}"></label></div>
+      <label>Runa <select data-bind="hazard.rune">
+        <option value="" ${hz.rune === "" || hz.rune == null ? "selected" : ""}>do perfil (R${pr.rune})</option>
+        ${[0,1,2,3,4,5].map((n) => `<option value="${n}" ${hz.rune !== "" && hz.rune != null && clamp(hz.rune,0,5)===n ? "selected" : ""}>R${n}</option>`).join("")}</select></label>
+      <label>Hazard alvo (tabela) <select data-bind="hazard.target">
+        <option value="" ${!hasTarget ? "selected" : ""}>— automático</option>
+        ${HAZARD_TABLE.map((row, h) => `<option value="${h}" ${hasTarget && clamp(hz.target,0,17)===h ? "selected" : ""}>H${h} · ${fmtK(hazardRequired(h, rune))}/lure · precisão ${row.precision} pts</option>`).join("")}</select></label>
+      <label>Dano exigido manual por lure (k/kk, opcional) <input data-bind="hazard.required" inputmode="decimal" value="${hz.required ? fmtK(num(hz.required)) : ""}" placeholder="vazio usa a tabela"></label></div>
     <div class="row">${hz.damages.map((d, i) => `<label>Dano ${i + 1} (k/kk) <input data-hazard-damage="${i}" inputmode="decimal" value="${d ? fmtK(num(d)) : ""}" placeholder="ex.: 213k"></label>`).join("")}</div>
     <p>Lures: <strong>${res.lures.map(fmtK).join(" · ")}</strong> · mais fraco <strong>${fmtK(res.weakest)}</strong></p>
+    <p>Com esse dano (runa R${rune}): ${hazardSummary(lvl)}.</p>
+    ${lvl.level < 0 && res.weakest > 0 ? '<p class="muted">Lure de 2 soma menos que lure de 3 — abaixo do H0 é a realidade do formato, não erro de conta.</p>' : ""}
     ${res.closes === null
-      ? '<p class="muted">Informe o dano exigido do Hazard alvo (tabela oficial por nível: sem dados aqui — não inventamos).</p>'
+      ? '<p class="muted">Escolha um Hazard alvo na tabela (ou preencha o exigido manual) para ver fecha/falta.</p>'
       : `<div class="bar"><i style="width:${pct}%"></i></div>
-         <p>${res.closes ? '<span class="check">Fecha ✓</span>'
-           : `Faltam <strong>${fmtK(res.missing)}</strong> no lure mais fraco (${pct.toFixed(1).replace(".", ",")}% do exigido).`}</p>
+         <p>${res.closes ? `<span class="check">Fecha o ${targetLabel} ✓</span>`
+           : `Faltam <strong>${fmtK(res.missing)}</strong> no lure mais fraco pro ${targetLabel} (${fmtK(target)}/lure · ${pct.toFixed(1).replace(".", ",")}% do exigido).`}</p>
          <p class="muted">Falta por lure: ${res.perLureMissing.map((m) => fmtK(m)).join(" · ")}</p>`}
+    ${hazardTableHtml(rune, lvl.level)}
     <h3>Cenários salvos</h3>
     <div class="row"><label>Nome <input id="scenarioName" maxlength="60" placeholder="H7 runa 2"></label>
       <button class="btn" id="saveScenario">Salvar cenário atual</button></div>
     ${state.hazardScenarios.length ? state.hazardScenarios.map((sc, i) => {
-        const r = hazard(sc.damages.map((d) => num(d)), sc.format, num(sc.required));
+        const scRune = sc.rune === "" || sc.rune == null ? pr.rune : clamp(sc.rune, 0, 5);
+        const scBase = hazard(sc.damages.map((d) => num(d)), sc.format, 0);
+        const scLvl = hazardLevelFor(scBase.weakest, scRune);
+        const scTarget = num(sc.required)
+          || (sc.target !== "" && sc.target != null ? hazardRequired(sc.target, scRune) : 0);
+        const r = hazard(sc.damages.map((d) => num(d)), sc.format, scTarget);
         return `<div class="record-row"><span class="grow"><strong>${esc(sc.name)}</strong>
-          <span class="muted">${esc(sc.format)} · lures ${r.lures.map(fmtK).join(" · ")} · fraco ${fmtK(r.weakest)}${r.closes === null ? "" : r.closes ? " · fecha ✓" : " · faltam " + fmtK(r.missing)}</span></span>
+          <span class="muted">${esc(sc.format)} · R${scRune} · lures ${r.lures.map(fmtK).join(" · ")} · fraco ${fmtK(r.weakest)}
+          · ${scLvl.level >= 0 ? "fecha H" + scLvl.level + " ✓" : "não fecha H0"}${scLvl.next ? " · faltam " + fmtK(scLvl.next.missing) + " pro H" + scLvl.next.level : ""}
+          ${r.closes === null ? "" : r.closes ? " · alvo fecha ✓" : " · alvo: faltam " + fmtK(r.missing)}</span></span>
           <button class="btn small" data-load-scenario="${i}">carregar</button>
           <button class="btn small ghost" data-del-scenario="${i}">apagar</button></div>`; }).join("")
       : '<div class="empty">Nenhum cenário ainda.</div>'}`;
@@ -1191,7 +1268,8 @@ function bind() {
       const v = path.endsWith(".required") ? parseDamage(input.value)
         : isKkPrice ? (parseKk(input.value) ?? "")
         : input.type === "number" ? clamp(input.value, 0, 1e9, 0) : input.value.slice(0, 200);
-      setPath(path, path.endsWith("rune") ? clamp(v, 0, 5) : v);
+      setPath(path, path.endsWith("rune") ? (v === "" ? "" : clamp(v, 0, 5))
+        : path === "hazard.target" ? (v === "" ? "" : clamp(v, 0, 17)) : v);
       persist(); render();
     }));
   // Pokélogs: checklist e etapas sincronizados
@@ -1297,7 +1375,7 @@ function bind() {
     b.addEventListener("click", () => {
       const sc = state.hazardScenarios[+b.dataset.loadScenario];
       if (sc) state.hazard = { format: sc.format, damages: [...sc.damages],
-        required: sc.required, rune: sc.rune, precision: sc.precision };
+        required: sc.required, rune: sc.rune, target: sc.target ?? "", precision: sc.precision };
       persist(); render();
     }));
   document.querySelectorAll("[data-del-scenario]").forEach((b) =>

@@ -462,3 +462,11 @@ dialog .ball{display:block}
 .star-btn.on{color:#ffcb05;border-color:rgba(255,203,5,.55)}
 .star-btn.sel{background:rgba(255,203,5,.16);box-shadow:0 0 0 2px rgba(255,203,5,.35) inset}
 .star-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- Tabela de dano por Hazard ---------- */
+.hazard-table table{min-width:560px;text-align:right}
+.hazard-table th:first-child,.hazard-table td:first-child{text-align:left}
+.hazard-table th,.hazard-table td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.hazard-table .hz-col{color:var(--accent);font-weight:850;background:rgba(255,203,5,.08)}
+.hazard-table tr.hz-row th,.hazard-table tr.hz-row td{background:rgba(61,220,132,.12);font-weight:800}
+.hazard-table tr.hz-row td.hz-col{background:rgba(255,203,5,.22)}

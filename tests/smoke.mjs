@@ -473,3 +473,59 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   assert.equal(byDex(122, "shiny").fightingAssumed, false); // confirmado, não chute
   console.log("movesets OK — Mimikyu/Gardevoir Fada, divergências auditadas aplicadas");
 }
+
+// Tabela de dano por Hazard (enviada pelo Flávio, 29/12/2026): H0–H17 × R0–R5
+{
+  const { HAZARD_TABLE, hazardRequired, hazardLevelFor, hazard: hz } =
+    await import("../public/assets/logic.js");
+  assert.equal(HAZARD_TABLE.length, 18);
+  assert.ok(HAZARD_TABLE.every((row) => row.requiredK.length === 6));
+  // Precisão: 0 até H4, +5/nível a partir do H5
+  assert.deepEqual(HAZARD_TABLE.map((r) => r.precision),
+    [0, 0, 0, 0, 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65]);
+  // Monotonicidade: nível maior pede mais; runa maior pede menos
+  for (let h = 0; h < 18; h++) for (let r = 0; r < 6; r++) {
+    if (h) assert.ok(hazardRequired(h, r) > hazardRequired(h - 1, r), `H${h}R${r}`);
+    if (r) assert.ok(hazardRequired(h, r) < hazardRequired(h, r - 1), `H${h}R${r}`);
+  }
+  // Bordas conferidas no print
+  assert.equal(hazardRequired(0, 0), 560000);
+  assert.equal(hazardRequired(0, 2), 537000);
+  assert.equal(hazardRequired(17, 0), 845000);
+  assert.equal(hazardRequired(17, 5), 760000);
+  assert.equal(hazardRequired(6, 2), 638000);
+  assert.equal(hazardRequired(7, 2), 650000);
+  // Time dele: lures 652k/643k (3x3), runa R2 -> fecha H6, faltam 7k pro H7
+  const team = [213000, 210000, 229000, 213000, 213000, 217000];
+  const weak3 = hz(team, "3x3", 0).weakest;
+  assert.equal(weak3, 643000);
+  const lvl3 = hazardLevelFor(weak3, 2);
+  assert.equal(lvl3.level, 6); assert.equal(lvl3.required, 638000);
+  assert.equal(lvl3.precision, 10);
+  assert.deepEqual([lvl3.next.level, lvl3.next.required, lvl3.next.missing],
+    [7, 650000, 7000]);
+  // 2x2x2 fraco 423k: não fecha nem H0 em nenhuma runa (H0/R5 = 505k)
+  const weak2 = hz(team, "2x2x2", 0).weakest;
+  assert.equal(weak2, 423000);
+  for (let r = 0; r <= 5; r++) assert.equal(hazardLevelFor(weak2, r).level, -1, "R" + r);
+  assert.equal(hazardLevelFor(weak2, 2).next.missing, 537000 - 423000);
+  // Exatamente no exigido fecha; 1 abaixo, não. Teto H17 sem próximo.
+  assert.equal(hazardLevelFor(537000, 2).level, 0);
+  assert.equal(hazardLevelFor(536999, 2).level, -1);
+  const top = hazardLevelFor(845000, 0);
+  assert.equal(top.level, 17); assert.equal(top.next, null); assert.equal(top.precision, 65);
+  assert.equal(hazardLevelFor(0, 2).level, -1);
+  // Runa fora da faixa é clampada, nunca quebra
+  assert.equal(hazardLevelFor(643000, 99).rune, 5);
+  assert.equal(hazardRequired(99, -1), 845000);
+  // App usa a tabela nos três lugares + fonte + runa vazia assumida
+  const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
+  for (const needle of ["hazardLevelFor(hz3.weakest, pr.rune)", "hazardTableHtml(pr.rune",
+    "hazardTableHtml(rune, lvl.level)", "Hazard alvo (tabela)",
+    "tabela enviada pelo Flávio, 29/12/2026", "Runa não preenchida",
+    'data-bind="hazard.target"', "scLvl.level"])
+    assert.ok(app.includes(needle), "app sem: " + needle);
+  assert.ok(!app.includes("Tabela oficial de dano por nível de Hazard: <strong>sem dados"),
+    "texto antigo sem dados tem que sair");
+  console.log("hazard tabela OK — 643k/R2 = H6 faltam 7k, 423k = nenhum, bordas H0/H17");
+}
