@@ -1,11 +1,11 @@
-import { CATALOG, CATALOG_COUNT, MOVE_META, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229t";
+import { CATALOG, CATALOG_COUNT, MOVE_META, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229u";
 import { multiplier, runeStatus, shardPlan, hazard, lureGroups, HAZARD_TABLE, hazardRequired, hazardLevelFor, clamp, stats, fmt, fmtK, TYPES,
   STAGES, stageRemaining, stageComplete, heldCost, heldTierOf, starCost, boostCost,
   ballPlan, sessionGroups, exportBackup, parseBackup,
   teamDamageSummary, rankOptions, swapCostKk, parseDamage, migrateDamage, parseKk, fmtKk,
   typesHitBy, matchesElement, rotationTeam, swapCandidates, nextSteps,
   BOOST_BANDS, BOOST_EARLY, BOOST_DIRECT_DEFAULT_PRICE, boostPlan, directBoostStats,
-  STAR_TIERS, starPlan } from "./logic.js?v=20261229t";
+  STAR_TIERS, starPlan } from "./logic.js?v=20261229u";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -711,7 +711,7 @@ function slotStats(s, entry) {
   return `<div class="slot-stats${entry ? "" : " dim"}">
     ${cell("main", "hazard", "Dano", num(s.damage) ? fmtK(num(s.damage)) : "—",
       `<small>${num(s.damage) ? "dummy · final" : "preencher"}</small>`)}
-    ${cell("", "shield", "Held", esc(s.held || "—"), meta(s.targetHeld, (v) => "T" + v))}
+    ${cell("", "shield", "Held", `<span title="${esc(s.held || "")}">${esc(s.held || "—")}</span>`, meta(s.targetHeld, (v) => "T" + v))}
     ${cell("", "estrelas", "Estrela", `<span class="star">★</span>${num(s.star)}`,
       meta(s.targetStar, (v) => "★" + v))}
     ${cell("", "boost", "Boost", "+" + num(s.boost), meta(s.targetBoost, (v) => "+" + v))}

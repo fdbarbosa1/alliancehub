@@ -452,7 +452,8 @@ label.stage:has(input:checked){border-color:rgba(61,220,132,.6);color:var(--ok);
 /* Card do slot: hero tingido pelo elemento que bate, dano em destaque,
    mini-stats alinhadas e ações discretas (print 29/12/2026). */
 .card.slot{
-  padding:18px;display:flex;flex-direction:column;
+  container-type:inline-size;
+  padding:16px;display:flex;flex-direction:column;
   background:
     radial-gradient(340px 180px at 88% -8%,color-mix(in srgb,var(--el,#4054c4) 26%,transparent),transparent 70%),
     linear-gradient(165deg,rgba(31,42,82,.92),rgba(18,26,51,.96) 58%);
@@ -460,20 +461,23 @@ label.stage:has(input:checked){border-color:rgba(61,220,132,.6);color:var(--ok);
 }
 .slot.weakest{border-color:rgba(255,203,5,.65);box-shadow:0 0 0 1px rgba(255,203,5,.35),0 12px 32px rgba(255,203,5,.1),var(--shadow)}
 .slot.empty-slot{border-style:dashed}
-.slot-top{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+/* Topo numa linha só mesmo no card estreito (~262px, 4 por fileira):
+   tag e selo sem quebrar, botões enxutos. */
+.slot-top{display:flex;align-items:center;gap:6px;margin-bottom:13px;flex-wrap:nowrap}
 .slot-tag{
-  font-size:.7rem;font-weight:850;letter-spacing:.15em;text-transform:uppercase;color:var(--faint);
+  font-size:.64rem;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);
+  white-space:nowrap;flex:none;
 }
 .slot-weak{
-  display:inline-flex;align-items:center;gap:5px;
-  font-size:.72rem;font-weight:850;letter-spacing:.02em;color:var(--accent-ink);
+  display:inline-flex;align-items:center;gap:4px;flex:none;white-space:nowrap;
+  font-size:.66rem;font-weight:850;letter-spacing:0;color:var(--accent-ink);
   background:linear-gradient(180deg,#ffe066,var(--accent));
-  padding:3px 10px;border-radius:999px;box-shadow:0 4px 14px rgba(255,203,5,.3);
+  padding:3px 7px;border-radius:999px;box-shadow:0 4px 14px rgba(255,203,5,.3);
 }
-.slot-weak svg{width:12px;height:12px}
-.slot-actions{margin-left:auto;display:flex;gap:5px}
+.slot-weak svg{width:11px;height:11px;flex:none}
+.slot-actions{margin-left:auto;display:flex;gap:4px;flex:none}
 .slot-icon-btn{
-  width:32px;height:32px;border-radius:50%;cursor:pointer;flex:none;
+  width:24px;height:24px;border-radius:50%;cursor:pointer;flex:none;
   display:grid;place-items:center;color:var(--muted);
   background:rgba(11,17,36,.55);border:1px solid var(--line);
   transition:color .18s var(--ease),border-color .18s var(--ease),background .18s var(--ease),transform .15s var(--ease);
@@ -483,15 +487,18 @@ label.stage:has(input:checked){border-color:rgba(61,220,132,.6);color:var(--ok);
 .slot-icon-btn:active:not(:disabled){transform:scale(.92)}
 .slot-icon-btn.danger:hover{color:#ffb3a3;border-color:rgba(227,53,13,.6);background:rgba(227,53,13,.14)}
 .slot-icon-btn:disabled{opacity:.32;cursor:not-allowed}
-.slot-hero{display:flex;gap:15px;align-items:center;min-height:82px}
-.slot-avatar{width:82px;height:82px;border-radius:20px;font-size:1.7rem}
+.slot-hero{display:flex;gap:12px;align-items:center;min-height:76px}
+.slot-avatar{width:76px;height:76px;border-radius:19px;font-size:1.6rem;flex:none}
 .slot-hero-main{min-width:0;flex:1}
-.slot-name-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.slot-name{font-size:1.22rem;font-weight:850;letter-spacing:-.015em;line-height:1.15}
-.slot-name-row .chip{margin:0}
-.slot-meta{color:var(--muted);font-size:.84rem;margin-top:3px}
+.slot-name-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.slot-name{
+  font-size:1.16rem;font-weight:850;letter-spacing:-.015em;line-height:1.18;
+  overflow-wrap:normal;word-break:normal;hyphens:none;
+}
+.slot-name-row .chip{margin:0;white-space:nowrap}
+.slot-meta{color:var(--muted);font-size:.82rem;margin-top:3px;overflow-wrap:normal;word-break:normal}
 .slot-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.slot-chips .chip{margin:0;font-size:.76rem;padding:3px 10px}
+.slot-chips .chip{margin:0;font-size:.74rem;padding:3px 9px;white-space:nowrap}
 .slot-note{color:var(--muted);font-size:.84rem;margin-top:8px}
 .slot-empty{
   min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -507,9 +514,13 @@ label.stage:has(input:checked){border-color:rgba(61,220,132,.6);color:var(--ok);
   content:"";position:absolute;inset:15px;border-radius:50%;
   border:2px dashed var(--line-strong);background:rgba(11,17,36,.7);
 }
-/* Mini-stats: dano principal + held/estrela/boost alinhados */
+/* Mini-stats em 2×2 (dano/held, estrela/boost): em 4 colunas num card
+   de ~262px cada caixinha ficava com ~40px e a escrita quebrava no meio
+   ("213/k", "Atta/ck", "+/2/0" — print 29/12/2026). Nada quebra no meio:
+   valor e rótulo sempre numa linha; held digitado longo demais ganha
+   reticências em vez de partir a palavra. */
 .slot-stats{
-  display:grid;grid-template-columns:1.3fr 1.2fr .82fr .82fr;gap:8px;margin-top:16px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:15px;
 }
 .slot-stats.dim{opacity:.55}
 .slot-stat{
@@ -518,12 +529,16 @@ label.stage:has(input:checked){border-color:rgba(61,220,132,.6);color:var(--ok);
   display:flex;flex-direction:column;gap:1px;
 }
 .slot-stat-label{
-  display:inline-flex;align-items:center;gap:5px;
-  font-size:.66rem;font-weight:850;letter-spacing:.11em;text-transform:uppercase;color:var(--faint);
+  display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  font-size:.64rem;font-weight:850;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);
 }
-.slot-stat-label svg{width:13px;height:13px;color:var(--accent)}
-.slot-stat strong{font-size:1.02rem;font-weight:820;letter-spacing:-.01em;line-height:1.25;overflow-wrap:break-word}
-.slot-stat small{font-size:.72rem;color:var(--muted)}
+.slot-stat-label svg{width:12px;height:12px;color:var(--accent);flex:none}
+.slot-stat strong{
+  font-size:1.02rem;font-weight:820;letter-spacing:-.01em;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  overflow-wrap:normal;word-break:normal;
+}
+.slot-stat small{font-size:.72rem;color:var(--muted);white-space:nowrap}
 .slot-stat.main{
   border-color:color-mix(in srgb,var(--el,#ffcb05) 45%,var(--line));
   background:linear-gradient(150deg,color-mix(in srgb,var(--el,#ffcb05) 15%,transparent),rgba(11,17,36,.55) 72%);
@@ -535,7 +550,7 @@ label.stage:has(input:checked){border-color:rgba(61,220,132,.6);color:var(--ok);
 /* Ações do slot: Trocar / Editar / Meta — painel só quando acionado */
 .slot-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:15px}
 .slot-tool{
-  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
   min-height:42px;padding:8px 6px;border-radius:999px;cursor:pointer;
   font:inherit;font-size:.9rem;font-weight:700;color:var(--muted);
   background:rgba(11,17,36,.55);border:1px solid var(--line);
@@ -569,15 +584,17 @@ label.stage:has(input:checked){border-color:rgba(61,220,132,.6);color:var(--ok);
   background:linear-gradient(130deg,rgba(255,203,5,.11),rgba(255,203,5,.03));
 }
 .slot-meta-cost strong{margin-left:auto;color:var(--accent);font-size:1rem}
+@container(min-width:300px){.slot-icon-btn{width:32px;height:32px}}
 @media(max-width:640px){
-  .card.slot{padding:16px}
-  .slot-hero{min-height:70px;gap:13px}
+  .card.slot{padding:15px}
+  .slot-icon-btn{width:32px;height:32px}
+  .slot-hero{min-height:70px;gap:12px}
   .slot-avatar{width:70px;height:70px;border-radius:17px}
   .slot-name{font-size:1.12rem}
-  .slot-stats{grid-template-columns:1.3fr 1.2fr .82fr .82fr;gap:6px}
-  .slot-stat{padding:8px 9px}
-  .slot-stat strong{font-size:.94rem}
-  .slot-stat.main strong{font-size:1.32rem}
+  .slot-stats{gap:7px}
+  .slot-stat{padding:8px 10px}
+  .slot-stat strong{font-size:.98rem}
+  .slot-stat.main strong{font-size:1.36rem}
   .slot-tool{font-size:.86rem;min-height:44px}
   .slot-fields.meta{grid-template-columns:repeat(3,1fr);gap:8px}
 }
@@ -610,6 +627,7 @@ label.stage:has(input:checked){border-color:rgba(61,220,132,.6);color:var(--ok);
 }
 .lure.weak{border-color:rgba(255,203,5,.6);background:linear-gradient(160deg,rgba(255,203,5,.1),rgba(11,17,36,.5))}
 .lure-member{display:flex;gap:9px;align-items:center;margin-top:8px;font-size:.93rem}
+.lure .chip,.lure-member .muted{white-space:nowrap}
 .option{border:1px solid var(--line);border-radius:var(--radius-s);padding:13px 15px;margin:9px 0;background:rgba(11,17,36,.45)}
 .option.best{border-color:rgba(255,203,5,.65);background:linear-gradient(120deg,rgba(255,203,5,.12),rgba(11,17,36,.45))}
 p.option{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 0}

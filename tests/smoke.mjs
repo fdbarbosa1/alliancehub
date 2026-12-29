@@ -704,7 +704,15 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
     ".slot-stat.main strong", ".slot-tool.active", ".slot-panel{", ".slot-weak{"])
     assert.ok(css.includes(needle), "slot sem desenho: " + needle);
   assert.ok(!css.includes(".summary-chips"), "chips soltos ainda no CSS");
-  console.log("slot OK — hero, mini-stats, painéis acionados, menor dano elegante");
+  // Escrita sem quebrar no meio (print 29/12/2026): mini-stats 2×2,
+  // valor/rótulo/selo/tag numa linha só, sem overflow-wrap:break-word.
+  for (const needle of [".slot-stats{\n  display:grid;grid-template-columns:repeat(2,minmax(0,1fr))",
+    ".slot-stat strong{\n  font-size:1.02rem", "white-space:nowrap;overflow:hidden;text-overflow:ellipsis",
+    ".slot-top{display:flex;align-items:center;gap:6px;margin-bottom:13px;flex-wrap:nowrap}"])
+    assert.ok(css.includes(needle), "slot quebrando escrita, sem: " + needle);
+  assert.ok(!css.includes("1.3fr 1.2fr .82fr .82fr"), "mini-stats voltaram pra 4 colunas estreitas");
+  assert.ok(!/\.slot-stat strong\{[^}]*break-word/.test(css), "valor do slot quebrando no meio");
+  console.log("slot OK — hero, mini-stats 2×2 sem quebrar escrita, painéis acionados, menor dano elegante");
 }
 
 // Conta/login introdutório (29/12/2026): passos numerados na janela,
@@ -733,8 +741,8 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   // ?v= igual em todos os lugares
   for (const src of [html, app,
     readFileSync(new URL("../public/assets/data.js", import.meta.url), "utf8")]) {
-    assert.ok(!src.includes("20261229s"), "?v= antigo sobrou");
-    assert.ok(src.includes("20261229t"), "?v= novo faltando");
+    assert.ok(!src.includes("20261229t"), "?v= antigo sobrou");
+    assert.ok(src.includes("20261229u"), "?v= novo faltando");
   }
   console.log("conta OK — passos numerados, confirmar no e-mail, erros traduzidos");
 }
