@@ -674,7 +674,22 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   assert.ok(del.moves.some(([s, n, cd]) => s === "PASSIVA" && n.includes("Fairy Aura")));
   assert.ok(del.moves.filter(([, , cd]) => cd.includes("ÁREA")).length === 4);
   assert.equal(withMoves.find((e) => e.label === "Mega Clefable").moves, null);
-  console.log("janela OK — abre tocando no Pokémon, nome inteiro, X/fora/Esc fecham");
+  // Meu time sem moveset (pedido do Flávio, 29/12/2026): slots, chips,
+  // hunts, rotação ideal e trocas não abrem a janela; o picker mantém o
+  // atalho porque ali ainda se está escolhendo um Pokémon novo.
+  const teamView = app.slice(app.indexOf("function viewTime()"),
+    app.indexOf("// ---------- Tier List ----------"));
+  assert.ok(teamView.length > 1000, "viewTime não encontrada");
+  assert.ok(!teamView.includes("data-poke"), "Meu time ainda abre a janela/moveset");
+  assert.ok(!teamView.includes("movesetButton"), "Meu time ainda tem botão de moveset");
+  assert.equal((teamView.match(/moveset: false/g) || []).length, 2,
+    "slot/troca do Meu time sem moveset");
+  assert.ok(teamView.includes("huntLine(h, { open: false })"),
+    "hunts do Meu time ainda abrem a janela");
+  assert.ok(app.includes('class="picker-view" data-poke='),
+    "picker perdeu o atalho de moveset");
+  assert.ok(app.includes("${pokeCard(e)}"), "Tier List perdeu a ficha/moveset");
+  console.log("janela OK — abre tocando no Pokémon, nome inteiro, X/fora/Esc fecham; Meu time sem moveset");
 }
 
 // Conta/login introdutório (29/12/2026): passos numerados na janela,
@@ -703,8 +718,8 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   // ?v= igual em todos os lugares
   for (const src of [html, app,
     readFileSync(new URL("../public/assets/data.js", import.meta.url), "utf8")]) {
-    assert.ok(!src.includes("20261229q"), "?v= antigo sobrou");
-    assert.ok(src.includes("20261229r"), "?v= novo faltando");
+    assert.ok(!src.includes("20261229r"), "?v= antigo sobrou");
+    assert.ok(src.includes("20261229s"), "?v= novo faltando");
   }
   console.log("conta OK — passos numerados, confirmar no e-mail, erros traduzidos");
 }

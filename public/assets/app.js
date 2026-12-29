@@ -1,11 +1,11 @@
-import { CATALOG, CATALOG_COUNT, MOVE_META, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229r";
+import { CATALOG, CATALOG_COUNT, MOVE_META, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229s";
 import { multiplier, runeStatus, shardPlan, hazard, lureGroups, HAZARD_TABLE, hazardRequired, hazardLevelFor, clamp, stats, fmt, fmtK, TYPES,
   STAGES, stageRemaining, stageComplete, heldCost, heldTierOf, starCost, boostCost,
   ballPlan, sessionGroups, exportBackup, parseBackup,
   teamDamageSummary, rankOptions, swapCostKk, parseDamage, migrateDamage, parseKk, fmtKk,
   typesHitBy, matchesElement, rotationTeam, swapCandidates, nextSteps,
   BOOST_BANDS, BOOST_EARLY, BOOST_DIRECT_DEFAULT_PRICE, boostPlan, directBoostStats,
-  STAR_TIERS, starPlan } from "./logic.js?v=20261229r";
+  STAR_TIERS, starPlan } from "./logic.js?v=20261229s";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -392,22 +392,37 @@ function movesetButton(e) {
     : '<span class="chip">sem dados</span>';
   return `<button type="button" class="moveset-btn" data-poke="${label}" aria-label="Ver moveset de ${label}">Moveset ${count}<span class="moveset-chev" aria-hidden="true"></span></button>`;
 }
-function pokeCard(e, extra = "") {
+// No Meu time a ficha é só resumo/edição: sem botão de moveset e sem
+// abrir a janela ao tocar no Pokémon (pedido do Flávio, 29/12/2026).
+// A janela continua nas outras telas; o picker mantém o atalho porque
+// ali a pessoa ainda está escolhendo um Pokémon novo.
+function pokeCard(e, extra = "", { moveset = true } = {}) {
   const label = entryName(e);
   const name = label.replace("★", '<span class="star">★</span>');
   const el = e.fighting || e.types[0];
-  return `<div class="poke"><button type="button" class="avatar poke-open" style="--el:${elColor(el)}" data-poke="${esc(label)}" aria-label="Abrir ficha de ${esc(label)}"><span class="initial" aria-hidden="true">${esc(e.name[0])}</span>${spriteImg(e, "avatar-img")}</button>
-    <div class="poke-main"><button type="button" class="poke-name" data-poke="${esc(label)}">${name}</button> ${tierChip(e.tier)} ${sourceSeal(e)}
+  const avatar = moveset
+    ? `<button type="button" class="avatar poke-open" style="--el:${elColor(el)}" data-poke="${esc(label)}" aria-label="Abrir ficha de ${esc(label)}"><span class="initial" aria-hidden="true">${esc(e.name[0])}</span>${spriteImg(e, "avatar-img")}</button>`
+    : `<div class="avatar" style="--el:${elColor(el)}" aria-hidden="true"><span class="initial">${esc(e.name[0])}</span>${spriteImg(e, "avatar-img")}</div>`;
+  const title = moveset
+    ? `<button type="button" class="poke-name" data-poke="${esc(label)}">${name}</button>`
+    : `<span class="poke-name static">${name}</span>`;
+  return `<div class="poke">${avatar}
+    <div class="poke-main">${title} ${tierChip(e.tier)} ${sourceSeal(e)}
     <div class="poke-meta">#${e.dex}${e.types.length ? " · " + esc(e.types.join("/")) : ""} · gen ${e.gen}${e.hp ? " · HP " + e.hp : ""}${e.level ? " · lvl " + e.level : ""}</div>
     ${e.fighting ? `<div>${elChip(e.fighting, (e.fighting !== e.types[0] ? " · bate" : "") + (e.fightingAssumed ? " (pelo tipo)" : ""))}</div>` : ""}
     ${e.note ? `<div class="muted">${esc(e.note)}</div>` : ""}${extra}
-    ${movesetButton(e)}
+    ${moveset ? movesetButton(e) : ""}
     </div></div>`;
 }
-const huntLine = (h) => `<button type="button" class="hunt-line" data-poke="${esc(entryName(h.e))}" aria-label="Abrir ficha de ${esc(entryName(h.e))}">${spriteImg(h.e)}
+const huntLine = (h, { open = true } = {}) => {
+  const inner = `${spriteImg(h.e)}
   <span><span class="hunt-name">${esc(entryName(h.e))}</span>
   <span class="muted"> · ${esc(h.e.types.join("/"))}${MAPPED_HUNTS.includes(h.e.name) ? " · mapeada" : ""}</span></span>
-  ${tierChip(h.e.tier)}${multChip(h.mult)}</button>`;
+  ${tierChip(h.e.tier)}${multChip(h.mult)}`;
+  return open
+    ? `<button type="button" class="hunt-line" data-poke="${esc(entryName(h.e))}" aria-label="Abrir ficha de ${esc(entryName(h.e))}">${inner}</button>`
+    : `<div class="hunt-line">${inner}</div>`;
+};
 
 // ---------- Janela do Pokémon ----------
 // Dialog nativo (Esc e backdrop de graça): sprite grande, tier, tipo(s),
@@ -751,7 +766,7 @@ function viewTime() {
           <button class="btn small ghost" data-slot-move="${i}:1" ${i === 5 ? "disabled" : ""} title="Mover pra baixo (ordem dos lures)">↓</button>
           ${s.name ? `<button class="btn small ghost" data-slot-clear="${i}">remover</button>` : ""}
         </span></div>
-      ${entry ? pokeCard(entry) + slotSummaryChips(s, entry)
+      ${entry ? pokeCard(entry, "", { moveset: false }) + slotSummaryChips(s, entry)
         : `<div class="empty">${s.name ? "Não achei “" + esc(s.name) + "” na base — escolha na busca abaixo." : "Slot vazio — busque um Pokémon (máx. 6 no time)."}</div>`}
       ${entry && duplicated.has(s.name) ? '<p class="muted">⚠ Repetido no time.</p>' : ""}
       ${entry && !num(s.damage) ? '<p class="muted">Sem dano do dummy: conta 0 no Hazard.</p>' : ""}
@@ -802,7 +817,7 @@ function viewTime() {
   <section class="card team-head">${eyebrow("time", "Meu time")}<div class="row spread"><h2>Seu time de 6</h2>
     <span class="chip">${team.length}/6 Pokémon</span></div>
     ${team.length ? `<div class="row">${team.map((t) =>
-        `<button type="button" class="chip team-chip" data-poke="${esc(entryName(t.entry))}">${spriteImg(t.entry)}<span><strong>${esc(entryName(t.entry))}</strong><br>${elChip(t.entry.fighting)}</span></button>`).join("")}</div>
+        `<span class="chip team-chip">${spriteImg(t.entry)}<span><strong>${esc(entryName(t.entry))}</strong><br>${elChip(t.entry.fighting)}</span></span>`).join("")}</div>
       <p class="muted">Elementos: ${elements.map((g) => `<strong>${esc(g.element)}</strong> (${g.members.length})`).join(" · ") || "sem dados"}
       · dano total <strong>${fmtK(summary.total)}</strong>${summary.weakestIndex >= 0
         ? ` · menor dano: slot ${summary.weakestIndex + 1}` : ""}</p>`
@@ -815,7 +830,7 @@ function viewTime() {
           const hunts = bestHunts(g.element, g.element === "Fada");
           return `<h3>${elChip(g.element)} ${g.members.map((t) => spriteImg(t.entry)).join("")}</h3>
             ${g.element === "Fada" ? '<p class="muted">Fairy Aura: 2× em todo Dragão.</p>' : ""}
-            ${hunts.map(huntLine).join("") || '<p class="muted">Sem hunt SR+ a 1,5×+ nesse elemento na base.</p>'}`;
+            ${hunts.map((h) => huntLine(h, { open: false })).join("") || '<p class="muted">Sem hunt SR+ a 1,5×+ nesse elemento na base.</p>'}`;
         }).join("") + '<p class="muted">Só Super Rare pra cima, multiplicador líquido (sem 4×).</p>'
         : '<p class="muted">Monte o time para ver as hunts de cada elemento.</p>'}
     </section>
@@ -837,7 +852,7 @@ function viewTime() {
       <p class="muted">Bate 2× em: <strong>${typesHitBy(dominant.element).join(", ") || "—"}</strong>${dominant.element === "Fada" ? " · Fairy Aura: 2× em todo Dragão" : ""}.
       Time ideal da rotação (da tier list atual) vs seu time:</p>
       <div class="row">${ideal.map((e) => { const has = teamLabels.has(entryName(e));
-        return `<button type="button" class="chip team-chip${has ? "" : " missing"}" data-poke="${esc(entryName(e))}">${spriteImg(e)}<span><strong>${esc(entryName(e))}</strong><br>${e.tier ? tierChip(e.tier) : '<span class="chip">Mega · sem dados</span>'} ${has ? '<span class="check">no time ✓</span>' : '<span class="chip gold">falta</span>'}</span></button>`; }).join("")}</div>
+        return `<span class="chip team-chip${has ? "" : " missing"}">${spriteImg(e)}<span><strong>${esc(entryName(e))}</strong><br>${e.tier ? tierChip(e.tier) : '<span class="chip">Mega · sem dados</span>'} ${has ? '<span class="check">no time ✓</span>' : '<span class="chip gold">falta</span>'}</span></span>`; }).join("")}</div>
       ${idealMissing.length ? `<p class="muted">Falta pra fechar a rotação: <strong>${idealMissing.map((e) => esc(entryName(e))).join(" · ")}</strong> — são as trocas prioritárias abaixo.</p>`
         : '<p class="check">Seu time já fecha a rotação ideal ✓ — o próximo passo é investir em quem está.</p>'}
       <p class="muted">Outras rotações: <button class="btn small ghost" data-tool="rotacoes">Rotações · Hunt Finder</button></p>` : ""}
@@ -856,7 +871,7 @@ function viewTime() {
         boost ${kk(r.boost.kk)}${r.boost.over70 ? " (só até +70)" : ""} ·
         <strong>total ${kk(r.totalKk)}</strong></p>`).join("")}` : ""}
       ${swaps.length ? `<h3>Trocar por melhor (da rotação)</h3>${swaps.map((sw) => `
-        <div class="option">${pokeCard(sw.entry)}
+        <div class="option">${pokeCard(sw.entry, "", { moveset: false })}
         <p>${sw.reasons.map((r) => `<span class="chip gold">${esc(r)}</span>`).join(" ")}</p>
         <p class="muted">${sw.balls ? `Balls (max broke de referência): ~${fmt(sw.balls)} <span class="chip">estimativa</span>` : "Balls de referência: sem dados pra esse tier"}${sw.ballsKk !== null
           ? ` ≈ <strong>${kk(sw.ballsKk)}</strong>` : sw.balls ? " · preço da ball sem dados (preencha em Preços)" : ""}
