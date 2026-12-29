@@ -31,7 +31,7 @@ const RESIST = {
   Aço:["Normal","Planta","Gelo","Voador","Psíquico","Inseto","Pedra","Dragão","Aço","Fada"],
   Fada:["Lutador","Inseto","Sombrio"],
 };
-const IMMUNE = { Normal:["Fantasma"], Elétrico:["Terra"], Terra:["Elétrico"], Voador:["Terra"], Fantasma:["Normal","Lutador"], Sombrio:["Psíquico"], Aço:["Veneno"], Fada:["Dragão"] };
+const IMMUNE = { Normal:["Fantasma"], Terra:["Elétrico"], Voador:["Terra"], Fantasma:["Normal","Lutador"], Sombrio:["Psíquico"], Aço:["Veneno"], Fada:["Dragão"] };
 
 /** Multiplicador líquido PKA de `atk` contra defensor com `defTypes`. */
 export function multiplier(atk, defTypes, { fairyAura = false } = {}) {
@@ -257,4 +257,98 @@ export function parseBackup(text) {
   if (j.app !== "alliancehub" || typeof j.state !== "object" || !j.state || Array.isArray(j.state))
     throw new Error("formato");
   return j.state;
+}
+
+// ---------- Rotações por elemento + melhorias ligadas à rotação ----------
+
+/** Tipos que o elemento bate 2× (tipo simples). Fada: Lutador, Dragão,
+ *  Sombrio — e pela Fairy Aura, 2× em todo Dragão mesmo com 2º tipo. */
+export function typesHitBy(element) {
+  return TYPES.filter((t) => multiplier(element, [t], { fairyAura: element === "Fada" }) === 2);
+}
+
+const entryLabel = (e) => e.label || (e.variant === "shiny" ? "★" + e.name : e.name);
+const tierRank = (e, tierOrder) => {
+  if (e.tier) return tierOrder.indexOf(e.tier);
+  // Mega sem tier confirmado entra logo depois do T1, marcado sem dados —
+  // nunca inventamos tier pra ela.
+  if (e.variant === "mega") return tierOrder.indexOf("T1") + 0.5;
+  return 99;
+};
+
+/** Time ideal da rotação do elemento, montado da tier list atual (926):
+ *  melhores shiny/Mega que BATEM o elemento (fighting, ex.: ★Delcatty =
+ *  Fada; ★Smeargle elemental = T1), 1 por espécie, máx. 6. Ultimate fora
+ *  (indisponível). É referência derivada dos dados, não lista inventada. */
+export function rotationTeam(catalog, element, tierOrder) {
+  const pool = catalog
+    .filter((e) => e.fighting === element && (e.variant === "shiny" || e.variant === "mega"))
+    .sort((a, b) => tierRank(a, tierOrder) - tierRank(b, tierOrder)
+      || Number(b.fairyAura || false) - Number(a.fairyAura || false)
+      || entryLabel(a).localeCompare(entryLabel(b)));
+  const seen = new Set(), team = [];
+  for (const e of pool) {
+    if (seen.has(e.dex)) continue;
+    seen.add(e.dex); team.push(e);
+    if (team.length === 6) break;
+  }
+  return team;
+}
+
+/** Candidatos a troca vindos da rotação do elemento: quem falta do time
+ *  ideal, ★Smeargle elemental, Mega do elemento e shiny SR+ do elemento.
+ *  Cada um com o motivo — a recomendação nasce da rotação, não solta. */
+export function swapCandidates(catalog, element, teamLabels, tierOrder, srPlus) {
+  const ideal = rotationTeam(catalog, element, tierOrder);
+  const idealLabels = new Set(ideal.map(entryLabel));
+  const byLabel = new Map();
+  const add = (e, reason) => {
+    const label = entryLabel(e);
+    if (teamLabels.has(label)) return;
+    const cur = byLabel.get(label) || { entry: e, reasons: [] };
+    if (!cur.reasons.includes(reason)) cur.reasons.push(reason);
+    byLabel.set(label, cur);
+  };
+  for (const e of ideal) add(e, "rotação ideal de " + element);
+  for (const e of catalog) {
+    if (e.fighting !== element) continue;
+    if (e.label === "★Smeargle " + element) add(e, "Smeargle elemental T1");
+    else if (e.variant === "mega") add(e, "Mega de " + element);
+    else if (e.variant === "shiny" && srPlus.includes(e.tier)) add(e, "shiny " + e.tier);
+  }
+  return [...byLabel.values()]
+    .sort((a, b) => Number(idealLabels.has(entryLabel(b.entry))) - Number(idealLabels.has(entryLabel(a.entry)))
+      || tierRank(a.entry, tierOrder) - tierRank(b.entry, tierOrder)
+      || entryLabel(a.entry).localeCompare(entryLabel(b.entry)));
+}
+
+/** Próximos passos automáticos de melhoria de um membro, comparáveis entre
+ *  si: held +1 tier (sequencial), estrela +1 (Diamonds + kk), boost +10
+ *  (para em +70). Custo sem preço = null (sem dados). Ganho de dano NÃO é
+ *  inventado — quem confirma é o dummy depois. */
+export function nextSteps(slot, prices = {}) {
+  const heldPrices = {}; for (let t = 1; t <= 6; t++) heldPrices[t] = prices["heldT" + t];
+  const curHeld = heldTierOf(slot.held), curStar = clamp(slot.star, 0, 5), curBoost = clamp(slot.boost, 0, 200);
+  const steps = [];
+  if (curHeld < 6) {
+    const h = heldCost(curHeld, curHeld + 1, heldPrices);
+    steps.push({ kind: "held", label: `Held T${curHeld} → T${curHeld + 1}`, kk: h.cost,
+      detail: h.missingPrices.length ? `falta preço T${h.missingPrices.join(", T")}` : "sequencial, sem revenda" });
+  }
+  if (curStar < 5) {
+    const s = starCost(curStar, curStar + 1, { diamondsPerStar: prices.starDiamonds,
+      kkPerStar: prices.starKk, diamondPriceKk: prices.diamond });
+    steps.push({ kind: "estrela", label: `Estrela ${curStar} → ${curStar + 1}`, kk: s.kkTotal,
+      detail: s.diamonds === null ? "sem dados de Diamonds/kk" : `${s.diamonds} Diamonds + ${s.kk === null ? "sem dados" : s.kk + "kk"}` });
+  }
+  if (curBoost < 70) {
+    const to = Math.min(70, curBoost + 10);
+    const b = boostCost(curBoost, to, prices.boostKk);
+    steps.push({ kind: "boost", label: `Boost +${curBoost} → +${to}`, kk: b.kk,
+      detail: b.kk === null ? "sem dados de custo por ponto" : `${b.points} pontos` });
+  } else {
+    steps.push({ kind: "boost", label: `Boost +${curBoost} (acima de +70)`, kk: null,
+      detail: "método muda — custo/chance sem dados" });
+  }
+  return steps;
 }

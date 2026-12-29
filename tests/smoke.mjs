@@ -193,7 +193,7 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   assert.equal(swapCostKk(1280, 0.01), 12.8);
   assert.equal(swapCostKk(1280, ""), null, "sem preço da ball = sem dados");
   const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
-  for (const str of ["O que o time caça", "Hazard com esse dano", "Melhor custo-benefício agora",
+  for (const str of ["O que o time caça", "Hazard com esse dano", "Próximo passo recomendado",
     "Ranking de opções", "Trocar por melhor", "data-picker", "data-slot-clear",
     "data-slot-move", "data-apply-swap", "teamHazard", "pickerMatches"])
     assert.ok(app.includes(str), "Meu time faltando: " + str);
@@ -249,4 +249,71 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   assert.ok(app.includes("wiki ES"), "selo de fonte wiki-es preciso");
   assert.ok(app.includes("ROUTE_SPLIT"), "migração dos ids antigos da rota");
   console.log("revisão OK — rota individual 12/log, Mega 38 visíveis, selos precisos");
+}
+
+// Rotações por elemento + melhorias ligadas à rotação (pedido 29/12/2026)
+{
+  const { typesHitBy, rotationTeam, swapCandidates, nextSteps } =
+    await import("../public/assets/logic.js");
+  const { TIER_ORDER, SR_PLUS, ROTATIONS } = await import("../public/assets/data.js");
+  // Linha do que bate 2×, conferida na mão
+  assert.deepEqual(typesHitBy("Fada"), ["Lutador", "Dragão", "Sombrio"]);
+  assert.deepEqual(typesHitBy("Fogo"), ["Planta", "Gelo", "Inseto", "Aço"]);
+  assert.deepEqual(typesHitBy("Terra"), ["Fogo", "Elétrico", "Veneno", "Pedra", "Aço"]);
+  // 17 rotações, ranking Terra #1, Gelo #2, Fada #8 (escala recalculada)
+  assert.equal(ROTATIONS.length, 17);
+  assert.equal(ROTATIONS.find((r) => r.element === "Terra").rank, 1);
+  assert.equal(ROTATIONS.find((r) => r.element === "Gelo").rank, 2);
+  assert.equal(ROTATIONS.find((r) => r.element === "Fada").rank, 8);
+  // Time ideal de cada rotação: 6, 1 por espécie, todos batendo o elemento,
+  // com ★Smeargle elemental dentro (T1) — inclusive Fada ("Chinese Mirror")
+  const label = (e) => e.label || (e.variant === "shiny" ? "★" + e.name : e.name);
+  for (const r of ROTATIONS) {
+    const team = rotationTeam(CATALOG, r.element, TIER_ORDER);
+    assert.ok(team.length >= 1 && team.length <= 6, `rotação ${r.element} vazia`);
+    if (r.element !== "Voador") assert.equal(team.length, 6, `rotação ${r.element} sem 6`);
+    assert.ok(team.every((e) => e.fighting === r.element), `rotação ${r.element} com elemento errado`);
+    assert.equal(new Set(team.map((e) => e.dex)).size, team.length, `rotação ${r.element} com espécie repetida`);
+    // Smeargle elemental sempre é candidato a troca, mesmo fora do ideal
+    assert.ok(swapCandidates(CATALOG, r.element, new Set(), TIER_ORDER, SR_PLUS)
+      .some((c) => c.entry.label === "★Smeargle " + r.element),
+      `rotação ${r.element} sem Smeargle elemental nos candidatos`);
+  }
+  const fairy = rotationTeam(CATALOG, "Fada", TIER_ORDER).map(label);
+  assert.ok(fairy.includes("★Delcatty") && fairy.includes("Mega Clefable")
+    && fairy.includes("★Smeargle Fada"), "rotação Fada: " + fairy.join(", "));
+  // Time de exemplo dele: faltam Delcatty e Smeargle pra fechar a rotação
+  const hisTeam = new Set(["Mega Clefable", "★Florges", "★Mimikyu", "★Granbull", "★Sylveon", "★Wigglytuff"]);
+  const missing = fairy.filter((l) => !hisTeam.has(l));
+  assert.deepEqual(missing.sort(), ["★Delcatty", "★Smeargle Fada"]);
+  // Candidatos a troca nascem da rotação, com motivo, fora quem já está
+  const cands = swapCandidates(CATALOG, "Fada", hisTeam, TIER_ORDER, SR_PLUS);
+  const candLabels = cands.map((c) => label(c.entry));
+  assert.ok(candLabels.includes("★Delcatty") && candLabels.includes("★Smeargle Fada"));
+  assert.ok(!candLabels.some((l) => hisTeam.has(l)), "troca não pode ser quem já está no time");
+  assert.ok(cands.every((c) => c.reasons.length), "troca sem motivo da rotação");
+  assert.ok(cands.find((c) => label(c.entry) === "★Smeargle Fada")
+    .reasons.some((r) => r.includes("Smeargle elemental")));
+  const fireCands = swapCandidates(CATALOG, "Fogo", new Set(), TIER_ORDER, SR_PLUS);
+  assert.ok(fireCands.some((c) => c.entry.variant === "mega"), "troca de Fogo sem Mega");
+  assert.ok(fireCands.some((c) => label(c.entry) === "★Smeargle Fogo"));
+  // Próximos passos automáticos, custos conferidos na mão:
+  // held T4→T5 = 30kk; estrela 0→1 = 10 Diamonds×0,5 + 5kk = 10kk; boost +10×0,1 = 1kk
+  const steps = nextSteps({ held: "Attack T4", star: 0, boost: 0 },
+    { heldT5: 30, starDiamonds: 10, starKk: 5, diamond: 0.5, boostKk: 0.1 });
+  assert.deepEqual(steps.map((s) => [s.kind, s.kk]),
+    [["held", 30], ["estrela", 10], ["boost", 1]]);
+  // Sem preço = sem dados (null), nunca inventado; boost >+70 sinalizado
+  const semPreco = nextSteps({ held: "Attack T4", star: 0, boost: 65 }, {});
+  assert.ok(semPreco.every((s) => s.kk === null));
+  assert.equal(semPreco.find((s) => s.kind === "boost").label, "Boost +65 → +70");
+  assert.equal(nextSteps({ held: "Attack T6", star: 5, boost: 80 }, {})
+    .find((s) => s.kind === "boost").kk, null);
+  // App liga melhoria à rotação (não solta)
+  const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
+  for (const needle of ["rotationTeam(CATALOG, dominant.element", "swapCandidates(CATALOG, g.element",
+    "nextSteps(t.slot, state.prices)", "Time ideal da rotação", "Bate 2× em",
+    "Falta pra fechar a rotação", "reasons.map"])
+    assert.ok(app.includes(needle), "app sem: " + needle);
+  console.log("rotações OK — 17 times ideais, Fada bate Lutador/Dragão/Sombrio, trocas da rotação, próximos passos held×estrela×boost");
 }

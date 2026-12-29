@@ -1,8 +1,9 @@
-import { CATALOG, CATALOG_COUNT, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229e";
+import { CATALOG, CATALOG_COUNT, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229f";
 import { multiplier, runeStatus, shardPlan, hazard, lureGroups, clamp, stats, fmt, fmtK, TYPES,
   STAGES, stageRemaining, stageComplete, heldCost, heldTierOf, starCost, boostCost,
   ballPlan, sessionGroups, exportBackup, parseBackup,
-  teamDamageSummary, rankOptions, swapCostKk, parseDamage } from "./logic.js?v=20261229e";
+  teamDamageSummary, rankOptions, swapCostKk, parseDamage,
+  typesHitBy, rotationTeam, swapCandidates, nextSteps } from "./logic.js?v=20261229f";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -470,19 +471,55 @@ function viewTime() {
   const required = num(state.teamHazard?.required);
   const hzByFormat = ["3x3", "2x2x2"].map((format) =>
     ({ format, groups: lureGroups(format), res: hazard(damages, format, required) }));
-  // Trocas: melhores shiny dos elementos do time, fora do time (top 3).
   const teamLabels = new Set(team.map((t) => entryName(t.entry)));
-  const swaps = elements.length ? CATALOG
-    .filter((e) => e.variant === "shiny" && e.tier && elements.some((g) => g.element === e.fighting)
-      && !teamLabels.has(entryName(e)))
-    .sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier)
-      || Number(b.fairyAura || false) - Number(a.fairyAura || false)
-      || entryName(a).localeCompare(entryName(b)))
-    .slice(0, 3)
-    .map((e) => ({ entry: e, balls: BALL_REF[e.tier] || null,
-      kk: swapCostKk(BALL_REF[e.tier], state.prices.ball) })) : [];
+  // Rotação do elemento dominante: time ideal vs time atual. A recomendação
+  // de melhoria nasce da rotação (Fada, Fogo...), não solta.
+  const dominant = [...elements].sort((a, b) => b.members.length - a.members.length)[0] || null;
+  const rotation = dominant ? ROTATIONS.find((r) => r.element === dominant.element) : null;
+  const ideal = dominant ? rotationTeam(CATALOG, dominant.element, TIER_ORDER) : [];
+  const idealMissing = ideal.filter((e) => !teamLabels.has(entryName(e)));
+  // Trocas: candidatos da rotação de cada elemento do time (ideal que falta,
+  // ★Smeargle elemental, Mega, shiny SR+) + shiny da mesma espécie.
+  const swapMap = new Map();
+  for (const g of elements)
+    for (const c of swapCandidates(CATALOG, g.element, teamLabels, TIER_ORDER, SR_PLUS)) {
+      const label = entryName(c.entry);
+      const cur = swapMap.get(label) || { entry: c.entry, reasons: [] };
+      for (const r of c.reasons) if (!cur.reasons.includes(r)) cur.reasons.push(r);
+      swapMap.set(label, cur);
+    }
+  for (const t of team) {
+    if (t.entry.variant !== "normal") continue;
+    const shiny = CATALOG.find((e) => e.dex === t.entry.dex && e.variant === "shiny" && e.tier);
+    if (shiny && !teamLabels.has(entryName(shiny))) {
+      const cur = swapMap.get(entryName(shiny)) || { entry: shiny, reasons: [] };
+      cur.reasons.push("shiny da mesma espécie de " + t.entry.name);
+      swapMap.set(entryName(shiny), cur);
+    }
+  }
+  // Reinvestimento no novo: held sequencial até o tier do slot que ele ocupa.
+  const weakestHeldTier = summary.weakestIndex >= 0
+    ? heldTierOf(state.team[summary.weakestIndex].held) : 0;
+  const heldPrices = {}; for (let t = 1; t <= 6; t++) heldPrices[t] = state.prices["heldT" + t];
+  const reinvest = weakestHeldTier ? heldCost(0, weakestHeldTier, heldPrices) : { cost: 0, missingPrices: [] };
+  const swaps = [...swapMap.values()]
+    .sort((a, b) => Number(idealMissing.some((e) => entryName(e) === entryName(b.entry)))
+        - Number(idealMissing.some((e) => entryName(e) === entryName(a.entry)))
+      || TIER_ORDER.indexOf(a.entry.tier || "T7") - TIER_ORDER.indexOf(b.entry.tier || "T7")
+      || entryName(a.entry).localeCompare(entryName(b.entry)))
+    .slice(0, 6)
+    .map((c) => {
+      const balls = BALL_REF[c.entry.tier] || null;
+      const ballsKk = swapCostKk(balls, state.prices.ball);
+      const totalKk = ballsKk !== null && reinvest.cost !== null ? ballsKk + reinvest.cost : ballsKk;
+      return { ...c, balls, ballsKk, reinvestKk: reinvest.cost, totalKk, kk: totalKk };
+    });
+  // Próximos passos automáticos por membro: held × estrela × boost comparáveis.
+  const autoSteps = team.flatMap((t) => nextSteps(t.slot, state.prices)
+    .map((st) => ({ ...st, entry: t.entry, slotIndex: t.i })));
   const { ranked, best, unpriced } = rankOptions([
-    ...rows.map((r) => ({ kind: "melhorar", label: "Melhorar " + entryName(r.entry), kk: r.totalKk, entry: r.entry })),
+    ...autoSteps.map((st) => ({ kind: st.kind, label: `${entryName(st.entry)}: ${st.label}`, kk: st.kk, entry: st.entry })),
+    ...rows.map((r) => ({ kind: "meta", label: "Meta de " + entryName(r.entry), kk: r.totalKk, entry: r.entry })),
     ...swaps.map((sw) => ({ kind: "trocar", label: "Trocar por " + entryName(sw.entry), kk: sw.kk, entry: sw.entry })),
   ]);
   const targetSlot = summary.weakestIndex >= 0 ? summary.weakestIndex
@@ -574,29 +611,42 @@ function viewTime() {
       <p class="muted">Simulação bruta e separada (cenários): <button class="btn small ghost" data-tool="hazard">Dano &amp; Hazard</button></p>
     </section>
     <section class="card">${eyebrow("tier", "Investimento")}<h2>Melhorias futuras · melhorar × trocar</h2>
-      ${best ? `<p class="verdict"><span class="trophy" aria-hidden="true">🏆</span><span>Melhor custo-benefício agora: <strong>${esc(best.label)}</strong> · ${kk(best.kk)}</span> <span class="chip">estimativa</span></p>` : ""}
-      ${ranked.length ? `<h3>Ranking de opções</h3>${ranked.map((o, i) =>
+      ${dominant ? `<h3>Rotação ${elChip(dominant.element)}${rotation ? ` <span class="chip">#${rotation.rank} das rotações${rotation.score ? " · " + rotation.score : ""}</span>` : ""}</h3>
+      <p class="muted">Bate 2× em: <strong>${typesHitBy(dominant.element).join(", ") || "—"}</strong>${dominant.element === "Fada" ? " · Fairy Aura: 2× em todo Dragão" : ""}.
+      Time ideal da rotação (da tier list atual) vs seu time:</p>
+      <div class="row">${ideal.map((e) => { const has = teamLabels.has(entryName(e));
+        return `<span class="chip team-chip${has ? "" : " missing"}">${spriteImg(e)}<span><strong>${esc(entryName(e))}</strong><br>${e.tier ? tierChip(e.tier) : '<span class="chip">Mega · sem dados</span>'} ${has ? '<span class="check">no time ✓</span>' : '<span class="chip gold">falta</span>'}</span></span>`; }).join("")}</div>
+      ${idealMissing.length ? `<p class="muted">Falta pra fechar a rotação: <strong>${idealMissing.map((e) => esc(entryName(e))).join(" · ")}</strong> — são as trocas prioritárias abaixo.</p>`
+        : '<p class="check">Seu time já fecha a rotação ideal ✓ — o próximo passo é investir em quem está.</p>'}
+      <p class="muted">Outras rotações: <button class="btn small ghost" data-tool="rotacoes">Rotações · Hunt Finder</button></p>` : ""}
+      ${best ? `<p class="verdict"><span class="trophy" aria-hidden="true">🏆</span><span>Próximo passo recomendado: <strong>${esc(best.label)}</strong> · ${kk(best.kk)}</span> <span class="chip">estimativa</span></p>` : ""}
+      ${ranked.length ? `<h3>Ranking de opções (held × estrela × boost × troca)</h3>${ranked.slice(0, 10).map((o, i) =>
         `<p class="option${i === 0 ? " best" : ""}">${spriteImg(o.entry)} <strong>${esc(o.label)}</strong>
           <span class="chip">${o.kind}</span> · <strong>${kk(o.kk)}</strong> <span class="chip">estimativa</span></p>`).join("")}` : ""}
-      ${rows.length ? `<h3>Melhorar quem já está</h3>${rows.map((r) => `<p>${spriteImg(r.entry)} <strong>${esc(entryName(r.entry))}</strong> —
+      ${autoSteps.length ? `<h3>Próximo passo de cada membro</h3>${team.map((t) => `
+        <p>${spriteImg(t.entry)} <strong>${esc(entryName(t.entry))}</strong> —
+        ${autoSteps.filter((st) => st.slotIndex === t.i).map((st) =>
+          `${esc(st.label)}: <strong>${kk(st.kk)}</strong> <span class="muted">(${esc(st.detail)})</span>`).join(" · ")}</p>`).join("")}
+        <p class="muted">Ganho de dano de held/estrela/boost: <strong>sem dados aqui</strong> — compare o custo e confirme no dummy depois (dummy já é final com held, sem runa).</p>` : ""}
+      ${rows.length ? `<h3>Suas metas definidas</h3>${rows.map((r) => `<p>${spriteImg(r.entry)} <strong>${esc(entryName(r.entry))}</strong> —
         held ${kk(r.held.cost)}${r.held.missingPrices.length ? ` (falta preço T${r.held.missingPrices.join(", T")})` : ""} ·
         estrela ${r.star.diamonds === null ? "sem dados" : r.star.diamonds + " Diamonds"} + ${kk(r.star.kk)} ·
         boost ${kk(r.boost.kk)}${r.boost.over70 ? " (só até +70)" : ""} ·
-        <strong>total ${kk(r.totalKk)}</strong></p>`).join("")}`
-        : '<p class="muted">Defina uma meta (held/estrela/boost alvo) num slot para comparar.</p>'}
-      ${swaps.length ? `<h3>Trocar por melhor</h3>${swaps.map((sw) => `
+        <strong>total ${kk(r.totalKk)}</strong></p>`).join("")}` : ""}
+      ${swaps.length ? `<h3>Trocar por melhor (da rotação)</h3>${swaps.map((sw) => `
         <div class="option">${pokeCard(sw.entry)}
-        <p class="muted">${sw.balls ? `Balls de referência: ~${fmt(sw.balls)} <span class="chip">estimativa</span>` : "Balls de referência: sem dados pra esse tier"}${sw.kk !== null
-          ? ` ≈ <strong>${kk(sw.kk)}</strong>` : sw.balls ? " · preço da ball sem dados (preencha em Preços)" : ""}
+        <p>${sw.reasons.map((r) => `<span class="chip gold">${esc(r)}</span>`).join(" ")}</p>
+        <p class="muted">${sw.balls ? `Balls (max broke de referência): ~${fmt(sw.balls)} <span class="chip">estimativa</span>` : "Balls de referência: sem dados pra esse tier"}${sw.ballsKk !== null
+          ? ` ≈ <strong>${kk(sw.ballsKk)}</strong>` : sw.balls ? " · preço da ball sem dados (preencha em Preços)" : ""}
+          ${sw.reinvestKk !== null && sw.reinvestKk > 0 ? `· reinvestir held até T${weakestHeldTier}: <strong>${kk(sw.reinvestKk)}</strong> · total <strong>${kk(sw.totalKk)}</strong>` : ""}
           ${targetSlot >= 0 ? `· entra no slot ${targetSlot + 1}${summary.weakestIndex >= 0 ? " (menor dano)" : " (vazio)"}` : ""}</p>
         ${targetSlot >= 0 ? `<button class="btn small" data-apply-swap="${esc(entryName(sw.entry))}">Colocar no slot ${targetSlot + 1}</button>
         <span class="muted">mantém dano/held do slot — ajuste depois de trocar</span>` : ""}
         </div>`).join("")}` : ""}
-      ${unpriced.length ? `<p class="muted">Fora do veredito por falta de preço (sem dados): ${unpriced.map((o) => esc(o.label)).join(" · ")}.
+      ${unpriced.length ? `<p class="muted">Fora do veredito por falta de preço (sem dados): ${[...new Set(unpriced.map((o) => o.label))].slice(0, 8).map(esc).join(" · ")}.
         <button class="btn small ghost" data-tool="precos">Preços do servidor</button></p>`
         : '<p class="muted">Preços em Ferramentas → Preços do servidor (estimativa, editável).</p>'}
-      <p class="muted">Held sequencial sem revenda; estrela = Diamonds + kk; boost para em +70 (acima, sem dados).
-      Ganho de dano não é inventado — compare com o dummy depois.</p>
+      <p class="muted">Held sequencial sem revenda; estrela = Diamonds + kk; boost para em +70 (acima, sem dados).</p>
     </section>
   </div>`;
 }
@@ -695,11 +745,22 @@ function toolRotacoes() {
       <div id="finderResult"><p class="muted">Escolha um Pokémon: mostro quais elementos batem 2×/1,5× nele e as rotações desses elementos.</p></div>`;
   } else if (finderMode === "rotacao") {
     const hunts = bestHunts(rotationElement, rotationElement === "Fada", 12);
+    const rot = ROTATIONS.find((r) => r.element === rotationElement);
+    const ideal = rotationTeam(CATALOG, rotationElement, TIER_ORDER);
+    const teamLabels = new Set(teamEntries().map((t) => entryName(t.entry)));
     body = `<div class="el-grid">${ROTATIONS.map((r) =>
       `<button class="el-btn ${rotationElement === r.element ? "active" : ""}" style="--el:${elColor(r.element)}" data-rotation="${esc(r.element)}">${esc(r.element)} #${r.rank}${r.score ? " · " + r.score : ""}</button>`).join("")}</div>
-      <h3>Rotação ${elChip(rotationElement)}</h3>
+      <h3>Rotação ${elChip(rotationElement)}${rot ? ` <span class="chip">#${rot.rank} de ${ROTATIONS.length}${rot.score ? " · " + rot.score + " pts" : ""}</span>` : ""}</h3>
+      <p>Bate 2× em: <strong>${typesHitBy(rotationElement).join(", ") || "—"}</strong>${rotationElement === "Fada" ? " · Fairy Aura: 2× em todo Dragão" : ""}</p>
+      <h3>Time ideal da rotação</h3>
+      <div class="row">${ideal.map((e) => `<span class="chip team-chip">${spriteImg(e)}<span><strong>${esc(entryName(e))}</strong><br>${e.tier ? tierChip(e.tier) : '<span class="chip">Mega · sem dados</span>'}${teamLabels.has(entryName(e)) ? ' <span class="check">no seu time ✓</span>' : ""}</span></span>`).join("")}</div>
+      ${ideal.length < 6 ? `<p class="muted">⚠ A base só tem ${ideal.length} que batem ${esc(rotationElement)} como elemento principal — o resto dessa rotação está <strong>sem dados</strong> aqui.</p>` : ""}
+      <p class="muted">Montado da tier list atual: melhores shiny/Mega que batem ${esc(rotationElement)} (★Smeargle elemental é T1).
+      Melhorias do seu time nascem daqui — veja em Meu time.</p>
+      <h3>O que essa rotação caça (SR+)</h3>
       ${hunts.map(huntLine).join("") || '<p class="muted">Sem hunt SR+ a 1,5×+ na base.</p>'}
-      <p class="muted">Ranking das rotações: cobertura SR+, qualidade, custo e membros (referência da comunidade).</p>`;
+      <p class="muted">Ranking das rotações (cobertura SR+, qualidade, custo, membros): ${ROTATIONS.map((r) => `${r.rank}º ${esc(r.element)}${r.score ? " (" + r.score + ")" : ""}`).join(" · ")}.
+      Nota só onde a referência publicou — resto é só a ordem.</p>`;
   } else {
     const mapped = MAPPED_HUNTS.map((name) => findByName(name)).filter(Boolean)
       .sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier));
