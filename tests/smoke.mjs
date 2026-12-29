@@ -676,3 +676,35 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   assert.equal(withMoves.find((e) => e.label === "Mega Clefable").moves, null);
   console.log("janela OK — abre tocando no Pokémon, nome inteiro, X/fora/Esc fecham");
 }
+
+// Conta/login introdutório (29/12/2026): passos numerados na janela,
+// benefício conta × visitante, sucesso reforçando confirmar no e-mail
+// e erro "email not confirmed" traduzido/orientado em pt-BR.
+{
+  const html = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
+  const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../public/assets/styles.css", import.meta.url), "utf8");
+  for (const needle of ['class="auth-steps"', "Primeira vez? Criar conta é rapidinho:",
+    "link de confirmação", "spam / lixo eletrônico",
+    "fica só neste aparelho", "qualquer aparelho",
+    "Já tem conta? É só preencher abaixo e tocar em <b>Entrar</b>."])
+    assert.ok(html.includes(needle), "janela de conta sem: " + needle);
+  assert.equal((html.match(/<li>Coloque seu|<li>Abra seu e-mail|<li>Volte aqui/g) || []).length, 3,
+    "passos da conta não são 3");
+  for (const needle of ["authErrorText", "email not confirmed",
+    "Falta confirmar seu e-mail", "Conta criada ✓ Agora falta só confirmar",
+    "invalid login credentials", "E-mail ou senha não conferem",
+    'el.classList.toggle("success"'])
+    assert.ok(app.includes(needle), "app sem: " + needle);
+  assert.ok(!app.includes('"Não entrou: " + error.message'), "erro de login cru em inglês");
+  assert.ok(!app.includes('"Não criou: " + error.message'), "erro de cadastro cru em inglês");
+  assert.ok(css.includes(".auth-steps"), "passos sem desenho");
+  assert.ok(css.includes("#authError.success"), "sucesso sem cor própria");
+  // ?v= igual em todos os lugares
+  for (const src of [html, app,
+    readFileSync(new URL("../public/assets/data.js", import.meta.url), "utf8")]) {
+    assert.ok(!src.includes("20261229q"), "?v= antigo sobrou");
+    assert.ok(src.includes("20261229r"), "?v= novo faltando");
+  }
+  console.log("conta OK — passos numerados, confirmar no e-mail, erros traduzidos");
+}

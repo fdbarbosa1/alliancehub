@@ -1,11 +1,11 @@
-import { CATALOG, CATALOG_COUNT, MOVE_META, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229q";
+import { CATALOG, CATALOG_COUNT, MOVE_META, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229r";
 import { multiplier, runeStatus, shardPlan, hazard, lureGroups, HAZARD_TABLE, hazardRequired, hazardLevelFor, clamp, stats, fmt, fmtK, TYPES,
   STAGES, stageRemaining, stageComplete, heldCost, heldTierOf, starCost, boostCost,
   ballPlan, sessionGroups, exportBackup, parseBackup,
   teamDamageSummary, rankOptions, swapCostKk, parseDamage, migrateDamage, parseKk, fmtKk,
   typesHitBy, matchesElement, rotationTeam, swapCandidates, nextSteps,
   BOOST_BANDS, BOOST_EARLY, BOOST_DIRECT_DEFAULT_PRICE, boostPlan, directBoostStats,
-  STAR_TIERS, starPlan } from "./logic.js?v=20261229q";
+  STAR_TIERS, starPlan } from "./logic.js?v=20261229r";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -244,7 +244,33 @@ async function setUser(u) {
     render();
   } else if (changed) render(); // saiu: tela reflete visitante na hora
 }
-function authMsg(t) { $("#authError").textContent = t || ""; }
+function authMsg(t, ok = false) {
+  const el = $("#authError");
+  el.textContent = t || "";
+  el.classList.toggle("success", !!ok);
+}
+// Erros do Supabase vêm em inglês: traduz os conhecidos pra orientar
+// em pt-BR (principalmente conta criada mas e-mail ainda não confirmado).
+function authErrorText(error) {
+  const m = (error?.message || "").toLowerCase();
+  if (m.includes("email not confirmed") || m.includes("not confirmed"))
+    return "Falta confirmar seu e-mail: abra sua caixa de entrada e clique no link de confirmação (se não achar, olhe no spam / lixo eletrônico). Depois volte aqui e toque em Entrar.";
+  if (m.includes("invalid login credentials"))
+    return "E-mail ou senha não conferem. Confira os dois — ou toque em “Esqueci minha senha” se precisar trocar a senha.";
+  if (m.includes("already registered") || m.includes("already been registered"))
+    return "Esse e-mail já tem conta. Toque em Entrar com sua senha — ou em “Esqueci minha senha” se não lembrar dela.";
+  if (m.includes("password should be") || m.includes("weak password"))
+    return "Senha muito curta/fraca: use pelo menos 8 caracteres.";
+  if (m.includes("invalid email") || m.includes("unable to validate email"))
+    return "Esse e-mail não parece válido. Confira se digitou certinho.";
+  if (m.includes("rate limit") || m.includes("too many") || m.includes("only request this after"))
+    return "Muitas tentativas em pouco tempo. Espere um minutinho e tente de novo.";
+  if (m.includes("signups not allowed") || m.includes("signup is disabled"))
+    return "Cadastro fechado no momento. Tente de novo mais tarde.";
+  if (m.includes("fetch") || m.includes("network"))
+    return "Sem conexão com o servidor de login. Confira sua internet e tente de novo.";
+  return "Não deu certo: " + (error?.message || "erro desconhecido");
+}
 $("#authBtn").addEventListener("click", async () => {
   if (user && supabase) { await supabase.auth.signOut(); return; }
   authMsg(supabase ? "" : "Login não configurado neste deploy ainda (ver README).");
@@ -256,17 +282,24 @@ $("#authForm").addEventListener("submit", async (ev) => {
   if (!supabase) return authMsg("Login não configurado neste deploy ainda.");
   const { error } = await supabase.auth.signInWithPassword({
     email: $("#authEmail").value.trim(), password: $("#authPassword").value });
-  if (error) authMsg("Não entrou: " + error.message);
+  if (error) authMsg(authErrorText(error));
   else $("#authDialog").close();
 });
 $("#signupBtn").addEventListener("click", async () => {
   if (!supabase) return authMsg("Login não configurado neste deploy ainda.");
   if (!$("#authEmail").value.includes("@")) return authMsg("Digite um e-mail válido.");
   if ($("#authPassword").value.length < 8) return authMsg("Senha com pelo menos 8 caracteres.");
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: $("#authEmail").value.trim(), password: $("#authPassword").value,
     options: { emailRedirectTo: location.origin } });
-  authMsg(error ? "Não criou: " + error.message : "Conta criada ✓ Confira seu e-mail para confirmar, depois entre.");
+  if (error) return authMsg(authErrorText(error));
+  if (data?.session) { // confirmação desligada: já entrou direto
+    authMsg("Conta criada e você já entrou ✓ Seu progresso agora fica salvo na conta.", true);
+    return $("#authDialog").close();
+  }
+  if (data?.user && !(data.user.identities || []).length) // e-mail já cadastrado
+    return authMsg("Esse e-mail já tem conta. Toque em Entrar com sua senha — se ainda não confirmou, procure o link de confirmação no seu e-mail (olhe no spam / lixo eletrônico).");
+  authMsg("Conta criada ✓ Agora falta só confirmar: abra seu e-mail e clique no link de confirmação que a gente enviou (se não achar, olhe no spam / lixo eletrônico). Depois volte aqui e toque em Entrar, com o mesmo e-mail e senha.", true);
 });
 $("#googleBtn").addEventListener("click", async () => {
   if (!supabase) return authMsg("Login não configurado neste deploy ainda.");
@@ -278,7 +311,8 @@ $("#resetBtn").addEventListener("click", async () => {
   const email = $("#authEmail").value.trim();
   if (!email) return authMsg("Digite seu e-mail primeiro.");
   const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
-  authMsg(error ? error.message : "Link de redefinição enviado ✓");
+  if (error) return authMsg(authErrorText(error));
+  authMsg("Link de redefinição enviado ✓ Abra seu e-mail e clique no link para trocar a senha (se não achar, olhe no spam / lixo eletrônico).", true);
 });
 
 // ---------- Navegação ----------
