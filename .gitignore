@@ -1,0 +1,13 @@
+# Segredos de verdade ficam fora do git.
+.env
+.env.*
+!.env.example
+.dev.vars
+node_modules/
+.wrangler/
+*.zip
+.DS_Store
+# ATENÇÃO: assets/config.js ENTRA no git de propósito — ele só tem a URL e a
+# chave publishable/anon do Supabase, que é pública por design (quem protege
+# os dados é o RLS). Sem ele no repo, o deploy automático sobe sem login.
+# A chave secret/service_role NUNCA entra aqui nem em nenhum arquivo do site.

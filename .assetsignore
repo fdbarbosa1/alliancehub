@@ -1,0 +1,17 @@
+# Arquivos do repositório que NÃO vão pro site (Workers static assets).
+.git
+.github
+.wrangler
+node_modules
+tests
+supabase
+functions
+README.md
+package.json
+wrangler.toml
+.env.example
+.gitignore
+.assetsignore
+assets/config.example.js
+data/catalog.example.json
+*.zip

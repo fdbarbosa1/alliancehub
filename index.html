@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AllianceHub — ferramentas do PokeAlliance</title>
+<meta name="description" content="Pokélogs e runa, meu time, tier list, sessões de hunt e ferramentas do PKA. Faça login e salve seu progresso, isolado por usuário.">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23e3350d'/%3E%3Crect y='46' width='100' height='8' fill='%23111'/%3E%3Ccircle cx='50' cy='50' r='14' fill='%23fff' stroke='%23111' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="ball" aria-hidden="true"></span><div><strong>AllianceHub</strong><small>PokeAlliance · ferramentas da comunidade</small></div></div>
+  <div class="top-actions">
+    <input id="globalSearch" type="search" placeholder="Buscar Pokémon, ferramenta…" aria-label="Busca global" autocomplete="off">
+    <span id="syncBadge" class="badge" title="Estado da sincronização">visitante</span>
+    <button id="authBtn" class="btn primary" type="button">Entrar</button>
+  </div>
+</header>
+
+<div id="demoBanner" class="banner" hidden>
+  Modo demonstração: login ainda não configurado neste deploy (falta preencher assets/config.js — ver README).
+  Você pode usar tudo; os dados ficam só neste aparelho.
+</div>
+
+<nav class="mainnav" id="mainNav" aria-label="Navegação principal"></nav>
+<main id="app" tabindex="-1"></main>
+
+<footer>
+  <p>Site de fã, sem afiliação com o PokeAlliance. Tier só de fonte atual; estimativa vem marcada como estimativa;
+  sem fonte = “sem dados”. Seus dados ficam isolados na sua conta.
+  Sprites: projeto PokeAPI/sprites.</p>
+</footer>
+
+<dialog id="authDialog" aria-labelledby="authTitle">
+  <form id="authForm" method="dialog">
+    <h2 id="authTitle">Entrar</h2>
+    <p class="muted">Entre para salvar time, Pokélogs e sessões na sua conta — cada usuário só vê os próprios dados.</p>
+    <label>E-mail <input id="authEmail" type="email" required autocomplete="email" maxlength="254"></label>
+    <label>Senha <input id="authPassword" type="password" required minlength="8" maxlength="128" autocomplete="current-password"></label>
+    <p id="authError" class="error" role="alert"></p>
+    <div class="row">
+      <button class="btn primary" id="loginBtn" type="submit">Entrar</button>
+      <button class="btn" id="signupBtn" type="button">Criar conta</button>
+      <button class="btn ghost" id="closeAuth" type="button">Fechar</button>
+    </div>
+    <hr>
+    <button class="btn wide" id="googleBtn" type="button">Continuar com Google</button>
+    <button class="btn wide ghost" id="resetBtn" type="button">Esqueci minha senha</button>
+  </form>
+</dialog>
+
+<script src="assets/config.js"></script>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
