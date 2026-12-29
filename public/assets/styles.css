@@ -260,6 +260,16 @@ button.chip:hover{border-color:var(--accent)}
   color:var(--accent);border:1px solid rgba(255,203,5,.5);
   background:rgba(255,203,5,.09);padding:1px 6px;border-radius:999px;
 }
+/* ALVO (single) discreto; ÁREA dourado é o que decide hunt em grupo */
+.move-area.alvo{
+  color:var(--muted);border-color:var(--line);background:rgba(11,17,36,.5);
+}
+/* Efeito (atordoa/confunde/...) — só aparece com fonte; hoje sem dados */
+.move-fx{
+  flex:none;font-size:.64rem;font-weight:850;letter-spacing:.06em;
+  color:#d8b4fe;border:1px solid rgba(192,132,252,.55);
+  background:rgba(192,132,252,.12);padding:1px 6px;border-radius:999px;
+}
 .move-el{
   display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
   font-size:.74rem;font-weight:750;color:var(--el,#fff);

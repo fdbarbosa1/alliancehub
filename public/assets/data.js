@@ -220,6 +220,14 @@ export const MAPPED_HUNTS = ["Mightyena","Salamence","Absol","Hariyama","Flygon"
 
 export let CATALOG = [...CURATED];
 export let CATALOG_COUNT = 0; // registros da base (926)
+// Alcance (Área/Alvo) e efeito por NOME do golpe (data/moves.json: meta).
+// Alcance: PKA Smart, campo "Alcance" visto em print, coletado 29/12/2026
+// — parcial (38 golpes); fora do dicionário = sem dados, sem selo.
+// Efeito (atordoa/confunde/...): nenhuma fonte do PKA publica golpe->efeito
+// (checado 29/12/2026: wiki oficial, PKA Smart/Tools/Helper, wiki ES);
+// mainline/PokeXGames NÃO valem como evidência. O campo fx existe pra
+// quando houver fonte/coletado no jogo: meta[Golpe] = { t, fx: ["atordoa"] }.
+export let MOVE_META = {};
 const GEN_MAX = [151, 251, 386, 493, 649, 721, 809];
 const genOf = (dex) => GEN_MAX.findIndex((m) => dex <= m) + 1 || 7;
 const NAME_FIX = { farfetch_d: "Farfetch'd", "flabébé": "Flabébé", ho_oh: "Ho-Oh",
@@ -235,7 +243,8 @@ function nameFromRoute(route, dex) {
 // [slot, nome, cooldown, elemento]. Rota ausente = "sem dados" na ficha —
 // nunca inventar ataque. Curado com moves próprio (★Delcatty, conferido no
 // jogo) manda sobre a wiki.
-export function mergeCatalog(entries, movesByRoute = {}) {
+export function mergeCatalog(entries, movesByRoute = {}, moveMeta = {}) {
+  MOVE_META = moveMeta || {};
   const byDex = new Map();
   for (const e of entries) if (e.route && !byDex.has(e.dexId)) byDex.set(e.dexId, nameFromRoute(e.route, e.dexId));
   const curated = new Map(CURATED.filter((e) => e.variant !== "mega" && e.variant !== "ultimate" && !e.label?.startsWith("★Smeargle"))
@@ -269,13 +278,13 @@ export function mergeCatalog(entries, movesByRoute = {}) {
 export async function loadCatalog() {
   try {
     const [r, rm] = await Promise.all([
-      fetch("data/catalog.json?v=20261229p"),
-      fetch("data/moves.json?v=20261229p").catch(() => null),
+      fetch("data/catalog.json?v=20261229q"),
+      fetch("data/moves.json?v=20261229q").catch(() => null),
     ]);
     if (r.ok) {
       const j = await r.json();
-      const moves = rm?.ok ? (await rm.json()).moves || {} : {};
-      mergeCatalog(j.entries || j, moves);
+      const mj = rm?.ok ? await rm.json() : {};
+      mergeCatalog(j.entries || j, mj.moves || {}, mj.meta || {});
     }
   } catch { /* fica o catálogo curado */ }
   return CATALOG;

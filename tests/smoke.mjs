@@ -528,7 +528,23 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   assert.ok(app.includes("pokeDialogHtml(e)"), "janela sem moveset");
   assert.ok(app.includes("'<span class=\"chip\">sem dados</span>'"), "sem selo sem dados");
   assert.ok(app.includes("ataques\""), "picker/rotação sem contagem de ataques");
-  console.log("ataques OK — 783/926 + 18 Smeargles, Mimikyu/Delcatty/Cacturne conferidos");
+  // Alcance Área/Alvo por golpe (PKA Smart, parcial) + efeito sem dados
+  const meta = movesJson.meta || {};
+  assert.equal(Object.keys(meta).length, 38);
+  assert.equal(meta["Thunder Wave"].t, "Área"); // Lanturn
+  assert.equal(meta["Toxic"].t, "Área"); // Shiny Qwilfish
+  assert.equal(meta["Bite"].t, "Alvo");
+  assert.equal(meta["Tackle"].t, "Alvo");
+  assert.ok(Object.values(meta).every((m) => ["Área", "Alvo"].includes(m.t) && m.ev?.length),
+    "meta sem evidência");
+  // Efeito: nenhuma fonte do PKA publica golpe->efeito; nada inventado
+  assert.ok(Object.values(meta).every((m) => !m.fx?.length), "efeito sem fonte no meta");
+  assert.ok(!meta["Heart Pound"] && !meta["Metronome"],
+    "★Delcatty é dado do jogo na ficha, não dicionário geral");
+  const appSrc = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
+  assert.ok(appSrc.includes("MOVE_META[name]"), "janela sem selo de alcance");
+  assert.ok(appSrc.includes("sem selo = alcance sem dados"), "janela sem legenda sem dados");
+  console.log("ataques OK — 783/926 + 18 Smeargles, Mimikyu/Delcatty/Cacturne conferidos, alcance 38 golpes");
 }
 
 // Tabela de dano por Hazard (enviada pelo Flávio, 29/12/2026): H0–H17 × R0–R5

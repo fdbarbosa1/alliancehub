@@ -1,11 +1,11 @@
-import { CATALOG, CATALOG_COUNT, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229p";
+import { CATALOG, CATALOG_COUNT, MOVE_META, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229q";
 import { multiplier, runeStatus, shardPlan, hazard, lureGroups, HAZARD_TABLE, hazardRequired, hazardLevelFor, clamp, stats, fmt, fmtK, TYPES,
   STAGES, stageRemaining, stageComplete, heldCost, heldTierOf, starCost, boostCost,
   ballPlan, sessionGroups, exportBackup, parseBackup,
   teamDamageSummary, rankOptions, swapCostKk, parseDamage, migrateDamage, parseKk, fmtKk,
   typesHitBy, matchesElement, rotationTeam, swapCandidates, nextSteps,
   BOOST_BANDS, BOOST_EARLY, BOOST_DIRECT_DEFAULT_PRICE, boostPlan, directBoostStats,
-  STAR_TIERS, starPlan } from "./logic.js?v=20261229p";
+  STAR_TIERS, starPlan } from "./logic.js?v=20261229q";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -330,15 +330,24 @@ const sourceSeal = (e) => e.source === "wiki" ? '<span class="chip ok">wiki ofic
 // (Aqu…, Th… — print 29/12/2026). Na janela o nome vai inteiro.
 // [slot, nome, cooldown, elemento]; passiva (slot PASSIVE/PASSIVA) sai
 // da contagem e ganha destaque próprio; "40s · ÁREA" (★Delcatty, dado
-// conferido no jogo) vira cooldown + selo ÁREA. Sem fonte = sem dados.
+// conferido no jogo) vira cooldown + selo ÁREA e manda sobre o dicionário.
+// Alcance Área/Alvo e efeito vêm de MOVE_META (PKA Smart, parcial);
+// golpe fora do dicionário = sem selo (sem dados), nunca inventar.
 const isPassive = ([slot]) => /^passiv/i.test(slot || "");
 const attackCount = (e) => (e.moves || []).filter((m) => !isPassive(m)).length;
 const movesLabel = (e) => e.moves?.length ? attackCount(e) + " ataques" : "moveset sem dados";
 function moveRow([slot, name, cd, el], passive = false) {
   const [cool, ...tags] = String(cd || "").split("·").map((s) => s.trim());
+  const meta = passive ? null : MOVE_META[name];
+  const target = tags.find((t) => /^(área|alvo)$/i.test(t)) || meta?.t;
+  const seals = [
+    ...(target ? [`<span class="move-area${/^alvo$/i.test(target) ? " alvo" : ""}">${esc(target.toUpperCase())}</span>`] : []),
+    ...tags.filter((t) => !/^(área|alvo)$/i.test(t)).map((t) => `<span class="move-area">${esc(t)}</span>`),
+    ...((meta?.fx || []).map((f) => `<span class="move-fx">${esc(f)}</span>`)),
+  ].join("");
   return `<div class="move-row${passive ? " passive" : ""}" style="--el:${elColor(el)}">
     <span class="move-slot">${passive ? "✦" : esc(slot || "·")}</span>
-    <span class="move-name">${passive ? '<span class="move-tag">Passiva</span>' : ""}<span class="move-title">${esc(name)}</span>${tags.map((t) => `<span class="move-area">${esc(t)}</span>`).join("")}</span>
+    <span class="move-name">${passive ? '<span class="move-tag">Passiva</span>' : ""}<span class="move-title">${esc(name)}</span>${seals}</span>
     ${el ? `<span class="move-el">${esc(el)}</span>` : "<span></span>"}
     <span class="move-cd">${esc(cool)}</span></div>`;
 }
@@ -396,7 +405,9 @@ function pokeDialogHtml(e) {
       ${e.moves?.length ? `<span class="moveset-count">${attacks.length} ataques${passives.length ? " + passiva" : ""}</span>` : '<span class="chip">sem dados</span>'}</div>
       ${e.moves?.length
         ? `<div class="move-list">${attacks.map((m) => moveRow(m)).join("")}${passives.map((m) => moveRow(m, true)).join("")}</div>
-           <p class="muted move-source">Fonte: ${esc(e.movesSource || "wiki oficial · 29/12/2026")}</p>`
+           <p class="muted move-source">Fonte: ${esc(e.movesSource || "wiki oficial · 29/12/2026")} ·
+           selo ÁREA/ALVO: PKA Smart (parcial) — sem selo = alcance sem dados ·
+           efeito (atordoa/confunde): sem dados, nenhuma fonte do PKA publica</p>`
         : '<div class="poke-nodata"><p>Ataques ainda não publicados na fonte.</p><p class="muted">Sem dados, sem inventar — quando a fonte publicar, aparece aqui.</p></div>'}
     </section>
   </div>`;
