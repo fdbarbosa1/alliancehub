@@ -1,10 +1,11 @@
-import { CATALOG, CATALOG_COUNT, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229g";
+import { CATALOG, CATALOG_COUNT, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229h";
 import { multiplier, runeStatus, shardPlan, hazard, lureGroups, clamp, stats, fmt, fmtK, TYPES,
   STAGES, stageRemaining, stageComplete, heldCost, heldTierOf, starCost, boostCost,
   ballPlan, sessionGroups, exportBackup, parseBackup,
   teamDamageSummary, rankOptions, swapCostKk, parseDamage,
   typesHitBy, rotationTeam, swapCandidates, nextSteps,
-  BOOST_BANDS, BOOST_EARLY, BOOST_DIRECT_DEFAULT_PRICE, boostPlan, directBoostStats } from "./logic.js?v=20261229g";
+  BOOST_BANDS, BOOST_EARLY, BOOST_DIRECT_DEFAULT_PRICE, boostPlan, directBoostStats,
+  STAR_TIERS, starPlan } from "./logic.js?v=20261229h";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -28,6 +29,7 @@ const defaultState = () => ({
   craft: { fragment: "", items: "", stone: "", qty: 1 },
   boostCalc: { from: 0, to: 70, count: 1, reserve: "", slot: "",
     prices: { earlyKk: "", directKk: "", bandKk: {} } }, // vazio = referência comunidade
+  starCalc: { tier: "T1", from: 0, to: 5, count: 1, pay: "diamond", slot: "", copyKk: "" },
   quests: [],              // {name, note, done}
   tool: "hunts",
   prices: { heldT1: "", heldT2: "", heldT3: "", heldT4: "", heldT5: "", heldT6: "",
@@ -37,7 +39,7 @@ const defaultState = () => ({
 function normalizeState(raw) {
   const d = defaultState(), s = (raw && typeof raw === "object") ? raw : {};
   const out = { ...d, ...s };
-  for (const k of ["profile", "hazard", "craft", "prices", "ballCounter", "ballCarry", "teamHazard", "boostCalc"])
+  for (const k of ["profile", "hazard", "craft", "prices", "ballCounter", "ballCarry", "teamHazard", "boostCalc", "starCalc"])
     out[k] = { ...d[k], ...(s[k] && typeof s[k] === "object" ? s[k] : {}) };
   out.boostCalc.prices = { ...d.boostCalc.prices,
     ...(s.boostCalc?.prices && typeof s.boostCalc.prices === "object" ? s.boostCalc.prices : {}) };
@@ -46,6 +48,11 @@ function normalizeState(raw) {
   out.boostCalc.from = clamp(out.boostCalc.from, 0, 100);
   out.boostCalc.to = clamp(out.boostCalc.to, 0, 100);
   out.boostCalc.count = clamp(out.boostCalc.count, 1, 6);
+  if (!STAR_TIERS[out.starCalc.tier]) out.starCalc.tier = "T1";
+  out.starCalc.from = clamp(out.starCalc.from, 0, 5);
+  out.starCalc.to = clamp(out.starCalc.to, 0, 5);
+  out.starCalc.count = clamp(out.starCalc.count, 1, 6);
+  out.starCalc.pay = out.starCalc.pay === "gold" ? "gold" : "diamond";
   out.hazard.damages = Array.from({ length: 6 }, (_, i) => s.hazard?.damages?.[i] ?? "");
   out.team = Array.from({ length: 6 }, (_, i) => ({ ...slotDefault(), ...(s.team?.[i] || {}) }));
   for (const k of ["sessions", "ballLogs", "hazardScenarios", "quests"])
@@ -135,6 +142,7 @@ const ICONS = {
   balls: '<circle cx="12" cy="12" r="9"/><path d="M3.5 9.5h17M3.5 14.5h17"/><circle cx="12" cy="12" r="2.6"/>',
   craft: '<path d="m14 5 5 5L8.5 20.5a2.1 2.1 0 0 1-3-3z"/><path d="m12.5 6.5 5 5"/>',
   boost: '<path d="M5 17l7-7 7 7"/><path d="M5 11l7-7 7 7"/>',
+  estrelas: '<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.8 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/>',
   quests: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-3-2.2L13 21l-3-2.2L7 21l-3-2.2V4a1 1 0 0 1 2-1z" transform="translate(1 0)"/><path d="M9 8h6M9 12h6"/>',
   precos: '<path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="8" cy="8" r="1.8"/>',
   links: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
@@ -245,7 +253,8 @@ $("#resetBtn").addEventListener("click", async () => {
 const TABS = [["inicio", "Início"], ["pokelogs", "Pokélogs"], ["time", "Meu time"],
   ["tier", "Tier List"], ["sessoes", "Sessões de hunt"], ["ferramentas", "Ferramentas"]];
 const TOOLS = [["hunts", "Hunts por elemento"], ["rotacoes", "Rotações · Hunt Finder"],
-  ["hazard", "Dano & Hazard"], ["balls", "Balls & médias"], ["boost", "Calculadora de boost"], ["craft", "Craft de boost"],
+  ["hazard", "Dano & Hazard"], ["balls", "Balls & médias"], ["boost", "Calculadora de boost"],
+  ["estrelas", "Calculadora de estrelas"], ["craft", "Craft de boost"],
   ["quests", "Quests"], ["precos", "Preços do servidor"], ["links", "Links"], ["backup", "Backup"]];
 function renderNav() {
   $("#mainNav").innerHTML = TABS.map(([id, label]) =>
@@ -313,7 +322,7 @@ function viewInicio() {
   const hz3 = hazard(damages, "3x3", 0), hz2 = hazard(damages, "2x2x2", 0);
   const pct = r.cost ? Math.min(100, num(p.balance) / r.cost * 100) : 100;
   const toolDesc = { hunts: "quem apanha 2×/1,5×", rotacoes: "Hunt Finder completo",
-    hazard: "6 danos, lure fraco manda", balls: "contador e médias", boost: "custo até +70, sem enrolação", craft: "receita do dia" };
+    hazard: "6 danos, lure fraco manda", balls: "contador e médias", boost: "custo até +70, sem enrolação", estrelas: "Diamonds + kk + cópias", craft: "receita do dia" };
   return `<div class="home-grid">
     <section class="card">${eyebrow("inicio", "Personagem")}
       <h2>${p.char ? esc(p.char) : "Seu char"}</h2>
@@ -412,9 +421,14 @@ function improvementRows() {
   const prices = {}; for (let t = 1; t <= 6; t++) prices[t] = state.prices["heldT" + t];
   return teamEntries().map(({ slot: s, i, entry }) => {
     const held = heldCost(heldTierOf(s.held), num(s.targetHeld) || heldTierOf(s.held), prices);
-    const star = starCost(num(s.star), num(s.targetStar) || num(s.star),
-      { diamondsPerStar: state.prices.starDiamonds, kkPerStar: state.prices.starKk,
-        diamondPriceKk: state.prices.diamond });
+    const starPlanRow = starPlan(entry.tier, num(s.star), num(s.targetStar) || num(s.star),
+      { diamondPriceKk: state.prices.diamond });
+    const star = starPlanRow.supported
+      ? { stars: Math.max(0, starPlanRow.to - starPlanRow.from), diamonds: starPlanRow.diamonds,
+          kk: starPlanRow.kk, kkTotal: starPlanRow.kkTotal }
+      : starCost(num(s.star), num(s.targetStar) || num(s.star),
+        { diamondsPerStar: state.prices.starDiamonds, kkPerStar: state.prices.starKk,
+          diamondPriceKk: state.prices.diamond });
     const boost = boostCost(num(s.boost), num(s.targetBoost) || num(s.boost), state.prices.boostKk);
     const parts = [held.cost, star.kkTotal, boost.kk];
     const totalKk = parts.every((v) => v !== null) ? parts.reduce((a, b) => a + b, 0) : null;
@@ -526,7 +540,7 @@ function viewTime() {
       return { ...c, balls, ballsKk, reinvestKk: reinvest.cost, totalKk, kk: totalKk };
     });
   // Próximos passos automáticos por membro: held × estrela × boost comparáveis.
-  const autoSteps = team.flatMap((t) => nextSteps(t.slot, state.prices)
+  const autoSteps = team.flatMap((t) => nextSteps(t.slot, state.prices, t.entry.tier)
     .map((st) => ({ ...st, entry: t.entry, slotIndex: t.i })));
   const { ranked, best, unpriced } = rankOptions([
     ...autoSteps.map((st) => ({ kind: st.kind, label: `${entryName(st.entry)}: ${st.label}`, kk: st.kk, entry: st.entry })),
@@ -947,6 +961,108 @@ function toolBoost() {
     </details>`;
 }
 
+
+// Calculadora de estrelas própria (base Star Lab do PKA Tools): tier +
+// atual → alvo e pronto. Diamonds MAIS kk, cópias da pirâmide e dano.
+function starResultHtml() {
+  const sc = state.starCalc, count = clamp(sc.count, 1, 6);
+  const plan = starPlan(sc.tier, num(sc.from), num(sc.to),
+    { pay: sc.pay, diamondPriceKk: state.prices.diamond, copyKk: sc.copyKk });
+  if (!plan.supported)
+    return `<div class="empty">Tier <strong>${esc(sc.tier)}</strong>: custo de estrela <strong>sem dados</strong>
+      (a base só cobre T3, T2, T1, Super Rare, Ultra Rare e Legendary).</div>`;
+  if (plan.to <= plan.from)
+    return `<div class="empty">Escolha um alvo maior que a estrela atual (teto 5).</div>`;
+  const stars = (n) => "★".repeat(n) + "☆".repeat(5 - n);
+  // Comparação rápida do próximo passo, só com membro selecionado.
+  let compare = "";
+  const t = teamEntries().find((x) => String(x.i) === String(sc.slot));
+  if (t) {
+    const heldPrices = {}; for (let i = 1; i <= 6; i++) heldPrices[i] = state.prices["heldT" + i];
+    const curHeld = heldTierOf(t.slot.held);
+    const held = curHeld < 6 ? heldCost(curHeld, curHeld + 1, heldPrices).cost : null;
+    const boostTo = Math.min(70, num(t.slot.boost) + 10);
+    const boost = num(t.slot.boost) < 70
+      ? boostPlan(num(t.slot.boost), boostTo, state.boostCalc.prices).costMean : null;
+    const nextStar = plan.from < 5 ? starPlan(sc.tier, plan.from, plan.from + 1,
+      { pay: sc.pay, diamondPriceKk: state.prices.diamond, copyKk: sc.copyKk }).kkTotal : null;
+    compare = `<div class="luck-row">
+      <div class="luck mid"><span>Próxima estrela</span><b>${kk(nextStar)}</b><small>total em kk</small></div>
+      <div class="luck"><span>Held +1 tier</span><b>${kk(held)}</b><small>sequencial</small></div>
+      <div class="luck"><span>Boost +10</span><b>${kk(boost)}</b><small>custo médio</small></div>
+    </div><p class="muted">Comparação do próximo passo de ${esc(entryName(t.entry))} — custo, não ganho.
+    Ganho de held/boost: sem dados aqui; confirme no dummy.</p>`;
+  }
+  return `<div class="boost-hero">
+      <div><span class="big">${plan.kkTotal === null ? "sem dados" : kk(plan.kkTotal * count)}</span>
+        <span class="of">total em kk${count > 1 ? ` · ${count} Pokémon` : ""} · ${stars(plan.from)} → ${stars(plan.to)} · ${esc(sc.tier)}</span></div>
+      <div class="stat-row">
+        <div class="stat"><b>${fmt(plan.diamonds * count)}</b><span>Diamonds${sc.pay === "gold" ? " (Gold: metade)" : ""}</span></div>
+        <div class="stat"><b>${kk(plan.kk * count)}</b><span>cash${sc.pay === "gold" ? " (Gold: dobro)" : ""}</span></div>
+        <div class="stat"><b>${fmt(plan.copies * count)}</b><span>pokés iguais (cópias)</span></div>
+        <div class="stat"><b>+${plan.dmgPct}%</b><span>dano estimado</span></div>
+      </div>
+      <p class="muted">Estrelar custa Diamonds <strong>mais</strong> kk, os dois juntos.
+      ${plan.kkTotal === null
+        ? `Total em kk precisa do <strong>valor do Diamond</strong> — preencha em Preços do servidor.`
+        : `Diamonds convertidos a ${kk(num(state.prices.diamond))} cada (estimativa do seu servidor).`}
+      ${plan.copiesKk ? `Cópias incluídas a ${kk(num(sc.copyKk))} cada.` :
+        "Preço das cópias não incluído — preencha abaixo se quiser somar."}
+      Cada ascensão consome 1 Pokémon idêntico e o sucesso é 100% na regra documentada.</p>
+      ${compare}
+      <details><summary>Detalhe por estrela (pirâmide)</summary>
+        <div class="table-wrap"><table>
+          <tr><th>Etapa</th><th>Ascensões</th><th>Diamonds</th><th>Cash</th><th>Dano</th></tr>
+          ${plan.steps.map((x) => `<tr><td>★${x.from} → ★${x.to}</td><td>${fmt(x.ascensions * count)}</td>
+            <td>${fmt(x.diamonds * count)}</td><td>${kk(x.kk * count)}</td><td>+${x.dmgPct}%</td></tr>`).join("")}
+        </table></div>
+        <p class="muted">Base: Star Lab do PKA Tools (pkatools.com.br/star-lab, conferido 29/12/2026),
+        números da wiki citada lá — estimativa da comunidade, a interface do jogo pode divergir.
+        Só T3, T2, T1, Super Rare, Ultra Rare e Legendary; Mythic e T4 pra baixo: sem dados.
+        Pagamento misto Diamond/Gold: sem dados (a tabela não fecha numa regra única).</p>
+      </details>
+    </div>`;
+}
+function toolEstrelas() {
+  const sc = state.starCalc, team = teamEntries();
+  const stepper = (field, label) => `<div class="star-field"><span>${label}</span>
+    <div class="star-stepper" role="group" aria-label="${label}">${[0,1,2,3,4,5].map((n) =>
+      `<button type="button" class="star-btn ${num(sc[field]) >= n && n > 0 ? "on" : ""} ${num(sc[field]) === n ? "sel" : ""}"
+        data-star-set="${field}:${n}" aria-label="${label}: ${n} estrela(s)">${n === 0 ? "0" : "★"}</button>`).join("")}
+    </div></div>`;
+  return `<h2>Calculadora de estrelas</h2>
+    <p class="muted">Tier + estrela atual → alvo e pronto: Diamonds, cash, cópias e dano.
+    Base do Star Lab (comunidade) — estimativa.</p>
+    ${team.length ? `<div class="row">${team.map((t) =>
+      `<button class="btn small ${String(sc.slot) === String(t.i) ? "primary" : ""}" data-star-slot="${t.i}">
+        ${spriteImg(t.entry)} ${esc(entryName(t.entry))} · ${esc(t.entry.tier || "sem tier")} · ★${num(t.slot.star)}</button>`).join("")}</div>
+      <p class="muted">Toque num membro pra puxar tier e estrela atual dele.</p>` : ""}
+    <div class="row">
+      <label>Tier <select data-bind="starCalc.tier">${Object.keys(STAR_TIERS).map((tier) =>
+        `<option value="${tier}" ${sc.tier === tier ? "selected" : ""}>${tier} (+${STAR_TIERS[tier].dmgPct}%/estrela)</option>`).join("")}</select></label>
+      <label>Pagar com <select data-bind="starCalc.pay">
+        <option value="diamond" ${sc.pay !== "gold" ? "selected" : ""}>Diamond</option>
+        <option value="gold" ${sc.pay === "gold" ? "selected" : ""}>Gold (½ Diamonds, 2× kk)</option></select></label>
+      <label>Pokémon <select data-bind="starCalc.count">${[1,2,3,4,5,6].map((n) =>
+        `<option value="${n}" ${clamp(sc.count,1,6) === n ? "selected" : ""}>${n}${n === 6 ? " (time)" : ""}</option>`).join("")}</select></label>
+    </div>
+    <div class="boost-controls">${stepper("from", "Estrela atual")}${stepper("to", "Estrela alvo")}</div>
+    <div id="starResult">${starResultHtml()}</div>
+    ${sc.slot !== "" && state.team[+sc.slot]?.name ? `<div class="row">
+      <button class="btn primary" id="starApplyMeta">Aplicar meta ★${num(sc.to)} em ${esc(state.team[+sc.slot].name)}</button>
+      <span class="muted" id="starApplyMsg"></span></div>` : ""}
+    <details><summary>Preços (estimativa — edite pro seu servidor)</summary>
+      <div class="row">
+        <label>Diamond (kk) <input data-bind="prices.diamond" type="number" min="0" step="0.01"
+          value="${esc(state.prices.diamond)}" placeholder="ex.: 0,47"></label>
+        <label>Cópia igual (kk) <input data-bind="starCalc.copyKk" type="number" min="0" step="0.01"
+          value="${esc(sc.copyKk)}" placeholder="vazio = fora do total"></label>
+      </div>
+      <p class="muted">Valor do Diamond é o mesmo de <button class="btn small ghost" data-tool="precos">Preços do servidor</button>.
+      Custo base por tier vem do Star Lab e não é editável aqui.</p>
+    </details>`;
+}
+
 function toolCraft() {
   const craftCost = num(state.craft.fragment) + num(state.craft.items) + num(state.craft.stone);
   return `<h2>Craft de boost</h2>
@@ -1014,7 +1130,7 @@ function toolBackup() {
 }
 function viewFerramentas() {
   const panels = { hunts: toolHunts, rotacoes: toolRotacoes, hazard: toolHazard,
-    balls: toolBalls, boost: toolBoost, craft: toolCraft, quests: toolQuests, precos: toolPrecos,
+    balls: toolBalls, boost: toolBoost, estrelas: toolEstrelas, craft: toolCraft, quests: toolQuests, precos: toolPrecos,
     links: toolLinks, backup: toolBackup };
   if (!panels[state.tool]) state.tool = "hunts";
   return `<div class="row toolnav">${TOOLS.map(([id, l]) =>
@@ -1226,6 +1342,34 @@ function bind() {
     state.boostCalc.prices.directKk =
       num(state.craft.fragment) + num(state.craft.items) + num(state.craft.stone);
     persist(); render();
+  });
+
+  // Calculadora de estrelas: stepper, membro do time e meta no slot
+  document.querySelectorAll("[data-star-set]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const [field, n] = b.dataset.starSet.split(":");
+      state.starCalc[field] = clamp(+n, 0, 5);
+      if (field === "from" && num(state.starCalc.to) <= num(state.starCalc.from))
+        state.starCalc.to = clamp(num(state.starCalc.from) + 1, 0, 5);
+      persist(); render();
+    }));
+  document.querySelectorAll("[data-star-slot]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const i = +b.dataset.starSlot, entry = findEntry(state.team[i]?.name);
+      state.starCalc.slot = i;
+      if (entry?.tier && STAR_TIERS[entry.tier]) state.starCalc.tier = entry.tier;
+      state.starCalc.from = clamp(state.team[i].star, 0, 5);
+      if (num(state.starCalc.to) <= num(state.starCalc.from))
+        state.starCalc.to = clamp(num(state.starCalc.from) + 1, 0, 5);
+      persist(); render();
+    }));
+  $("#starApplyMeta")?.addEventListener("click", () => {
+    const i = +state.starCalc.slot;
+    if (!state.team[i]) return;
+    state.team[i].targetStar = clamp(state.starCalc.to, 0, 5);
+    persist();
+    const msg = $("#starApplyMsg");
+    if (msg) msg.textContent = `Meta ★${state.team[i].targetStar} salva no slot ✓ (veja em Meu time)`;
   });
   // Sessões
   const preview = () => {

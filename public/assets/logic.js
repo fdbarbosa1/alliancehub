@@ -181,6 +181,47 @@ export function starCost(fromStar, toStar, { diamondsPerStar, kkPerStar, diamond
   return { stars: n, diamonds, kk, kkTotal };
 }
 
+/** Calculadora de estrelas (base Star Lab do PKA Tools, conferido
+ *  29/12/2026; números da wiki citada lá — estimativa da comunidade).
+ *  Só T3/T2/T1/SR/UR/Legendary; teto 5. Cada ascensão k→k+1 consome 1
+ *  Pokémon idêntico (mesma espécie/tier/estrela), sucesso 100%, e custa
+ *  (k+1)× a base do tier em Diamonds MAIS kk (os dois). Pagando em Gold:
+ *  metade dos Diamonds e o dobro de kk. Pirâmide: subir de `from` a `to`
+ *  pede 2^(to-from)-1 cópias/ascensões (sacrifícios no nível inicial). */
+export const STAR_TIERS = {
+  "T3": { diamonds: 4, kk: 1, dmgPct: 2 },
+  "T2": { diamonds: 6, kk: 1.5, dmgPct: 4 },
+  "T1": { diamonds: 12, kk: 3, dmgPct: 6 },
+  "Super Rare": { diamonds: 16, kk: 4, dmgPct: 8 },
+  "Ultra Rare": { diamonds: 24, kk: 6, dmgPct: 10 },
+  "Legendary": { diamonds: 48, kk: 12, dmgPct: 15 },
+};
+export function starPlan(tier, fromStar, toStar, { pay = "diamond", diamondPriceKk, copyKk } = {}) {
+  const base = STAR_TIERS[tier];
+  const from = clamp(fromStar, 0, 5), to = clamp(toStar, 0, 5);
+  if (!base) return { supported: false, tier, from, to, steps: [], diamonds: null,
+    kk: null, copies: null, ascensions: null, dmgPct: null, kkTotal: null };
+  const gold = pay === "gold";
+  const steps = [];
+  for (let k = from; k < to; k++) {
+    const ascensions = 2 ** (to - 1 - k);
+    steps.push({ from: k, to: k + 1, ascensions,
+      diamonds: ascensions * (k + 1) * base.diamonds * (gold ? 0.5 : 1),
+      kk: ascensions * (k + 1) * base.kk * (gold ? 2 : 1),
+      dmgPct: base.dmgPct });
+  }
+  const sum = (f) => steps.reduce((a, x) => a + f(x), 0);
+  const diamonds = sum((x) => x.diamonds), kk = sum((x) => x.kk);
+  const copies = sum((x) => x.ascensions);
+  const dp = Number(diamondPriceKk), cp = Number(copyKk);
+  const copiesKk = copies && Number.isFinite(cp) && cp > 0 ? copies * cp : null;
+  const kkTotal = to <= from ? 0
+    : Number.isFinite(dp) && dp > 0 ? kk + diamonds * dp + (copiesKk || 0) : null;
+  return { supported: true, tier, from, to, pay: gold ? "gold" : "diamond", steps,
+    diamonds, kk, copies, ascensions: copies, copiesKk,
+    dmgPct: Math.max(0, to - from) * base.dmgPct, dmgPerStar: base.dmgPct, kkTotal };
+}
+
 /** Boost: custo por ponto é do usuário (estimativa). Acima de +70 o método
  *  muda e NÃO temos dados — o cálculo para em +70 e sinaliza. */
 export function boostCost(fromBoost, toBoost, kkPerPoint) {
@@ -326,7 +367,7 @@ export function swapCandidates(catalog, element, teamLabels, tierOrder, srPlus) 
  *  si: held +1 tier (sequencial), estrela +1 (Diamonds + kk), boost +10
  *  (para em +70). Custo sem preço = null (sem dados). Ganho de dano NÃO é
  *  inventado — quem confirma é o dummy depois. */
-export function nextSteps(slot, prices = {}) {
+export function nextSteps(slot, prices = {}, tier = null) {
   const heldPrices = {}; for (let t = 1; t <= 6; t++) heldPrices[t] = prices["heldT" + t];
   const curHeld = heldTierOf(slot.held), curStar = clamp(slot.star, 0, 5), curBoost = clamp(slot.boost, 0, 200);
   const steps = [];
@@ -336,10 +377,16 @@ export function nextSteps(slot, prices = {}) {
       detail: h.missingPrices.length ? `falta preço T${h.missingPrices.join(", T")}` : "sequencial, sem revenda" });
   }
   if (curStar < 5) {
-    const s = starCost(curStar, curStar + 1, { diamondsPerStar: prices.starDiamonds,
-      kkPerStar: prices.starKk, diamondPriceKk: prices.diamond });
-    steps.push({ kind: "estrela", label: `Estrela ${curStar} → ${curStar + 1}`, kk: s.kkTotal,
-      detail: s.diamonds === null ? "sem dados de Diamonds/kk" : `${s.diamonds} Diamonds + ${s.kk === null ? "sem dados" : s.kk + "kk"}` });
+    const plan = starPlan(tier, curStar, curStar + 1, { diamondPriceKk: prices.diamond });
+    if (plan.supported) {
+      steps.push({ kind: "estrela", label: `Estrela ${curStar} → ${curStar + 1}`, kk: plan.kkTotal,
+        detail: `${plan.diamonds} Diamonds + ${plan.kk}kk · ${plan.copies} cópia(s) · +${plan.dmgPct}% dano (estimativa)` });
+    } else {
+      const s = starCost(curStar, curStar + 1, { diamondsPerStar: prices.starDiamonds,
+        kkPerStar: prices.starKk, diamondPriceKk: prices.diamond });
+      steps.push({ kind: "estrela", label: `Estrela ${curStar} → ${curStar + 1}`, kk: s.kkTotal,
+        detail: s.diamonds === null ? "tier sem dados de estrela" : `${s.diamonds} Diamonds + ${s.kk === null ? "sem dados" : s.kk + "kk"}` });
+    }
   }
   if (curBoost < 70) {
     const to = Math.min(70, curBoost + 10);

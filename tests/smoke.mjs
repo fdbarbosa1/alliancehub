@@ -312,7 +312,7 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   // App liga melhoria à rotação (não solta)
   const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
   for (const needle of ["rotationTeam(CATALOG, dominant.element", "swapCandidates(CATALOG, g.element",
-    "nextSteps(t.slot, state.prices)", "Time ideal da rotação", "Bate 2× em",
+    "nextSteps(t.slot, state.prices, t.entry.tier)", "Time ideal da rotação", "Bate 2× em",
     "Falta pra fechar a rotação", "reasons.map"])
     assert.ok(app.includes(needle), "app sem: " + needle);
   console.log("rotações OK — 17 times ideais, Fada bate Lutador/Dragão/Sombrio, trocas da rotação, próximos passos held×estrela×boost");
@@ -360,4 +360,48 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
     "data-boost-slot", "boostApplyMeta", "boostUseCraft", "sem dados"])
     assert.ok(app.includes(needle), "app sem: " + needle);
   console.log("boost OK — direta 50→60 ≈5.500 stones, 0→70 sem teto, parcial e >+70 sem dados");
+}
+
+// Calculadora de estrelas (base Star Lab do PKA Tools, 29/12/2026)
+{
+  const { starPlan, STAR_TIERS, nextSteps } = await import("../public/assets/logic.js");
+  assert.deepEqual(Object.keys(STAR_TIERS),
+    ["T3", "T2", "T1", "Super Rare", "Ultra Rare", "Legendary"]);
+  // T3 0→5 (exemplo Charizard do Star Lab): 228 Diamonds, 57kk, 31 cópias, +10%
+  const t3 = starPlan("T3", 0, 5);
+  assert.equal(t3.diamonds, 228); assert.equal(t3.kk, 57);
+  assert.equal(t3.copies, 31); assert.equal(t3.ascensions, 31); assert.equal(t3.dmgPct, 10);
+  assert.deepEqual(t3.steps.map((x) => x.ascensions), [16, 8, 4, 2, 1]);
+  // T1 0→5 na mão: Diamonds 12×(16+16+12+8+5)=684; cash 3×57=171kk; +30%
+  const t1 = starPlan("T1", 0, 5, { diamondPriceKk: 0.5 });
+  assert.equal(t1.diamonds, 684); assert.equal(t1.kk, 171); assert.equal(t1.dmgPct, 30);
+  assert.equal(t1.kkTotal, 171 + 684 * 0.5);
+  // Parcial 2→5 T1: ascensões 4+2+1=7; Diamonds 12×(4×3+2×4+1×5)=300; cash 75kk
+  const partial = starPlan("T1", 2, 5);
+  assert.equal(partial.copies, 7); assert.equal(partial.diamonds, 300); assert.equal(partial.kk, 75);
+  assert.equal(partial.kkTotal, null, "sem preço do Diamond = total sem dados");
+  // Gold: metade dos Diamonds, dobro de kk, cópias iguais
+  const gold = starPlan("Super Rare", 0, 1, { pay: "gold" });
+  assert.equal(gold.diamonds, 8); assert.equal(gold.kk, 8); assert.equal(gold.copies, 1);
+  assert.equal(gold.dmgPct, 8);
+  // Cópia com preço entra no total; sem preço fica fora
+  assert.equal(starPlan("T3", 4, 5, { diamondPriceKk: 1, copyKk: 10 }).kkTotal, 20 + 5 + 10);
+  // Tier fora da base = sem dados, nunca inventado
+  for (const tier of ["Mythic", "T4", "T7", null]) {
+    const p = starPlan(tier, 0, 5);
+    assert.equal(p.supported, false); assert.equal(p.diamonds, null); assert.equal(p.kkTotal, null);
+  }
+  // Alvo <= atual: zero, sem custo
+  assert.equal(starPlan("T1", 3, 3).kkTotal, 0);
+  // Próximo passo do Meu time usa o modelo do tier: T1 ★0→1 = 12 Diamonds + 3kk
+  const step = nextSteps({ held: "Attack T4", star: 0, boost: 0 },
+    { diamond: 0.5 }, "T1").find((x) => x.kind === "estrela");
+  assert.equal(step.kk, 3 + 12 * 0.5);
+  assert.ok(step.detail.includes("12 Diamonds"));
+  // App tem a calculadora ligada ao time
+  const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
+  for (const needle of ["Calculadora de estrelas", "starPlan(sc.tier",
+    "data-star-slot", "data-star-set", "starApplyMeta", "Star Lab"])
+    assert.ok(app.includes(needle), "app sem: " + needle);
+  console.log("estrelas OK — T3 0→5 228dd/57kk/31 cópias, T1 684dd/171kk, Gold e sem dados");
 }
