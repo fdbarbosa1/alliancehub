@@ -200,3 +200,5 @@ supabase/schema.sql         tabelas + RLS + trigger de cadastro
 _headers                    CSP e headers de segurança
 tests/smoke.mjs             testes (npm test)
 ```
+
+<!-- deploy: imagens -->
