@@ -72,11 +72,15 @@ export function shardPlan(missing, { freePoints = 12, pointsPerShard = 24, stock
   };
 }
 
+/** Composição dos lures por formato (índices dos 6 slots/danos). */
+export const lureGroups = (format) =>
+  format === "2x2x2" ? [[0,1],[2,3],[4,5]] : [[0,1,2],[3,4,5]];
+
 /** Hazard bruto: sempre 6 danos; 3x3 = 3+3, 2x2x2 = 2+2+2; o lure mais fraco manda. */
 export function hazard(damages, format, requiredPerLure) {
   const d = [...damages].map((n) => Math.max(0, Number(n) || 0)).slice(0, 6);
   while (d.length < 6) d.push(0);
-  const groups = format === "2x2x2" ? [[0,1],[2,3],[4,5]] : [[0,1,2],[3,4,5]];
+  const groups = lureGroups(format);
   const lures = groups.map((g) => g.reduce((s, i) => s + d[i], 0));
   const weakest = Math.min(...lures);
   const req = Math.max(0, Number(requiredPerLure) || 0);
@@ -107,10 +111,31 @@ export function stats(values) {
 export const fmt = (n) => new Intl.NumberFormat("pt-BR").format(Math.round(Number(n) || 0));
 export const fmtK = (n) => {
   n = Number(n) || 0;
-  if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2).replace(".", ",") + "kk";
-  if (Math.abs(n) >= 1e3) return (n / 1e3).toFixed(1).replace(".", ",") + "k";
+  if (Math.abs(n) >= 1e6)
+    return (n / 1e6).toFixed(2).replace(/\.?0+$/, "").replace(".", ",") + "kk";
+  if (Math.abs(n) >= 1e3)
+    return (n / 1e3).toFixed(1).replace(/\.0$/, "").replace(".", ",") + "k";
   return fmt(n);
 };
+
+/**
+ * Dano digitado do jeito que o jogador escreve: "214300", "214.300"
+ * (ponto de milhar pt-BR), "214,3k", "214k", "1,28kk" — tudo vira número
+ * cheio. Sem isso, "214.300" num input numérico vira 214.3 e o lure
+ * soma 643 em vez de 643k (bug reportado com print em 29/12/2026).
+ */
+export function parseDamage(v) {
+  if (typeof v === "number") return Number.isFinite(v) && v > 0 ? v : 0;
+  let s = String(v ?? "").trim().toLowerCase().replace(/\s+/g, "");
+  if (!s) return 0;
+  let mult = 1;
+  if (s.endsWith("kk")) { mult = 1e6; s = s.slice(0, -2); }
+  else if (s.endsWith("k")) { mult = 1e3; s = s.slice(0, -1); }
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, ""); // milhar pt-BR
+  s = s.replace(",", ".");
+  const n = Number(s);
+  return Number.isFinite(n) && n > 0 ? Math.round(n * mult) : 0;
+}
 
 // ---------- Ferramentas (renovação 29/12/2026) ----------
 
@@ -143,13 +168,17 @@ export const heldTierOf = (label) => {
 
 /** Estrelar custa Diamonds MAIS kk (os dois). Valores por estrela são do
  *  usuário (estimativa); sem valor = null. */
-export function starCost(fromStar, toStar, { diamondsPerStar, kkPerStar } = {}) {
+export function starCost(fromStar, toStar, { diamondsPerStar, kkPerStar, diamondPriceKk } = {}) {
   const n = Math.max(0, clamp(toStar, 0, 10) - clamp(fromStar, 0, 10));
-  if (!n) return { stars: 0, diamonds: 0, kk: 0 };
-  const d = Number(diamondsPerStar), k = Number(kkPerStar);
-  return { stars: n,
-    diamonds: Number.isFinite(d) && d > 0 ? n * d : null,
-    kk: Number.isFinite(k) && k > 0 ? n * k : null };
+  if (!n) return { stars: 0, diamonds: 0, kk: 0, kkTotal: 0 };
+  const d = Number(diamondsPerStar), k = Number(kkPerStar), dp = Number(diamondPriceKk);
+  const diamonds = Number.isFinite(d) && d > 0 ? n * d : null;
+  const kk = Number.isFinite(k) && k > 0 ? n * k : null;
+  // Total em kk só quando os dois lados têm preço (Diamonds convertidos
+  // pelo preço do Diamond do servidor — estimativa, como o resto).
+  const kkTotal = kk !== null && diamonds !== null && Number.isFinite(dp) && dp > 0
+    ? kk + diamonds * dp : null;
+  return { stars: n, diamonds, kk, kkTotal };
 }
 
 /** Boost: custo por ponto é do usuário (estimativa). Acima de +70 o método
@@ -186,6 +215,36 @@ export function sessionGroups(sessions = []) {
   return [...by.values()].map((g) => ({ ...g,
     perH: g.balance / (g.minutes / 60), xpH: g.xp / (g.minutes / 60) }))
     .sort((a, b) => b.perH - a.perH);
+}
+
+/** Meu time: resumo dos danos (dummy já é final com held, sem runa —
+ *  held nunca soma de novo). Slot vazio/sem dano conta 0 e é sinalizado. */
+export function teamDamageSummary(damages = []) {
+  const d = Array.from({ length: 6 }, (_, i) => Math.max(0, Number(damages[i]) || 0));
+  const filled = d.filter((v) => v > 0);
+  return {
+    damages: d,
+    total: d.reduce((a, b) => a + b, 0),
+    filledCount: filled.length,
+    missingDamage: d.map((v, i) => (v > 0 ? -1 : i)).filter((i) => i >= 0),
+    weakestIndex: filled.length ? d.indexOf(Math.min(...filled)) : -1,
+    strongestIndex: filled.length ? d.indexOf(Math.max(...filled)) : -1,
+  };
+}
+
+/** Melhorias futuras: opções com custo em kk entram no ranking (menor
+ *  primeiro, melhor em destaque); sem preço = "sem dados", fora do veredito
+ *  (nunca inventamos custo). */
+export function rankOptions(options = []) {
+  const priced = options.filter((o) => o && Number.isFinite(o.kk)).sort((a, b) => a.kk - b.kk);
+  const unpriced = options.filter((o) => !o || !Number.isFinite(o.kk));
+  return { ranked: priced, best: priced[0] || null, unpriced };
+}
+
+/** Troca: balls de referência × preço da ball (estimativa); sem preço = null. */
+export function swapCostKk(ballsRef, ballPriceKk) {
+  const balls = Number(ballsRef), price = Number(ballPriceKk);
+  return balls > 0 && Number.isFinite(price) && price > 0 ? balls * price : null;
 }
 
 /** Backup: export/import com validação e teto — round-trip testável. */

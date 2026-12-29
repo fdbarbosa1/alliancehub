@@ -126,10 +126,17 @@ export const BALL_REF = { Mythic: 50000, Legendary: 22535, "Ultra Rare": 9400, "
 // Rota de Pokélogs (normal + 1ª shiny = 12 pts/log). Paras primeiro: sem shard.
 export const POKELOG_ROUTE = [
   { id: "paras", name: "Paras", dexes: [46], points: 12, shard: null, note: "Sem gastar shard — começa por ele." },
-  { id: "eevee-meowth-rattata", name: "Eevee · Meowth · Rattata", dexes: [133, 52, 19], points: 20, shard: "Eevee", note: "Grupo de shard; desconte etapa já coletada." },
-  { id: "pidgey-spearow", name: "Pidgey · Spearow", dexes: [16, 21], points: 24, shard: "Pidgey" },
-  { id: "caterpie-pineco-weedle", name: "Caterpie · Pineco · Weedle", dexes: [10, 204, 13], points: 36, shard: "Pineco" },
-  { id: "cleffa-flabebe-igglybuff", name: "Cleffa · Flabébé · Igglybuff", dexes: [173, 669, 174], points: 36, shard: "Flabébé", note: "Flabébé é log de 1.500, não 1.000." },
+  { id: "eevee", name: "Eevee", dexes: [133], points: 12, shard: "Eevee", note: "Grupo de shard Eevee · Meowth · Rattata." },
+  { id: "meowth", name: "Meowth", dexes: [52], points: 12, shard: "Eevee", note: "Grupo de shard Eevee · Meowth · Rattata." },
+  { id: "rattata", name: "Rattata", dexes: [19], points: 12, shard: "Eevee", note: "Grupo de shard Eevee · Meowth · Rattata." },
+  { id: "pidgey", name: "Pidgey", dexes: [16], points: 12, shard: "Pidgey", note: "Grupo de shard Pidgey · Spearow." },
+  { id: "spearow", name: "Spearow", dexes: [21], points: 12, shard: "Pidgey", note: "Grupo de shard Pidgey · Spearow." },
+  { id: "caterpie", name: "Caterpie", dexes: [10], points: 12, shard: "Pineco", note: "Grupo de shard Caterpie · Pineco · Weedle." },
+  { id: "pineco", name: "Pineco", dexes: [204], points: 12, shard: "Pineco", note: "Grupo de shard Caterpie · Pineco · Weedle." },
+  { id: "weedle", name: "Weedle", dexes: [13], points: 12, shard: "Pineco", note: "Grupo de shard Caterpie · Pineco · Weedle." },
+  { id: "cleffa", name: "Cleffa", dexes: [173], points: 12, shard: "Flabébé", note: "Grupo de shard Cleffa · Flabébé · Igglybuff." },
+  { id: "flabebe", name: "Flabébé", dexes: [669], points: 12, shard: "Flabébé", note: "Flabébé é log de 1.500, não 1.000." },
+  { id: "igglybuff", name: "Igglybuff", dexes: [174], points: 12, shard: "Flabébé", note: "Grupo de shard Cleffa · Flabébé · Igglybuff." },
   { id: "oddish", name: "Oddish", dexes: [43], points: 12, shard: null },
   { id: "magnemite", name: "Magnemite", dexes: [81], points: 12, shard: null, note: "Log de 1.500." },
   { id: "mightyena", name: "Mightyena", dexes: [262], points: 12, shard: null, note: "Confira a 1ª medalha: etapa coletada não rende de novo." },
@@ -184,7 +191,7 @@ export function mergeCatalog(entries) {
 }
 export async function loadCatalog() {
   try {
-    const r = await fetch("data/catalog.json?v=20261229c");
+    const r = await fetch("data/catalog.json?v=20261229e");
     if (r.ok) { const j = await r.json(); mergeCatalog(j.entries || j); }
   } catch { /* fica o catálogo curado */ }
   return CATALOG;

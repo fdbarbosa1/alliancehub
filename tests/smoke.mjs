@@ -134,7 +134,8 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   assert.deepEqual(heldCost(4, 6, { 5: 30 }).missingPrices, [6]);
   // Estrela = Diamonds + kk; boost para em +70 (acima = sem dados)
   assert.deepEqual(starCost(0, 2, { diamondsPerStar: 10, kkPerStar: 5 }),
-    { stars: 2, diamonds: 20, kk: 10 });
+    { stars: 2, diamonds: 20, kk: 10, kkTotal: null }); // sem preço do Diamond, total = sem dados
+  assert.equal(starCost(0, 2, { diamondsPerStar: 10, kkPerStar: 5, diamondPriceKk: 0.5 }).kkTotal, 20);
   assert.equal(starCost(0, 1, {}).diamonds, null);
   const bc = boostCost(60, 85, 0.1);
   assert.equal(bc.points, 10); assert.equal(bc.over70, true);
@@ -164,9 +165,88 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   console.log("ferramentas OK — tipos SR+ 75/75, etapas, held/estrela/boost, balls, sessões, backup");
 }
 
+// Meu time igual ao site pessoal (29/12/2026): resumo, lures, ranking
+{
+  const { lureGroups, teamDamageSummary, rankOptions, swapCostKk, hazard: hz2 }
+    = await import("../public/assets/logic.js");
+  assert.deepEqual(lureGroups("3x3"), [[0,1,2],[3,4,5]]);
+  assert.deepEqual(lureGroups("2x2x2"), [[0,1],[2,3],[4,5]]);
+  // Time de Fada de exemplo: lures e falta por lure conferidos na mão
+  const dmg = [221000, 210000, 215000, 205000, 200000, 195000];
+  const s = teamDamageSummary(dmg);
+  assert.equal(s.total, 1246000); assert.equal(s.weakestIndex, 5);
+  assert.equal(s.filledCount, 6); assert.deepEqual(s.missingDamage, []);
+  assert.deepEqual(teamDamageSummary([100, 0, "", null]).missingDamage, [1, 2, 3, 4, 5]);
+  const r3 = hz2(dmg, "3x3", 652000);
+  assert.deepEqual(r3.lures, [646000, 600000]);
+  assert.deepEqual(r3.perLureMissing, [6000, 52000]);
+  assert.equal(r3.closes, false);
+  assert.deepEqual(hz2(dmg, "2x2x2", 652000).lures, [431000, 420000, 395000]);
+  // Ranking melhorar × trocar: sem preço fica fora do veredito
+  const { ranked, best, unpriced } = rankOptions([
+    { label: "Melhorar A", kk: 36 }, { label: "Trocar B", kk: 12.8 },
+    { label: "Melhorar C", kk: null }]);
+  assert.equal(best.label, "Trocar B");
+  assert.deepEqual(ranked.map((o) => o.kk), [12.8, 36]);
+  assert.equal(unpriced.length, 1);
+  assert.equal(rankOptions([]).best, null);
+  assert.equal(swapCostKk(1280, 0.01), 12.8);
+  assert.equal(swapCostKk(1280, ""), null, "sem preço da ball = sem dados");
+  const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
+  for (const str of ["O que o time caça", "Hazard com esse dano", "Melhor custo-benefício agora",
+    "Ranking de opções", "Trocar por melhor", "data-picker", "data-slot-clear",
+    "data-slot-move", "data-apply-swap", "teamHazard", "pickerMatches"])
+    assert.ok(app.includes(str), "Meu time faltando: " + str);
+  assert.ok(!app.includes("Khda"), "progresso do Flávio não pode ir pro público");
+  console.log("meu time OK — slots/picker, hunts por elemento, lures, melhorar×trocar ranqueado");
+}
+
 // Regressão: damages.map(num) passa o índice como max e zera os danos
 {
   const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
   assert.ok(!app.includes(".map(num)"), "map(num) quebra Hazard (índice vira teto)");
   console.log("regressão map(num) OK");
+}
+
+// Regressão Hazard 29/12/2026: "214.300" digitado virava 214.3 e o lure
+// somava 643 em vez de 643k; fraco parecia o maior número na tela.
+{
+  const { parseDamage, fmtK, hazard: hz3 } = await import("../public/assets/logic.js");
+  assert.equal(parseDamage("214.300"), 214300);
+  assert.equal(parseDamage("214,3k"), 214300);
+  assert.equal(parseDamage("214k"), 214000);
+  assert.equal(parseDamage("214300"), 214300);
+  assert.equal(parseDamage("1,28kk"), 1280000);
+  assert.equal(parseDamage("652.000"), 652000);
+  assert.equal(parseDamage(""), 0);
+  assert.equal(parseDamage("abc"), 0);
+  assert.equal(fmtK(643000), "643k");
+  assert.equal(fmtK(442200), "442,2k");
+  assert.equal(fmtK(1286000), "1,29kk");
+  // Time do print, digitado do jeito misto que o jogador escreve:
+  const dmg = ["147.400", "147400", "147,4k", "214.300", "214300", "214,3k"].map(parseDamage);
+  const r = hz3(dmg, "3x3", 652000);
+  assert.deepEqual(r.lures, [442200, 642900]);
+  assert.equal(r.weakest, 442200); // fraco = MENOR soma, mesma unidade
+  assert.equal(r.missing, 652000 - 442200);
+  assert.deepEqual(hz3(dmg, "2x2x2", 0).lures, [294800, 361700, 428600]);
+  const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
+  assert.ok(app.includes("parseDamage(input.value)"), "dano tem que passar pelo parseDamage");
+  assert.ok(!app.includes('data-field="damage" type="number"'), "input numérico volta o bug do 214.300");
+  console.log("regressão Hazard OK — parseDamage pt-BR/k, fraco = menor lure, fmtK consistente");
+}
+
+// Revisão completa 29/12/2026: rota individual, Mega visível, selos
+{
+  const ids = POKELOG_ROUTE.map((l) => l.id);
+  assert.equal(new Set(ids).size, ids.length, "ids da rota duplicados");
+  assert.ok(POKELOG_ROUTE.every((l) => l.points === 12), "cada log da rota = 12 pts (normal + 1ª shiny)");
+  assert.equal(POKELOG_ROUTE[0].id, "paras");
+  assert.equal(POKELOG_ROUTE[0].shard, null, "Paras sem shard primeiro");
+  const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
+  assert.ok(app.includes('variant === "mega"'), "aba Mega tem que mostrar todas as Megas");
+  assert.ok(app.includes("Sem tier confirmado"), "Mega sem tier vai pra seção própria");
+  assert.ok(app.includes("wiki ES"), "selo de fonte wiki-es preciso");
+  assert.ok(app.includes("ROUTE_SPLIT"), "migração dos ids antigos da rota");
+  console.log("revisão OK — rota individual 12/log, Mega 38 visíveis, selos precisos");
 }

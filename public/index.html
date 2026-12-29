@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AllianceHub — ferramentas do PokeAlliance</title>
 <meta name="description" content="Pokélogs e runa, meu time, tier list, sessões de hunt e ferramentas do PKA. Faça login e salve seu progresso, isolado por usuário.">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" content="#080d1d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23e3350d'/%3E%3Crect y='46' width='100' height='8' fill='%23111'/%3E%3Ccircle cx='50' cy='50' r='14' fill='%23fff' stroke='%23111' stroke-width='6'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="assets/styles.css?v=20261229c">
+<link rel="stylesheet" href="assets/styles.css?v=20261229e">
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><span class="ball" aria-hidden="true"></span><div><strong>AllianceHub</strong><small>PokeAlliance · ferramentas da comunidade</small></div></div>
+  <div class="brand"><span class="ball" aria-hidden="true"></span><div><strong>Alliance<span class="hub">Hub</span></strong><small>PokeAlliance · ferramentas da comunidade</small></div></div>
   <div class="top-actions">
-    <input id="globalSearch" type="search" placeholder="Buscar Pokémon, ferramenta…" aria-label="Busca global" autocomplete="off">
+    <span class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="globalSearch" type="search" placeholder="Buscar Pokémon, ferramenta…" aria-label="Busca global" autocomplete="off"></span>
     <span id="syncBadge" class="badge" title="Estado da sincronização">visitante</span>
     <button id="authBtn" class="btn primary" type="button">Entrar</button>
   </div>
@@ -36,7 +36,8 @@
 
 <dialog id="authDialog" aria-labelledby="authTitle">
   <form id="authForm" method="dialog">
-    <h2 id="authTitle">Entrar</h2>
+    <span class="ball" aria-hidden="true"></span>
+    <h2 id="authTitle">Entrar no AllianceHub</h2>
     <p class="muted">Entre para salvar time, Pokélogs e sessões na sua conta — cada usuário só vê os próprios dados.</p>
     <label>E-mail <input id="authEmail" type="email" required autocomplete="email" maxlength="254"></label>
     <label>Senha <input id="authPassword" type="password" required minlength="8" maxlength="128" autocomplete="current-password"></label>
@@ -52,7 +53,7 @@
   </form>
 </dialog>
 
-<script src="assets/config.js?v=20261229c"></script>
-<script type="module" src="assets/app.js?v=20261229c"></script>
+<script src="assets/config.js?v=20261229e"></script>
+<script type="module" src="assets/app.js?v=20261229e"></script>
 </body>
 </html>

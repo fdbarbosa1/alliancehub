@@ -1,7 +1,8 @@
-import { CATALOG, CATALOG_COUNT, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229c";
-import { multiplier, runeStatus, shardPlan, hazard, clamp, stats, fmt, fmtK, TYPES,
+import { CATALOG, CATALOG_COUNT, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229e";
+import { multiplier, runeStatus, shardPlan, hazard, lureGroups, clamp, stats, fmt, fmtK, TYPES,
   STAGES, stageRemaining, stageComplete, heldCost, heldTierOf, starCost, boostCost,
-  ballPlan, sessionGroups, exportBackup, parseBackup } from "./logic.js?v=20261229c";
+  ballPlan, sessionGroups, exportBackup, parseBackup,
+  teamDamageSummary, rankOptions, swapCostKk, parseDamage } from "./logic.js?v=20261229e";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -15,6 +16,7 @@ const defaultState = () => ({
   pokelogStages: {},       // id -> {n1,n2,n3,s1}
   shardStock: 0, shardPrice: "",
   team: Array.from({ length: 6 }, slotDefault),
+  teamHazard: { required: "" }, // exigido por lure p/ "qual Hazard fecha" no Meu time
   sessions: [],            // {hunt, minutes, balance, xp, date}
   ballLogs: [],            // {pokemon, tier, balls}
   ballCounter: { name: "", count: 0 },
@@ -31,12 +33,43 @@ const defaultState = () => ({
 function normalizeState(raw) {
   const d = defaultState(), s = (raw && typeof raw === "object") ? raw : {};
   const out = { ...d, ...s };
-  for (const k of ["profile", "hazard", "craft", "prices", "ballCounter", "ballCarry"])
+  for (const k of ["profile", "hazard", "craft", "prices", "ballCounter", "ballCarry", "teamHazard"])
     out[k] = { ...d[k], ...(s[k] && typeof s[k] === "object" ? s[k] : {}) };
   out.hazard.damages = Array.from({ length: 6 }, (_, i) => s.hazard?.damages?.[i] ?? "");
   out.team = Array.from({ length: 6 }, (_, i) => ({ ...slotDefault(), ...(s.team?.[i] || {}) }));
   for (const k of ["sessions", "ballLogs", "hazardScenarios", "quests"])
     out[k] = Array.isArray(s[k]) ? s[k] : [];
+  // Itens importados/antigos nunca quebram nem distorcem médias.
+  out.sessions = out.sessions.filter((x) => x && typeof x === "object")
+    .map((x) => ({ hunt: String(x.hunt || "").slice(0, 60),
+      minutes: clamp(x.minutes, 0, 10080), balance: clamp(x.balance, 0, 1e12),
+      xp: clamp(x.xp, 0, 1e12), date: String(x.date || "").slice(0, 10) }))
+    .filter((x) => x.hunt && x.minutes > 0);
+  out.ballLogs = out.ballLogs.filter((x) => x && typeof x === "object")
+    .map((x) => ({ pokemon: String(x.pokemon || "").slice(0, 60), balls: clamp(x.balls, 0, 1e6) }))
+    .filter((x) => x.balls > 0);
+  out.quests = out.quests.filter((x) => x && typeof x === "object" && x.name)
+    .map((x) => ({ name: String(x.name).slice(0, 80), note: String(x.note || "").slice(0, 120), done: !!x.done }));
+  out.hazardScenarios = out.hazardScenarios.filter((x) => x && typeof x === "object")
+    .map((x) => ({ name: String(x.name || "Cenário").slice(0, 60),
+      format: x.format === "2x2x2" ? "2x2x2" : "3x3",
+      damages: Array.from({ length: 6 }, (_, i) => clamp(x.damages?.[i], 0, 1e12)),
+      required: clamp(x.required, 0, 1e12), rune: clamp(x.rune, 0, 5),
+      precision: clamp(x.precision, 0, 100) }));
+  // Rota antiga agrupada (Eevee·Meowth·Rattata num id só) -> logs individuais.
+  const ROUTE_SPLIT = { "eevee-meowth-rattata": ["eevee", "meowth", "rattata"],
+    "pidgey-spearow": ["pidgey", "spearow"],
+    "caterpie-pineco-weedle": ["caterpie", "pineco", "weedle"],
+    "cleffa-flabebe-igglybuff": ["cleffa", "flabebe", "igglybuff"] };
+  for (const [oldId, newIds] of Object.entries(ROUTE_SPLIT)) {
+    if (out.pokelogs[oldId] !== undefined || out.pokelogStages[oldId] !== undefined) {
+      for (const id of newIds) {
+        if (out.pokelogs[id] === undefined) out.pokelogs[id] = out.pokelogs[oldId];
+        if (out.pokelogStages[id] === undefined) out.pokelogStages[id] = out.pokelogStages[oldId];
+      }
+      delete out.pokelogs[oldId]; delete out.pokelogStages[oldId];
+    }
+  }
   for (const k of ["pokelogs", "pokelogStages"])
     out[k] = (s[k] && typeof s[k] === "object") ? s[k] : {};
   return out;
@@ -63,7 +96,12 @@ function persist() {
 }
 const num = (v, max = 1e9) => clamp(v, 0, max, 0);
 const entryName = (e) => e.label || (e.variant === "shiny" ? "★" + e.name : e.name);
-const findEntry = (label) => CATALOG.find((e) => entryName(e) === label);
+const findEntry = (label) => {
+  const q = String(label || "").trim();
+  return CATALOG.find((e) => entryName(e) === q)
+    || CATALOG.find((e) => entryName(e).toLowerCase() === q.toLowerCase()) || null;
+};
+const normText = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const findByName = (name) => {
   const q = String(name || "").trim().toLowerCase().replace(/^★/, "");
   return CATALOG.find((e) => e.variant === "shiny" && e.name.toLowerCase() === q)
@@ -71,6 +109,42 @@ const findByName = (name) => {
 };
 const kk = (v) => v === null || v === undefined ? "sem dados"
   : Number(v).toFixed(2).replace(".", ",") + "kk";
+
+// ---------- Identidade visual: ícones e cores ----------
+const ICONS = {
+  inicio: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
+  pokelogs: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+  time: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><circle cx="17.5" cy="9" r="2.8"/><path d="M16 15.2c2.6.2 4.7 1.7 5.4 4.8"/>',
+  tier: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
+  sessoes: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  ferramentas: '<path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3z"/>',
+  hunts: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
+  rotacoes: '<circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M5 16.5v-5a4 4 0 0 1 4-4h6.5"/>',
+  hazard: '<path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/>',
+  balls: '<circle cx="12" cy="12" r="9"/><path d="M3.5 9.5h17M3.5 14.5h17"/><circle cx="12" cy="12" r="2.6"/>',
+  craft: '<path d="m14 5 5 5L8.5 20.5a2.1 2.1 0 0 1-3-3z"/><path d="m12.5 6.5 5 5"/>',
+  quests: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-3-2.2L13 21l-3-2.2L7 21l-3-2.2V4a1 1 0 0 1 2-1z" transform="translate(1 0)"/><path d="M9 8h6M9 12h6"/>',
+  precos: '<path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="8" cy="8" r="1.8"/>',
+  links: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  backup: '<path d="M5 3h11l5 5v13H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/>',
+  rune: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
+};
+const icon = (name) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+const ELEMENT_COLORS = { Normal: "#b8b8a8", Fogo: "#ff7a45", "Água": "#4fa8ff",
+  "Elétrico": "#ffd83d", Planta: "#5fd35f", Gelo: "#7fe3e0", Lutador: "#e0654f",
+  Veneno: "#b678e0", Terra: "#d9a45b", Voador: "#9db8ff", "Psíquico": "#ff7ab8",
+  Inseto: "#a8c93f", Pedra: "#c2a878", Fantasma: "#9a8ae0", "Dragão": "#8a7bff",
+  Sombrio: "#a89ab5", "Aço": "#b8c4d4", Fada: "#ff9fd0" };
+const elColor = (el) => ELEMENT_COLORS[el] || "#8c9ee0";
+const elChip = (el, suffix = "") => el
+  ? `<span class="chip el" style="--el:${elColor(el)}">${esc(el)}${suffix}</span>` : "";
+const tierChip = (tier) => tier
+  ? `<span class="chip tier tier-${tier.toLowerCase().replace(/\s+/g, "-")}">${esc(tier)}</span>`
+  : '<span class="chip">sem dados</span>';
+const multChip = (mult) =>
+  `<span class="chip mult${mult < 2 ? " half" : ""}">${String(mult).replace(".", ",")}×</span>`;
+const eyebrow = (iconName, text) => `<p class="eyebrow">${icon(iconName)}${text}</p>`;
 // Sprite com fallback em cadeia (jsDelivr → raw GitHub → espécie base →
 // inicial do nome). Nunca imagem quebrada; estrela dourada só no nome.
 function spriteImg(e, cls = "mini") {
@@ -116,7 +190,7 @@ async function setUser(u) {
     if (!error && data?.state) { state = normalizeState(data.state); localStorage.setItem(LS_KEY, JSON.stringify(state)); }
     else if (!error) persist(); // primeira vez: sobe o estado local pra conta
     render();
-  }
+  } else if (changed) render(); // saiu: tela reflete visitante na hora
 }
 function authMsg(t) { $("#authError").textContent = t || ""; }
 $("#authBtn").addEventListener("click", async () => {
@@ -135,6 +209,8 @@ $("#authForm").addEventListener("submit", async (ev) => {
 });
 $("#signupBtn").addEventListener("click", async () => {
   if (!supabase) return authMsg("Login não configurado neste deploy ainda.");
+  if (!$("#authEmail").value.includes("@")) return authMsg("Digite um e-mail válido.");
+  if ($("#authPassword").value.length < 8) return authMsg("Senha com pelo menos 8 caracteres.");
   const { error } = await supabase.auth.signUp({
     email: $("#authEmail").value.trim(), password: $("#authPassword").value,
     options: { emailRedirectTo: location.origin } });
@@ -161,7 +237,7 @@ const TOOLS = [["hunts", "Hunts por elemento"], ["rotacoes", "Rotações · Hunt
   ["quests", "Quests"], ["precos", "Preços do servidor"], ["links", "Links"], ["backup", "Backup"]];
 function renderNav() {
   $("#mainNav").innerHTML = TABS.map(([id, label]) =>
-    `<button type="button" data-tab="${id}" class="${tab === id ? "active" : ""}">${label}</button>`).join("");
+    `<button type="button" data-tab="${id}" class="${tab === id ? "active" : ""}" ${tab === id ? 'aria-current="page"' : ""}>${icon(id)}<span>${label}</span></button>`).join("");
   $("#mainNav").querySelectorAll("button").forEach((b) =>
     b.addEventListener("click", () => { tab = b.dataset.tab; render(); }));
 }
@@ -172,7 +248,10 @@ $("#globalSearch").addEventListener("input", (e) => {
   if (tool) { tab = "ferramentas"; state.tool = tool[0]; render(); return; }
   const t = TABS.find(([, l]) => l.toLowerCase().includes(q));
   if (t) { tab = t[0]; render(); return; }
-  if (CATALOG.some((c) => entryName(c).toLowerCase().includes(q))) { tab = "tier"; render(q); }
+  if (CATALOG.some((c) => entryName(c).toLowerCase().includes(q)
+      || (c.tier || "").toLowerCase().includes(q)
+      || c.types.some((t) => t.toLowerCase().includes(q))
+      || (c.fighting || "").toLowerCase().includes(q))) { tab = "tier"; render(q); }
 });
 
 // ---------- Domínio compartilhado ----------
@@ -191,55 +270,79 @@ function bestHunts(element, fairyAura, limit = 6) {
     .slice(0, limit);
 }
 const sourceSeal = (e) => e.source === "wiki" ? '<span class="chip ok">wiki oficial</span>'
+  : e.source === "wiki-es" ? '<span class="chip">wiki ES · comunidade</span>'
   : e.source ? '<span class="chip">comunidade</span>' : "";
 function pokeCard(e, extra = "") {
   const name = entryName(e).replace("★", '<span class="star">★</span>');
-  return `<div class="poke"><div class="avatar" aria-hidden="true"><span class="initial">${esc(e.name[0])}</span>${spriteImg(e, "avatar-img")}</div>
-    <div><strong>${name}</strong> ${e.tier ? `<span class="chip gold">${esc(e.tier)}</span>` : '<span class="chip">sem dados</span>'} ${sourceSeal(e)}
-    <div class="muted">#${e.dex}${e.types.length ? " · " + esc(e.types.join("/")) : ""}${e.fighting ? " · bate " + esc(e.fighting) + (e.fightingAssumed ? " (pelo tipo)" : "") : ""} · gen ${e.gen}${e.hp ? " · HP " + e.hp : ""}${e.level ? " · lvl " + e.level : ""}</div>
+  const el = e.fighting || e.types[0];
+  return `<div class="poke"><div class="avatar" style="--el:${elColor(el)}" aria-hidden="true"><span class="initial">${esc(e.name[0])}</span>${spriteImg(e, "avatar-img")}</div>
+    <div class="poke-main"><span class="poke-name">${name}</span> ${tierChip(e.tier)} ${sourceSeal(e)}
+    <div class="poke-meta">#${e.dex}${e.types.length ? " · " + esc(e.types.join("/")) : ""} · gen ${e.gen}${e.hp ? " · HP " + e.hp : ""}${e.level ? " · lvl " + e.level : ""}</div>
+    ${e.fighting ? `<div>${elChip(e.fighting, e.fightingAssumed ? " (pelo tipo)" : "")}</div>` : ""}
     ${e.note ? `<div class="muted">${esc(e.note)}</div>` : ""}${extra}
     ${e.moves ? `<details><summary>Moveset</summary>${e.moves.map((m) => `<div>${esc(m)}</div>`).join("")}</details>` : ""}
     </div></div>`;
 }
-const huntLine = (h) => `<p>${spriteImg(h.e)} ${esc(entryName(h.e))} <span class="chip gold">${h.mult}×</span>
-  <span class="muted">${esc(h.e.tier)} · ${esc(h.e.types.join("/"))}${MAPPED_HUNTS.includes(h.e.name) ? " · mapeada" : ""}</span></p>`;
+const huntLine = (h) => `<div class="hunt-line">${spriteImg(h.e)}
+  <span><span class="hunt-name">${esc(entryName(h.e))}</span>
+  <span class="muted"> · ${esc(h.e.types.join("/"))}${MAPPED_HUNTS.includes(h.e.name) ? " · mapeada" : ""}</span></span>
+  ${tierChip(h.e.tier)}${multChip(h.mult)}</div>`;
 
 // ---------- Início ----------
 function viewInicio() {
   const p = state.profile, r = runeStatus(num(p.balance), clamp(p.rune, 0, 5));
   const next = nextLog(), team = teamEntries();
-  const el = team[0]?.entry.fighting;
-  const hunts = el ? bestHunts(el, team.some((t) => t.entry.fairyAura || t.entry.fighting === "Fada")) : [];
+  const elCount = {};
+  for (const t of team) if (t.entry.fighting) elCount[t.entry.fighting] = (elCount[t.entry.fighting] || 0) + 1;
+  const el = Object.entries(elCount).sort((a, b) => b[1] - a[1])[0]?.[0];
+  const hunts = el ? bestHunts(el, el === "Fada") : []; // Fairy Aura só nos golpes de Fada
   const s = stats(state.sessions.map((x) => x.minutes ? x.balance / (x.minutes / 60) : 0));
   const damages = state.team.map((x) => num(x.damage));
   const hz3 = hazard(damages, "3x3", 0), hz2 = hazard(damages, "2x2x2", 0);
-  return `<div class="grid">
-    <section class="card"><h2>Personagem</h2>
+  const pct = r.cost ? Math.min(100, num(p.balance) / r.cost * 100) : 100;
+  const toolDesc = { hunts: "quem apanha 2×/1,5×", rotacoes: "Hunt Finder completo",
+    hazard: "6 danos, lure fraco manda", balls: "contador e médias", craft: "custo do boost" };
+  return `<div class="home-grid">
+    <section class="card">${eyebrow("inicio", "Personagem")}
+      <h2>${p.char ? esc(p.char) : "Seu char"}</h2>
       <label>Char <input data-bind="profile.char" value="${esc(p.char)}" maxlength="40" placeholder="nome do char"></label>
       <div class="row"><label>Mundo <input data-bind="profile.world" value="${esc(p.world)}" maxlength="30" placeholder="seu mundo"></label>
       <label>Level <input data-bind="profile.level" type="number" min="1" max="2000" value="${esc(p.level)}"></label></div>
       <p class="muted">${user ? "Dados salvos na sua conta, isolados dos outros usuários." : "Visitante: dados só neste aparelho. Entre para salvar na conta."}</p>
     </section>
-    <section class="card"><h2>Pokélogs &amp; runa</h2>
-      <p><span class="big">${fmt(p.balance)}/${fmt(r.cost || p.balance)}</span> pts · runa de Attack nível ${clamp(p.rune, 0, 5)}</p>
-      <div class="bar"><i style="width:${r.cost ? Math.min(100, num(p.balance) / r.cost * 100) : 100}%"></i></div>
-      <p>${r.cost ? `Faltam <strong>${fmt(r.missing)} pts</strong> pra runa ${r.next} (comprar gasta os pontos).` : "Runa no máximo ✓"}</p>
-      ${next ? `<p>Próximo log: ${(next.dexes || []).map((d) => dexImg(d)).join("")} <strong>${esc(next.name)}</strong> (+${stageRemaining(logStages(next.id))} pts restantes${next.shard ? "" : ", sem gastar shard"})</p>` : ""}
+    <section class="card">${eyebrow("rune", "Pokélogs & runa")}
+      <div class="rune-hero"><span class="big">${fmt(p.balance)}</span>
+        <span class="of">/ ${fmt(r.cost || p.balance)} pts · runa de Attack nível ${clamp(p.rune, 0, 5)}</span></div>
+      <div class="bar" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+      <div class="bar-meta"><span>${r.cost ? `Faltam <strong>${fmt(r.missing)} pts</strong> pra runa ${r.next}` : "Runa no máximo ✓"}</span><span>${Math.round(pct)}%</span></div>
+      <p class="muted">Comprar a runa gasta os pontos.</p>
+      ${next ? `<div class="next-log">${(next.dexes || []).map((d) => dexImg(d)).join("")}
+        <span>Próximo log<br><strong>${esc(next.name)}</strong>
+        <span class="muted">+${stageRemaining(logStages(next.id))} pts${next.shard ? "" : " · sem gastar shard"}</span></span></div>` : ""}
       <button class="btn primary" data-goto="pokelogs">Abrir Pokélogs</button>
     </section>
-    <section class="card"><h2>Meu time</h2>
-      ${team.length ? team.map((t) => `<span class="chip">${spriteImg(t.entry)}${esc(entryName(t.entry))} · ${esc(t.entry.fighting)}</span>`).join("")
-        : `<p class="muted">Nenhum Pokémon ainda (máx. 6).</p>`}
-      ${damages.some((d) => d > 0) ? `<p class="muted">Hazard — lure mais fraco: 3x3 <strong>${fmtK(hz3.weakest)}</strong> · 2x2x2 <strong>${fmtK(hz2.weakest)}</strong></p>` : ""}
-      ${hunts.length ? `<p>Melhores hunts SR+ do elemento ${esc(el)}:</p>${hunts.slice(0, 3).map(huntLine).join("")}` : ""}
-      <button class="btn" data-goto="time">Montar time</button>
+    <section class="card">${eyebrow("time", "Meu time")}
+      <h2>${team.length ? team.length + "/6 no time" : "Monte seu time"}</h2>
+      ${team.length ? `<div class="row">${team.map((t) =>
+          `<span class="chip team-chip">${spriteImg(t.entry)}<span><strong>${esc(entryName(t.entry))}</strong><br>${elChip(t.entry.fighting)}</span></span>`).join("")}</div>`
+        : `<div class="empty">Nenhum Pokémon ainda (máx. 6).</div>`}
+      ${damages.some((d) => d > 0) ? `<div class="stat-row">
+        <div class="stat"><b>${fmtK(hz3.weakest)}</b><span>Hazard 3x3 · lure fraco</span></div>
+        <div class="stat"><b>${fmtK(hz2.weakest)}</b><span>Hazard 2x2x2 · lure fraco</span></div>
+        <div class="stat"><b>${fmtK(damages.reduce((a, b) => a + b, 0))}</b><span>dano total do time</span></div></div>
+        <p class="muted">3x3: ${hz3.lures.map(fmtK).join(" · ")} · 2x2x2: ${hz2.lures.map(fmtK).join(" · ")}</p>` : ""}
+      ${hunts.length ? `<h3>Melhores hunts SR+ ${elChip(el)}</h3>${hunts.slice(0, 3).map(huntLine).join("")}` : ""}
+      <button class="btn" data-goto="time">${team.length ? "Ver meu time" : "Montar time"}</button>
     </section>
-    <section class="card"><h2>Sessões de hunt</h2>
-      <p>${state.sessions.length ? `${state.sessions.length} sessão(ões) · balance/h médio <strong>${fmtK(s?.mean)}</strong>` : "Nenhuma sessão registrada ainda."}</p>
-      <button class="btn" data-goto="sessoes">Registrar sessão</button>
+    <section class="card">${eyebrow("sessoes", "Sessões de hunt")}
+      ${state.sessions.length ? `<div class="stat-row">
+          <div class="stat"><b>${state.sessions.length}</b><span>sessão(ões)</span></div>
+          <div class="stat"><b>${fmtK(s?.mean)}</b><span>balance/h médio</span></div></div>`
+        : `<div class="empty">Nenhuma sessão registrada ainda.</div>`}
+      <p><button class="btn" data-goto="sessoes">Registrar sessão</button></p>
       <h3>Ferramentas</h3>
-      <div class="row">${TOOLS.slice(0, 5).map(([id, l]) =>
-        `<button class="btn small" data-tool="${id}">${l}</button>`).join("")}</div>
+      <div class="tool-shortcuts">${TOOLS.slice(0, 5).map(([id, l]) =>
+        `<button class="tool-shortcut" data-tool="${id}">${icon(id)}<b>${l}</b><span>${toolDesc[id] || ""}</span></button>`).join("")}</div>
     </section>
   </div>`;
 }
@@ -252,7 +355,7 @@ function viewPokelogs() {
   const plan = shardPlan(r.missing, { freePoints, stock: num(state.shardStock) });
   const routeRemaining = POKELOG_ROUTE.reduce((sum, l) => sum + stageRemaining(logStages(l.id)), 0);
   return `<div class="grid">
-    <section class="card"><h2>Saldo &amp; runa</h2>
+    <section class="card">${eyebrow("rune", "Pokélogs")}<h2>Saldo &amp; runa</h2>
       <p><span class="big">${fmt(p.balance)}/${fmt(r.cost)}</span> · faltam <strong>${fmt(r.missing)}</strong></p>
       <div class="bar"><i style="width:${r.cost ? Math.min(100, num(p.balance) / r.cost * 100) : 100}%"></i></div>
       <div class="row">
@@ -264,7 +367,7 @@ function viewPokelogs() {
       <p class="muted">Comprar gasta os pontos. Etapa já coletada não rende de novo — confira a 1ª medalha.</p>
       <p class="muted">Rota restante: <strong>${routeRemaining} pts</strong> em ${POKELOG_ROUTE.filter((l) => !stageComplete(logStages(l.id))).length} log(s).</p>
     </section>
-    <section class="card"><h2>Plano de shards</h2>
+    <section class="card">${eyebrow("pokelogs", "Rota")}<h2>Plano de shards</h2>
       ${next ? `<p>Próximo log: ${(next.dexes || []).map((d) => dexImg(d)).join("")} <strong>${esc(next.name)}</strong>
         (+${stageRemaining(logStages(next.id))} pts restantes${next.shard ? ", usa shard " + esc(next.shard) : ", sem gastar shard"})</p>` : "<p>Rota completa ✓</p>"}
       <p>Depois dele faltam <strong>${fmt(plan.afterFree)} pts</strong> → plano de <strong>${plan.shards} shards</strong>
@@ -276,15 +379,15 @@ function viewPokelogs() {
       ${state.shardPrice ? `<p>Custo estimado: <strong>${kk(plan.toBuy * num(state.shardPrice))}</strong> <span class="chip">estimativa</span></p>` : ""}
       <p class="muted">Antes de farmar: confirme Shiny Buff 100% + Pokélog Boost ligados.</p>
     </section>
-    <section class="card"><h2>Rota em checklist · editor por etapa</h2>
+    <section class="card">${eyebrow("pokelogs", "Checklist")}<h2>Rota em checklist · editor por etapa</h2>
       <p class="muted">Normal +1/+3/+6 = 10 pts · Shiny 1ª +2 · rota = normal + 1ª shiny = 12/log.
       Log antigo parcial: marque só as etapas já feitas — o restante recalcula sozinho.</p>
       ${POKELOG_ROUTE.map((l) => { const st = logStages(l.id), done = stageComplete(st);
-        return `<div class="logrow">
-        <label style="margin:0"><input type="checkbox" data-log="${l.id}" ${done ? "checked" : ""}>
+        return `<div class="logrow${done ? " done" : ""}"><div class="logrow-head">
+        <label><input type="checkbox" data-log="${l.id}" ${done ? "checked" : ""}>
           ${(l.dexes || []).map((d) => dexImg(d)).join("")} <strong>${esc(l.name)}</strong></label>
         <span class="chip ${done ? "ok" : "gold"}">${done ? "✓ feito" : "+" + stageRemaining(st) + " pts"}</span>
-        <span class="muted">${esc(l.note || (l.shard ? "Shard " + l.shard : "sem shard"))}</span>
+        <span class="muted">${esc(l.note || (l.shard ? "Shard " + l.shard : "sem shard"))}</span></div>
         <div class="row stages">${STAGES.map((s) =>
           `<label class="stage"><input type="checkbox" data-stage="${l.id}:${s.id}" ${st[s.id] ? "checked" : ""}> ${s.label} +${s.points}</label>`).join("")}
         </div></div>`; }).join("")}
@@ -298,75 +401,202 @@ function improvementRows() {
   return teamEntries().map(({ slot: s, i, entry }) => {
     const held = heldCost(heldTierOf(s.held), num(s.targetHeld) || heldTierOf(s.held), prices);
     const star = starCost(num(s.star), num(s.targetStar) || num(s.star),
-      { diamondsPerStar: state.prices.starDiamonds, kkPerStar: state.prices.starKk });
+      { diamondsPerStar: state.prices.starDiamonds, kkPerStar: state.prices.starKk,
+        diamondPriceKk: state.prices.diamond });
     const boost = boostCost(num(s.boost), num(s.targetBoost) || num(s.boost), state.prices.boostKk);
-    const parts = [held.cost, star.kk, boost.kk];
+    const parts = [held.cost, star.kkTotal, boost.kk];
     const totalKk = parts.every((v) => v !== null) ? parts.reduce((a, b) => a + b, 0) : null;
     const wants = held.cost > 0 || star.stars > 0 || boost.points > 0 || held.missingPrices.length;
     return { s, i, entry, held, star, boost, totalKk, wants };
   }).filter((r) => r.wants);
 }
+// Picker do slot: busca com imagem, tier e elemento que bate (datalist não
+// mostra imagem). Ultimate fica fora (ainda indisponível no jogo).
+function pickerMatches(query) {
+  const q = normText(query).replace(/^★/, "").trim();
+  const pool = CATALOG.filter((e) => e.variant !== "ultimate" && (e.tier || e.variant === "mega"));
+  const score = (e) => {
+    const name = normText(entryName(e)).replace(/^★/, "");
+    if (!q) return 2;
+    if (name.startsWith(q)) return 0;
+    if (name.includes(q)) return 1;
+    return 9;
+  };
+  return pool.map((e) => ({ e, s: score(e) })).filter((x) => x.s < 9)
+    .sort((a, b) => a.s - b.s
+      || TIER_ORDER.indexOf(a.e.tier || "T7") - TIER_ORDER.indexOf(b.e.tier || "T7")
+      || entryName(a.e).localeCompare(entryName(b.e)))
+    .slice(0, 10).map((x) => x.e);
+}
+function pickerResultsHtml(i, query) {
+  const inTeam = new Set(teamEntries().map((t) => entryName(t.entry)));
+  const list = pickerMatches(query);
+  if (!list.length) return '<p class="muted">Nada com esse nome na base (sem tier = fora).</p>';
+  return list.map((e) => {
+    const label = entryName(e);
+    const name = label.replace("★", '<span class="star">★</span>');
+    return `<button type="button" class="picker-item" data-pick="${i}" data-pick-name="${esc(label)}">
+      ${spriteImg(e)}<span class="picker-main"><strong>${name}</strong>
+      <span class="muted">${e.fighting ? "bate " + esc(e.fighting) + (e.fightingAssumed ? " (pelo tipo)" : "") : "elemento sem dados"} · ${esc(e.types.join("/"))}</span></span>
+      ${e.tier ? tierChip(e.tier) : '<span class="chip">Mega · sem dados</span>'}
+      ${inTeam.has(label) ? '<span class="chip">no time</span>' : ""}</button>`;
+  }).join("");
+}
+function slotSummaryChips(s, entry) {
+  const chips = [];
+  if (entry?.fighting) chips.push(`bate ${esc(entry.fighting)}${entry.fightingAssumed ? " (pelo tipo)" : ""}`);
+  chips.push(num(s.damage) ? `dano ${fmtK(num(s.damage))}` : "dano não preenchido");
+  if (s.held) chips.push(esc(s.held));
+  chips.push(`estrela ${num(s.star)}`);
+  chips.push(`boost +${num(s.boost)}`);
+  return `<div class="row summary-chips">${chips.map((c) => `<span class="chip">${c}</span>`).join("")}</div>`;
+}
 function viewTime() {
-  const options = CATALOG.filter((e) => e.tier || e.variant === "mega")
-    .map((e) => `<option value="${esc(entryName(e))}">`).join("");
   const team = teamEntries();
-  const el = team[0]?.entry.fighting;
-  const fairy = team.some((t) => t.entry.fairyAura || t.entry.fighting === "Fada");
-  const hunts = el ? bestHunts(el, fairy) : [];
-  const damages = state.team.map((s) => num(s.damage));
-  const hz3 = hazard(damages, "3x3", 0), hz2 = hazard(damages, "2x2x2", 0);
-  const filled = damages.filter((d) => d > 0);
-  const weakestIdx = filled.length ? damages.indexOf(Math.min(...filled)) : -1;
-  const swap = el ? CATALOG.filter((e) => e.variant === "shiny" && e.fighting === el && e.tier &&
-      !team.some((t) => entryName(t.entry) === entryName(e)))
-    .sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier))[0] : null;
-  const swapBalls = swap ? (BALL_REF[swap.tier] || null) : null;
-  const swapKk = swapBalls && num(state.prices.ball) ? swapBalls * num(state.prices.ball) : null;
+  const summary = teamDamageSummary(state.team.map((s) => s.damage));
+  const damages = summary.damages;
+  const names = state.team.map((s) => s.name);
+  const duplicated = new Set(names.filter((n, i) => n && names.indexOf(n) !== i));
   const rows = improvementRows();
-  const candidates = [
-    ...rows.filter((r) => r.totalKk !== null).map((r) => ({ label: "Melhorar " + entryName(r.entry), kk: r.totalKk })),
-    ...(swapKk !== null ? [{ label: "Trocar por " + entryName(swap), kk: swapKk }] : []),
-  ].sort((a, b) => a.kk - b.kk);
-  return `<datalist id="pokeList">${options}</datalist><div class="grid">
-    ${state.team.map((s, i) => `<section class="card"><h3>Slot ${i + 1}</h3>
-      <label>Pokémon <input data-team="${i}" data-field="name" list="pokeList" value="${esc(s.name)}" maxlength="60" placeholder="★Delcatty"></label>
-      ${findEntry(s.name) ? pokeCard(findEntry(s.name)) : '<p class="muted">Escolha da lista (máx. 6 no time).</p>'}
-      <div class="row">
-        <label>Dano dummy (final, com held) <input data-team="${i}" data-field="damage" type="number" min="0" value="${esc(s.damage)}" placeholder="210000"></label>
-        <label>Held <input data-team="${i}" data-field="held" value="${esc(s.held)}" maxlength="30"></label>
-        <label>Estrelas <input data-team="${i}" data-field="star" type="number" min="0" max="5" value="${esc(s.star)}"></label>
-        <label>Boost <input data-team="${i}" data-field="boost" type="number" min="0" max="100" value="${esc(s.boost)}"></label>
-      </div>
+  const rowBySlot = new Map(rows.map((r) => [r.i, r]));
+  // Elementos que o time bate (na ordem dos slots), com quem caça cada um.
+  const elements = [];
+  for (const t of team) {
+    if (!t.entry.fighting) continue;
+    let g = elements.find((x) => x.element === t.entry.fighting);
+    if (!g) { g = { element: t.entry.fighting, members: [] }; elements.push(g); }
+    g.members.push(t);
+  }
+  const required = num(state.teamHazard?.required);
+  const hzByFormat = ["3x3", "2x2x2"].map((format) =>
+    ({ format, groups: lureGroups(format), res: hazard(damages, format, required) }));
+  // Trocas: melhores shiny dos elementos do time, fora do time (top 3).
+  const teamLabels = new Set(team.map((t) => entryName(t.entry)));
+  const swaps = elements.length ? CATALOG
+    .filter((e) => e.variant === "shiny" && e.tier && elements.some((g) => g.element === e.fighting)
+      && !teamLabels.has(entryName(e)))
+    .sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier)
+      || Number(b.fairyAura || false) - Number(a.fairyAura || false)
+      || entryName(a).localeCompare(entryName(b)))
+    .slice(0, 3)
+    .map((e) => ({ entry: e, balls: BALL_REF[e.tier] || null,
+      kk: swapCostKk(BALL_REF[e.tier], state.prices.ball) })) : [];
+  const { ranked, best, unpriced } = rankOptions([
+    ...rows.map((r) => ({ kind: "melhorar", label: "Melhorar " + entryName(r.entry), kk: r.totalKk, entry: r.entry })),
+    ...swaps.map((sw) => ({ kind: "trocar", label: "Trocar por " + entryName(sw.entry), kk: sw.kk, entry: sw.entry })),
+  ]);
+  const targetSlot = summary.weakestIndex >= 0 ? summary.weakestIndex
+    : state.team.findIndex((s) => !s.name);
+  const slotCard = (s, i) => {
+    const entry = findEntry(s.name);
+    const r = rowBySlot.get(i);
+    return `<section class="card slot${summary.weakestIndex === i && entry ? " weakest" : ""}${entry ? "" : " empty-slot"}">
+      <div class="row spread"><h3>Slot ${i + 1}${summary.weakestIndex === i && entry ? ' <span class="chip gold">menor dano</span>' : ""}</h3>
+        <span class="row slot-actions">
+          <button class="btn small ghost" data-slot-move="${i}:-1" ${i === 0 ? "disabled" : ""} title="Mover pra cima (ordem dos lures)">↑</button>
+          <button class="btn small ghost" data-slot-move="${i}:1" ${i === 5 ? "disabled" : ""} title="Mover pra baixo (ordem dos lures)">↓</button>
+          ${s.name ? `<button class="btn small ghost" data-slot-clear="${i}">remover</button>` : ""}
+        </span></div>
+      ${entry ? pokeCard(entry) + slotSummaryChips(s, entry)
+        : `<div class="empty">${s.name ? "Não achei “" + esc(s.name) + "” na base — escolha na busca abaixo." : "Slot vazio — busque um Pokémon (máx. 6 no time)."}</div>`}
+      ${entry && duplicated.has(s.name) ? '<p class="muted">⚠ Repetido no time.</p>' : ""}
+      ${entry && !num(s.damage) ? '<p class="muted">Sem dano do dummy: conta 0 no Hazard.</p>' : ""}
+      <label>${entry ? "Trocar Pokémon" : "Buscar Pokémon"}
+        <input data-picker="${i}" maxlength="60" autocomplete="off"
+          placeholder="nome — ex.: Delcatty, Mega Clefable, Smeargle"></label>
+      <div class="picker-results" id="picker-${i}" hidden></div>
+      <details ${entry ? "" : "open"}><summary>Editar dano, held, estrela e boost</summary>
+        <div class="row">
+          <label>Dano dummy (final, com held) <input data-team="${i}" data-field="damage" inputmode="decimal" value="${s.damage ? fmt(num(s.damage)) : ""}" placeholder="214.300 ou 214,3k"></label>
+          <label>Held atual <input data-team="${i}" data-field="held" list="heldList" value="${esc(s.held)}" maxlength="30"></label>
+          <label>Estrelas <input data-team="${i}" data-field="star" type="number" min="0" max="5" value="${esc(s.star)}"></label>
+          <label>Boost <input data-team="${i}" data-field="boost" type="number" min="0" max="100" value="${esc(s.boost)}"></label>
+        </div>
+        <p class="muted">Dano do dummy já é o final com o held colocado e sem a runa — held não soma de novo.
+        Pode digitar 214300, 214.300 ou 214,3k.</p>
+      </details>
       <details><summary>Meta de melhoria</summary><div class="row">
         <label>Held alvo (tier) <input data-team="${i}" data-field="targetHeld" type="number" min="0" max="6" value="${esc(s.targetHeld)}" placeholder="5"></label>
         <label>Estrela alvo <input data-team="${i}" data-field="targetStar" type="number" min="0" max="5" value="${esc(s.targetStar)}"></label>
         <label>Boost alvo <input data-team="${i}" data-field="targetBoost" type="number" min="0" max="100" value="${esc(s.targetBoost)}"></label>
-      </div></details>
+      </div>
+      ${r ? `<p class="muted">Custo dessa meta: held ${kk(r.held.cost)}${r.held.missingPrices.length ? ` (falta preço T${r.held.missingPrices.join(", T")})` : ""} ·
+        estrela ${r.star.diamonds === null ? "sem dados" : r.star.diamonds + " Diamonds"} + ${kk(r.star.kk)} ·
+        boost ${kk(r.boost.kk)}${r.boost.over70 ? " (só até +70)" : ""} · <strong>total ${kk(r.totalKk)}</strong></p>` : ""}
+      </details>
       ${num(s.boost) > 70 || num(s.targetBoost) > 70 ? '<p class="muted">Boost acima de +70: método muda, custo/chance <strong>sem dados</strong> — cálculo para em +70.</p>' : ""}
-    </section>`).join("")}
-    <section class="card"><h2>O que o time caça</h2>
-      ${el ? `<p>Elemento principal: <strong>${esc(el)}</strong>${fairy ? " · Fairy Aura: 2× em todo Dragão" : ""}</p>
-        ${hunts.map(huntLine).join("") || '<p class="muted">Sem hunt SR+ a 1,5×+ nesse elemento na base.</p>'}
-        <p class="muted">Só Super Rare pra cima, multiplicador líquido (sem 4×).</p>`
-        : '<p class="muted">Monte o time para ver as hunts.</p>'}
-      <h3>Hazard com esse dano</h3>
-      <p>3x3 lures: <strong>${hz3.lures.map(fmtK).join(" · ")}</strong> (fraco ${fmtK(hz3.weakest)}) ·
-         2x2x2: <strong>${hz2.lures.map(fmtK).join(" · ")}</strong> (fraco ${fmtK(hz2.weakest)})</p>
-      <p class="muted">O lure mais fraco manda. Nível exato: calculadora bruta em Ferramentas.</p>
+    </section>`;
+  };
+  const lureHtml = ({ format, groups, res }) => `
+    <h3>${format} — lure mais fraco <strong>${fmtK(res.weakest)}</strong>
+      ${res.closes === null ? "" : res.closes ? '<span class="check">fecha ✓</span>'
+        : `<span class="chip gold">faltam ${fmtK(res.missing)}</span>`}</h3>
+    <div class="row lures">${groups.map((g, li) => `
+      <div class="lure${res.lures[li] === res.weakest ? " weak" : ""}">
+        <strong>Lure ${li + 1} · ${fmtK(res.lures[li])}</strong>
+        ${res.lures[li] === res.weakest ? '<span class="chip gold">mais fraco</span>' : ""}
+        ${g.map((i) => { const e = findEntry(state.team[i].name);
+          return `<div class="lure-member">${e ? spriteImg(e) : ""}<span>${e ? esc(entryName(e)) : "slot " + (i + 1) + " vazio"}
+            <span class="muted">${fmtK(damages[i])}</span></span></div>`; }).join("")}
+        ${res.closes === null ? "" : res.perLureMissing[li] > 0
+          ? `<div class="muted">faltam ${fmtK(res.perLureMissing[li])} neste lure</div>`
+          : '<div class="check">fecha ✓</div>'}
+      </div>`).join("")}</div>`;
+  return `<datalist id="heldList">${[1,2,3,4,5,6].map((t) => `<option value="Attack T${t}">`).join("")}</datalist>
+  <section class="card team-head">${eyebrow("time", "Meu time")}<div class="row spread"><h2>Seu time de 6</h2>
+    <span class="chip">${team.length}/6 Pokémon</span></div>
+    ${team.length ? `<div class="row">${team.map((t) =>
+        `<span class="chip team-chip">${spriteImg(t.entry)}<span><strong>${esc(entryName(t.entry))}</strong><br>${elChip(t.entry.fighting)}</span></span>`).join("")}</div>
+      <p class="muted">Elementos: ${elements.map((g) => `<strong>${esc(g.element)}</strong> (${g.members.length})`).join(" · ") || "sem dados"}
+      · dano total <strong>${fmtK(summary.total)}</strong>${summary.weakestIndex >= 0
+        ? ` · menor dano: slot ${summary.weakestIndex + 1}` : ""}</p>`
+      : '<p class="muted">Monte o time nos slots abaixo — hunts, Hazard e melhorias aparecem sozinhos.</p>'}
+  </section>
+  <div class="grid">${state.team.map(slotCard).join("")}</div>
+  <div class="grid">
+    <section class="card">${eyebrow("hunts", "Hunts")}<h2>O que o time caça</h2>
+      ${elements.length ? elements.map((g) => {
+          const hunts = bestHunts(g.element, g.element === "Fada");
+          return `<h3>${elChip(g.element)} ${g.members.map((t) => spriteImg(t.entry)).join("")}</h3>
+            ${g.element === "Fada" ? '<p class="muted">Fairy Aura: 2× em todo Dragão.</p>' : ""}
+            ${hunts.map(huntLine).join("") || '<p class="muted">Sem hunt SR+ a 1,5×+ nesse elemento na base.</p>'}`;
+        }).join("") + '<p class="muted">Só Super Rare pra cima, multiplicador líquido (sem 4×).</p>'
+        : '<p class="muted">Monte o time para ver as hunts de cada elemento.</p>'}
     </section>
-    <section class="card"><h2>Melhorias futuras · melhorar × trocar</h2>
-      ${rows.length ? rows.map((r) => `<p>${spriteImg(r.entry)} <strong>${esc(entryName(r.entry))}</strong> —
+    <section class="card">${eyebrow("hazard", "Hazard")}<h2>Hazard com esse dano</h2>
+      <p class="muted">Ordem dos slots = ordem dos lures (↑↓ nos slots pra balancear).
+      O lure mais fraco manda. Dano do dummy já é final com held, sem runa.</p>
+      <label>Dano exigido por lure (Hazard alvo)
+        <input data-bind="teamHazard.required" inputmode="decimal" value="${state.teamHazard?.required ? fmt(num(state.teamHazard.required)) : ""}" placeholder="ex.: 652.000 ou 652k"></label>
+      ${summary.filledCount ? hzByFormat.map(lureHtml).join("")
+        : '<p class="muted">Preencha o dano do dummy nos slots para ver os lures.</p>'}
+      ${required ? "" : '<p class="muted">Tabela oficial de dano por nível de Hazard: <strong>sem dados aqui</strong> — informe o exigido do seu alvo para ver fecha/falta por lure.</p>'}
+      <p class="muted">Simulação bruta e separada (cenários): <button class="btn small ghost" data-tool="hazard">Dano &amp; Hazard</button></p>
+    </section>
+    <section class="card">${eyebrow("tier", "Investimento")}<h2>Melhorias futuras · melhorar × trocar</h2>
+      ${best ? `<p class="verdict"><span class="trophy" aria-hidden="true">🏆</span><span>Melhor custo-benefício agora: <strong>${esc(best.label)}</strong> · ${kk(best.kk)}</span> <span class="chip">estimativa</span></p>` : ""}
+      ${ranked.length ? `<h3>Ranking de opções</h3>${ranked.map((o, i) =>
+        `<p class="option${i === 0 ? " best" : ""}">${spriteImg(o.entry)} <strong>${esc(o.label)}</strong>
+          <span class="chip">${o.kind}</span> · <strong>${kk(o.kk)}</strong> <span class="chip">estimativa</span></p>`).join("")}` : ""}
+      ${rows.length ? `<h3>Melhorar quem já está</h3>${rows.map((r) => `<p>${spriteImg(r.entry)} <strong>${esc(entryName(r.entry))}</strong> —
         held ${kk(r.held.cost)}${r.held.missingPrices.length ? ` (falta preço T${r.held.missingPrices.join(", T")})` : ""} ·
         estrela ${r.star.diamonds === null ? "sem dados" : r.star.diamonds + " Diamonds"} + ${kk(r.star.kk)} ·
         boost ${kk(r.boost.kk)}${r.boost.over70 ? " (só até +70)" : ""} ·
-        <strong>total ${kk(r.totalKk)}</strong></p>`).join("")
+        <strong>total ${kk(r.totalKk)}</strong></p>`).join("")}`
         : '<p class="muted">Defina uma meta (held/estrela/boost alvo) num slot para comparar.</p>'}
-      ${swap ? `<h3>Melhor troca</h3>${pokeCard(swap)}
-        <p class="muted">Mais forte do elemento fora do time${weakestIdx >= 0 ? `, no lugar do slot ${weakestIdx + 1} (menor dano)` : ""}.
-        Balls de referência: ~${fmt(swapBalls || 0)} <span class="chip">estimativa</span>${swapKk !== null ? ` ≈ <strong>${kk(swapKk)}</strong>` : " · preencha o preço da ball pra virar kk"}</p>` : ""}
-      ${candidates.length ? `<p class="verdict">Melhor custo-benefício agora: <strong>${esc(candidates[0].label)}</strong> · ${kk(candidates[0].kk)} <span class="chip">estimativa</span></p>`
-        : '<p class="muted">Preencha preços em Ferramentas → Preços do servidor para o veredito em kk.</p>'}
-      <p class="muted">Held sequencial sem revenda; estrela = Diamonds + kk; ganho de dano não é inventado — compare com o dummy depois.</p>
+      ${swaps.length ? `<h3>Trocar por melhor</h3>${swaps.map((sw) => `
+        <div class="option">${pokeCard(sw.entry)}
+        <p class="muted">${sw.balls ? `Balls de referência: ~${fmt(sw.balls)} <span class="chip">estimativa</span>` : "Balls de referência: sem dados pra esse tier"}${sw.kk !== null
+          ? ` ≈ <strong>${kk(sw.kk)}</strong>` : sw.balls ? " · preço da ball sem dados (preencha em Preços)" : ""}
+          ${targetSlot >= 0 ? `· entra no slot ${targetSlot + 1}${summary.weakestIndex >= 0 ? " (menor dano)" : " (vazio)"}` : ""}</p>
+        ${targetSlot >= 0 ? `<button class="btn small" data-apply-swap="${esc(entryName(sw.entry))}">Colocar no slot ${targetSlot + 1}</button>
+        <span class="muted">mantém dano/held do slot — ajuste depois de trocar</span>` : ""}
+        </div>`).join("")}` : ""}
+      ${unpriced.length ? `<p class="muted">Fora do veredito por falta de preço (sem dados): ${unpriced.map((o) => esc(o.label)).join(" · ")}.
+        <button class="btn small ghost" data-tool="precos">Preços do servidor</button></p>`
+        : '<p class="muted">Preços em Ferramentas → Preços do servidor (estimativa, editável).</p>'}
+      <p class="muted">Held sequencial sem revenda; estrela = Diamonds + kk; boost para em +70 (acima, sem dados).
+      Ganho de dano não é inventado — compare com o dummy depois.</p>
     </section>
   </div>`;
 }
@@ -376,24 +606,29 @@ const TIER_LABEL = { Mythic: "Mythic", Legendary: "Legendary · Lendário",
   "Ultra Rare": "Ultra Rare", "Super Rare": "Super Rare" };
 function viewTier(q = "") {
   const variant = viewTier.variant || "shiny";
-  const list = CATALOG.filter((e) => e.variant === variant && (variant === "ultimate" || e.tier))
-    .filter((e) => !q || entryName(e).toLowerCase().includes(q))
+  const list = CATALOG.filter((e) => e.variant === variant
+    && (variant === "ultimate" || variant === "mega" || e.tier))
+    .filter((e) => !q || entryName(e).toLowerCase().includes(q)
+      || (e.tier || "").toLowerCase().includes(q)
+      || e.types.some((t) => t.toLowerCase().includes(q))
+      || (e.fighting || "").toLowerCase().includes(q))
     .sort((a, b) => a.dex - b.dex);
   const groups = variant === "ultimate"
     ? [{ tier: "Ultimate (indisponível)", items: list }]
-    : TIER_ORDER.map((t) => ({ tier: t, items: list.filter((e) => e.tier === t) }))
+    : [...TIER_ORDER.map((t) => ({ tier: t, items: list.filter((e) => e.tier === t) })),
+       { tier: "Sem tier confirmado", items: list.filter((e) => !e.tier) }]
       .filter((g) => g.items.length);
-  return `<section class="card"><div class="row spread"><h2>Tier List</h2>
+  return `<section class="card">${eyebrow("tier", "Base de tiers")}<div class="row spread"><h2>Tier List</h2>
     <span class="chip">fonte atual · base ${CATALOG_COUNT || CATALOG.length} registros</span></div>
-    <div class="row">${[["normal", "Normal"], ["shiny", "★ Shiny"], ["mega", "Mega"], ["ultimate", "Ultimate (indisponível)"]]
+    <div class="row variant-tabs">${[["normal", "Normal"], ["shiny", "★ Shiny"], ["mega", "Mega"], ["ultimate", "Ultimate (indisponível)"]]
       .map(([v, l]) => `<button class="btn small ${variant === v ? "primary" : ""}" data-variant="${v}">${l}</button>`).join("")}</div>
     <p class="muted">Normal e ★Shiny separados; estrela dourada no nome. Sem tier em fonte atual = fora da lista.
     Ultimate separado (indisponível). Selo mostra a fonte de cada ficha.</p>
     ${groups.map((g, i) => `<section class="tier-section">
       <div class="tier-head tier-${Math.min(i, 6)}"><h3>${esc(TIER_LABEL[g.tier] || g.tier)}</h3>
       <span class="chip">${g.items.length} Pokémon</span></div>
-      <div class="grid">${g.items.map((e) => `<div class="card">${pokeCard(e)}</div>`).join("")}</div>
-    </section>`).join("") || '<p class="muted">Nada nesse filtro.</p>'}
+      <div class="tier-grid">${g.items.map((e) => `<div class="card">${pokeCard(e)}</div>`).join("")}</div>
+    </section>`).join("") || '<div class="empty">Nada nesse filtro.</div>'}
   </section>`;
 }
 
@@ -405,7 +640,7 @@ function viewSessoes() {
   const s = stats(rows.map((r) => r.perH));
   const shown = rows.filter((r) => !sessionQuery || r.hunt.toLowerCase().includes(sessionQuery));
   return `<div class="grid">
-    <section class="card"><h2>Como funciona</h2><ol>
+    <section class="card">${eyebrow("sessoes", "Registrar")}<h2>Como funciona</h2><ol class="steps">
       <li>Cole o JSON do Hunt Analyzer <em>ou</em> preencha manual.</li>
       <li>Confira a prévia (balance/h e XP/h).</li><li>Registre — fica salvo ${user ? "na sua conta" : "neste aparelho"}.</li></ol>
       <label>JSON do Hunt Analyzer <textarea id="sessionJson" rows="4" maxlength="20000" placeholder='{"hunt":"Mightyena","minutes":60,"balance":2000000,"xp":1200000}'></textarea></label>
@@ -419,7 +654,7 @@ function viewSessoes() {
       <p id="sessionPreview" class="muted"></p>
       <button class="btn primary" id="addSession">Registrar sessão</button>
     </section>
-    <section class="card"><h2>Resumo</h2>
+    <section class="card">${eyebrow("hunts", "Desempenho")}<h2>Resumo</h2>
       ${rows.length ? `<p>Melhor farm: ${findByName(best.hunt) ? spriteImg(findByName(best.hunt)) : ""} <strong>${esc(best.hunt)}</strong> · ${fmtK(best.perH)}/h (média de ${best.n} sessão(ões))</p>
         <p>Balance/h médio <strong>${fmtK(s.mean)}</strong> · mediana ${fmtK(s.median)} · total ${fmtK(rows.reduce((a, r) => a + r.balance, 0))} ·
         tempo ${fmt(rows.reduce((a, r) => a + r.minutes, 0))} min</p>
@@ -428,12 +663,12 @@ function viewSessoes() {
            <div class="huntbar"><i style="width:${best.perH ? g.perH / best.perH * 100 : 0}%"></i></div>`).join("")}
         <details open><summary>Histórico (${rows.length})</summary>
           <label>Buscar <input id="sessionSearch" value="${esc(sessionQuery)}" maxlength="60" placeholder="nome da hunt"></label>
-          <table>${shown.map((r) => `<tr><td>${esc(r.date || "")}</td>
+          <div class="table-wrap"><table>${shown.map((r) => `<tr><td>${esc(r.date || "")}</td>
             <td>${findByName(r.hunt) ? spriteImg(findByName(r.hunt)) : ""} ${esc(r.hunt)}</td><td>${fmt(r.minutes)} min</td>
             <td>${fmtK(r.balance)} · ${fmtK(r.perH)}/h</td>
             <td><button class="btn small ghost" data-del-session="${r.i}">apagar</button></td></tr>`).join("")}
-          </table>${shown.length ? "" : '<p class="muted">Nada nessa busca.</p>'}</details>`
-        : '<p class="muted">Nenhuma sessão ainda. Registre a primeira ao lado.</p>'}
+          </table></div>${shown.length ? "" : '<p class="muted">Nada nessa busca.</p>'}</details>`
+        : '<div class="empty">Nenhuma sessão ainda. Registre a primeira ao lado.</div>'}
     </section>
   </div>`;
 }
@@ -444,10 +679,10 @@ function toolHunts() {
   const two = hunts.filter((h) => h.mult === 2), half = hunts.filter((h) => h.mult === 1.5);
   return `<h2>Hunts por elemento</h2>
     <p class="muted">Só Super Rare pra cima, multiplicador líquido (sem 4×; Fada bate 2× em todo Dragão).</p>
-    <div class="row">${TYPES.map((t) =>
-      `<button class="btn small ${huntElement === t ? "primary" : ""}" data-hunt-element="${esc(t)}">${esc(t)}</button>`).join("")}</div>
-    <h3>${esc(huntElement)} a 2× (${two.length})</h3>${two.map(huntLine).join("") || '<p class="muted">Nenhuma na base.</p>'}
-    <h3>${esc(huntElement)} a 1,5× (${half.length})</h3>${half.map(huntLine).join("") || '<p class="muted">Nenhuma na base.</p>'}
+    <div class="el-grid">${TYPES.map((t) =>
+      `<button class="el-btn ${huntElement === t ? "active" : ""}" style="--el:${elColor(t)}" data-hunt-element="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+    <h3>${elChip(huntElement)} a 2× (${two.length})</h3>${two.map(huntLine).join("") || '<div class="empty">Nenhuma na base.</div>'}
+    <h3>${elChip(huntElement)} a 1,5× (${half.length})</h3>${half.map(huntLine).join("") || '<div class="empty">Nenhuma na base.</div>'}
     <p class="muted">Kill/h e mapa ficam na fonte da comunidade — <button class="btn small ghost" data-tool="rotacoes">abrir Hunt Finder</button></p>`;
 }
 function toolRotacoes() {
@@ -460,9 +695,9 @@ function toolRotacoes() {
       <div id="finderResult"><p class="muted">Escolha um Pokémon: mostro quais elementos batem 2×/1,5× nele e as rotações desses elementos.</p></div>`;
   } else if (finderMode === "rotacao") {
     const hunts = bestHunts(rotationElement, rotationElement === "Fada", 12);
-    body = `<div class="row">${ROTATIONS.map((r) =>
-      `<button class="btn small ${rotationElement === r.element ? "primary" : ""}" data-rotation="${esc(r.element)}">${esc(r.element)} #${r.rank}${r.score ? " · " + r.score : ""}</button>`).join("")}</div>
-      <h3>Rotação ${esc(rotationElement)}</h3>
+    body = `<div class="el-grid">${ROTATIONS.map((r) =>
+      `<button class="el-btn ${rotationElement === r.element ? "active" : ""}" style="--el:${elColor(r.element)}" data-rotation="${esc(r.element)}">${esc(r.element)} #${r.rank}${r.score ? " · " + r.score : ""}</button>`).join("")}</div>
+      <h3>Rotação ${elChip(rotationElement)}</h3>
       ${hunts.map(huntLine).join("") || '<p class="muted">Sem hunt SR+ a 1,5×+ na base.</p>'}
       <p class="muted">Ranking das rotações: cobertura SR+, qualidade, custo e membros (referência da comunidade).</p>`;
   } else {
@@ -470,8 +705,9 @@ function toolRotacoes() {
       .sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier));
     body = `<p class="muted">Só hunts mapeadas (${mapped.length} na base). Kill/h exato: <strong>sem dados aqui</strong> —
       não inventamos; confira na fonte ao vivo.</p>
-      ${mapped.map((e) => `<p>${spriteImg(e)} ${esc(entryName(e))} <span class="chip gold">${esc(e.tier)}</span>
-        <span class="muted">${esc(e.types.join("/"))} · kill/h sem dados</span></p>`).join("")}
+      ${mapped.map((e) => `<div class="hunt-line">${spriteImg(e)}
+        <span><span class="hunt-name">${esc(entryName(e))}</span>
+        <span class="muted"> · ${esc(e.types.join("/"))} · kill/h sem dados</span></span>${tierChip(e.tier)}</div>`).join("")}
       <p><a href="https://pkatools.com.br/hunts" target="_blank" rel="noopener noreferrer">Hunt Finder da comunidade ↗</a> ·
          <a href="https://alliancestats.com/" target="_blank" rel="noopener noreferrer">AllianceStats ↗</a></p>`;
   }
@@ -486,13 +722,14 @@ function toolHazard() {
   return `<h2>Dano &amp; Hazard (bruto)</h2>
     <p class="muted">Manual e separado do Meu time — nada aqui importa nem altera seu time.
     Sempre 6 danos; 3x3 = 3+3, 2x2x2 = 2+2+2; o lure mais fraco manda.
-    Dano do dummy já é final com held, sem runa.</p>
+    Dano do dummy já é final com held, sem runa. Runa/precisão ficam só
+    registradas no cenário — informe o dano exigido já considerando as duas.</p>
     <div class="row"><label>Formato <select data-bind="hazard.format">
       ${["3x3", "2x2x2"].map((f) => `<option ${hz.format === f ? "selected" : ""}>${f}</option>`).join("")}</select></label>
-      <label>Dano exigido por lure <input data-bind="hazard.required" type="number" min="0" value="${esc(hz.required)}" placeholder="ex.: 652000"></label>
+      <label>Dano exigido por lure <input data-bind="hazard.required" inputmode="decimal" value="${hz.required ? fmt(num(hz.required)) : ""}" placeholder="ex.: 652.000 ou 652k"></label>
       <label>Runa <input data-bind="hazard.rune" type="number" min="0" max="5" value="${esc(hz.rune)}"></label>
       <label>Precisão <input data-bind="hazard.precision" type="number" min="0" max="100" value="${esc(hz.precision)}"></label></div>
-    <div class="row">${hz.damages.map((d, i) => `<label>Dano ${i + 1} <input data-hazard-damage="${i}" type="number" min="0" value="${esc(d)}"></label>`).join("")}</div>
+    <div class="row">${hz.damages.map((d, i) => `<label>Dano ${i + 1} <input data-hazard-damage="${i}" inputmode="decimal" value="${d ? fmt(num(d)) : ""}" placeholder="214.300 ou 214,3k"></label>`).join("")}</div>
     <p>Lures: <strong>${res.lures.map(fmtK).join(" · ")}</strong> · mais fraco <strong>${fmtK(res.weakest)}</strong></p>
     ${res.closes === null
       ? '<p class="muted">Informe o dano exigido do Hazard alvo (tabela oficial por nível: sem dados aqui — não inventamos).</p>'
@@ -505,10 +742,11 @@ function toolHazard() {
       <button class="btn" id="saveScenario">Salvar cenário atual</button></div>
     ${state.hazardScenarios.length ? state.hazardScenarios.map((sc, i) => {
         const r = hazard(sc.damages.map((d) => num(d)), sc.format, num(sc.required));
-        return `<p><strong>${esc(sc.name)}</strong> <span class="muted">${esc(sc.format)} · fraco ${fmtK(r.weakest)}${r.closes === null ? "" : r.closes ? " · fecha ✓" : " · faltam " + fmtK(r.missing)}</span>
+        return `<div class="record-row"><span class="grow"><strong>${esc(sc.name)}</strong>
+          <span class="muted">${esc(sc.format)} · lures ${r.lures.map(fmtK).join(" · ")} · fraco ${fmtK(r.weakest)}${r.closes === null ? "" : r.closes ? " · fecha ✓" : " · faltam " + fmtK(r.missing)}</span></span>
           <button class="btn small" data-load-scenario="${i}">carregar</button>
-          <button class="btn small ghost" data-del-scenario="${i}">apagar</button></p>`; }).join("")
-      : '<p class="muted">Nenhum cenário ainda.</p>'}`;
+          <button class="btn small ghost" data-del-scenario="${i}">apagar</button></div>`; }).join("")
+      : '<div class="empty">Nenhum cenário ainda.</div>'}`;
 }
 function toolBalls() {
   const ballStats = stats(state.ballLogs.map((b) => b.balls));
@@ -517,7 +755,7 @@ function toolBalls() {
   return `<h2>Balls &amp; médias</h2>
     <h3>Contador</h3>
     <div class="row"><label>Pokémon <input data-bind="ballCounter.name" value="${esc(state.ballCounter.name)}" maxlength="60" placeholder="★Delcatty"></label>
-      <span class="big">${fmt(state.ballCounter.count)}</span>
+      <span class="counter-num">${fmt(state.ballCounter.count)}</span>
       ${counterEntry ? spriteImg(counterEntry) : ""}
       <button class="btn" data-counter="1">+1</button><button class="btn" data-counter="10">+10</button>
       <button class="btn" data-counter="100">+100</button>
@@ -540,10 +778,10 @@ function toolBalls() {
         p80 ${fmt(ballStats.p80)} · p95 ${fmt(ballStats.p95)} · mín ${fmt(ballStats.min)} · máx ${fmt(ballStats.max)}</p>
       ${state.ballLogs.map((b, i) => { const e = findByName(b.pokemon);
         const ref = e ? BALL_REF[e.tier] : null;
-        return `<p>${e ? spriteImg(e) : ""} ${esc(b.pokemon || "—")} · <strong>${fmt(b.balls)}</strong> balls
-          ${ref ? `<span class="muted">(${Math.round(b.balls / ref * 100)}% do max broke ${esc(e.tier)})</span>` : ""}
-          <button class="btn small ghost" data-del-ball="${i}">apagar</button></p>`; }).join("")}`
-      : '<p class="muted">Sem registros seus ainda.</p>'}`;
+        return `<div class="record-row">${e ? spriteImg(e) : ""}<span class="grow">${esc(b.pokemon || "—")} · <strong>${fmt(b.balls)}</strong> balls
+          ${ref ? `<span class="muted">(${Math.round(b.balls / ref * 100)}% do max broke ${esc(e.tier)})</span>` : ""}</span>
+          <button class="btn small ghost" data-del-ball="${i}">apagar</button></div>`; }).join("")}`
+      : '<div class="empty">Sem registros seus ainda.</div>'}`;
 }
 function toolCraft() {
   const craftCost = num(state.craft.fragment) + num(state.craft.items) + num(state.craft.stone);
@@ -565,12 +803,12 @@ function toolQuests() {
     <div class="row"><label>Quest <input id="qName" maxlength="80" placeholder="nome da quest"></label>
       <label>Nota <input id="qNote" maxlength="120" placeholder="passo atual, item que falta…"></label>
       <button class="btn primary" id="addQuest">Adicionar</button></div>
-    ${state.quests.length ? state.quests.map((q, i) => `<p>
-      <label style="margin:0"><input type="checkbox" data-quest="${i}" ${q.done ? "checked" : ""}>
+    ${state.quests.length ? state.quests.map((q, i) => `<div class="quest-row${q.done ? " done" : ""}">
+      <label><input type="checkbox" data-quest="${i}" ${q.done ? "checked" : ""}>
       <strong>${esc(q.name)}</strong></label> ${q.done ? '<span class="check">✓</span>' : ""}
       <span class="muted">${esc(q.note || "")}</span>
-      <button class="btn small ghost" data-del-quest="${i}">apagar</button></p>`).join("")
-      : '<p class="muted">Nenhuma quest na lista ainda.</p>'}`;
+      <button class="btn small ghost" data-del-quest="${i}">apagar</button></div>`).join("")
+      : '<div class="empty">Nenhuma quest na lista ainda.</div>'}`;
 }
 function toolPrecos() {
   const held = [1,2,3,4,5,6].map((t) =>
@@ -599,8 +837,9 @@ function toolLinks() {
   ];
   return `<h2>Links</h2>
     <p class="muted">Dados ao vivo que o AllianceHub não copia ficam na fonte:</p>
-    ${links.map(([l, u, d]) => `<p><a href="${u}" target="_blank" rel="noopener noreferrer">${l} ↗</a>
-      <span class="muted">· ${d}</span></p>`).join("")}`;
+    <div class="link-list">${links.map(([l, u, d]) =>
+      `<a class="link-item" href="${u}" target="_blank" rel="noopener noreferrer"><b>${l}</b>
+       <span class="muted">${d}</span><span class="arrow" aria-hidden="true">↗</span></a>`).join("")}</div>`;
 }
 function toolBackup() {
   return `<h2>Backup</h2>
@@ -615,7 +854,7 @@ function viewFerramentas() {
     links: toolLinks, backup: toolBackup };
   if (!panels[state.tool]) state.tool = "hunts";
   return `<div class="row toolnav">${TOOLS.map(([id, l]) =>
-      `<button class="btn small ${state.tool === id ? "primary" : ""}" data-tool="${id}">${l}</button>`).join("")}</div>
+      `<button class="btn small ${state.tool === id ? "primary" : ""}" data-tool="${id}">${icon(id)}${l}</button>`).join("")}</div>
     <section class="card toolpanel">${panels[state.tool]()}</section>`;
 }
 
@@ -639,8 +878,11 @@ function bind() {
     b.addEventListener("click", () => { state.tool = b.dataset.tool; tab = "ferramentas"; persist(); render(); }));
   document.querySelectorAll("[data-bind]").forEach((input) =>
     input.addEventListener("change", () => {
-      const v = input.type === "number" ? clamp(input.value, 0, 1e9, 0) : input.value.slice(0, 200);
-      setPath(input.dataset.bind, input.dataset.bind.endsWith("rune") ? clamp(v, 0, 5) : v);
+      const path = input.dataset.bind;
+      // Dano exigido aceita 652.000 / 652k (parseDamage), resto como antes.
+      const v = path.endsWith(".required") ? parseDamage(input.value)
+        : input.type === "number" ? clamp(input.value, 0, 1e9, 0) : input.value.slice(0, 200);
+      setPath(path, path.endsWith("rune") ? clamp(v, 0, 5) : v);
       persist(); render();
     }));
   // Pokélogs: checklist e etapas sincronizados
@@ -668,7 +910,47 @@ function bind() {
   document.querySelectorAll("[data-team]").forEach((input) =>
     input.addEventListener("change", () => {
       const slot = state.team[+input.dataset.team];
-      slot[input.dataset.field] = input.type === "number" ? clamp(input.value, 0, 1e9, 0) : input.value.slice(0, 60);
+      slot[input.dataset.field] = input.dataset.field === "damage" ? parseDamage(input.value)
+        : input.type === "number" ? clamp(input.value, 0, 1e9, 0) : input.value.slice(0, 60);
+      persist(); render();
+    }));
+  // Meu time: picker com imagem/tier (sem re-render, pra não perder o foco)
+  document.querySelectorAll("[data-picker]").forEach((input) => {
+    const show = () => {
+      const box = $("#picker-" + input.dataset.picker);
+      if (!box) return;
+      box.innerHTML = pickerResultsHtml(+input.dataset.picker, input.value);
+      box.hidden = false;
+      box.querySelectorAll("[data-pick]").forEach((b) =>
+        b.addEventListener("click", () => {
+          state.team[+b.dataset.pick].name = b.dataset.pickName;
+          persist(); render();
+        }));
+    };
+    input.addEventListener("input", show);
+    input.addEventListener("focus", show);
+  });
+  document.querySelectorAll("[data-slot-clear]").forEach((b) =>
+    b.addEventListener("click", () => {
+      state.team[+b.dataset.slotClear] = slotDefault();
+      persist(); render();
+    }));
+  document.querySelectorAll("[data-slot-move]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const [i, dir] = b.dataset.slotMove.split(":").map(Number);
+      const j = i + dir;
+      if (j < 0 || j > 5) return;
+      [state.team[i], state.team[j]] = [state.team[j], state.team[i]];
+      persist(); render();
+    }));
+  document.querySelectorAll("[data-apply-swap]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const summary = teamDamageSummary(state.team.map((s) => s.damage));
+      const target = summary.weakestIndex >= 0 ? summary.weakestIndex
+        : state.team.findIndex((s) => !s.name);
+      if (target < 0) return;
+      // Só troca o Pokémon; dano/held/estrela/boost o usuário ajusta no slot.
+      state.team[target].name = b.dataset.applySwap;
       persist(); render();
     }));
   document.querySelectorAll("[data-variant]").forEach((b) =>
@@ -681,20 +963,20 @@ function bind() {
   document.querySelectorAll("[data-rotation]").forEach((b) =>
     b.addEventListener("click", () => { rotationElement = b.dataset.rotation; render(); }));
   $("#finderPoke")?.addEventListener("change", (e) => {
-    const entry = findEntry(e.target.value.trim());
+    const entry = findEntry(e.target.value.trim()) || findByName(e.target.value.trim());
     const box = $("#finderResult");
     if (!entry) { box.innerHTML = '<p class="muted">Não achei esse Pokémon na base SR+.</p>'; return; }
     const hits = TYPES.map((t) => ({ t, mult: multiplier(t, entry.types, { fairyAura: t === "Fada" }) }))
       .filter((h) => h.mult >= 1.5).sort((a, b) => b.mult - a.mult);
     box.innerHTML = pokeCard(entry) + (hits.length
       ? hits.map((h) => { const rot = ROTATIONS.find((r) => r.element === h.t);
-          return `<p><strong>${esc(h.t)}</strong> <span class="chip gold">${h.mult}×</span>
-            <span class="muted">${rot ? `rotação #${rot.rank}` : "sem rotação mapeada"}</span></p>`; }).join("")
+          return `<div class="hunt-line">${elChip(h.t)}
+            <span class="muted">${rot ? `rotação #${rot.rank}` : "sem rotação mapeada"}</span>${multChip(h.mult)}</div>`; }).join("")
       : '<p class="muted">Nenhum elemento bate 1,5×+ nele.</p>');
   });
   document.querySelectorAll("[data-hazard-damage]").forEach((input) =>
     input.addEventListener("change", () => {
-      state.hazard.damages[+input.dataset.hazardDamage] = clamp(input.value, 0, 1e9, 0);
+      state.hazard.damages[+input.dataset.hazardDamage] = parseDamage(input.value);
       persist(); render();
     }));
   $("#saveScenario")?.addEventListener("click", () => {
