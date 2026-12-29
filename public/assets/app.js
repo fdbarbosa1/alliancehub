@@ -1,11 +1,11 @@
-import { CATALOG, CATALOG_COUNT, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229o";
+import { CATALOG, CATALOG_COUNT, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229p";
 import { multiplier, runeStatus, shardPlan, hazard, lureGroups, HAZARD_TABLE, hazardRequired, hazardLevelFor, clamp, stats, fmt, fmtK, TYPES,
   STAGES, stageRemaining, stageComplete, heldCost, heldTierOf, starCost, boostCost,
   ballPlan, sessionGroups, exportBackup, parseBackup,
   teamDamageSummary, rankOptions, swapCostKk, parseDamage, migrateDamage, parseKk, fmtKk,
   typesHitBy, matchesElement, rotationTeam, swapCandidates, nextSteps,
   BOOST_BANDS, BOOST_EARLY, BOOST_DIRECT_DEFAULT_PRICE, boostPlan, directBoostStats,
-  STAR_TIERS, starPlan } from "./logic.js?v=20261229o";
+  STAR_TIERS, starPlan } from "./logic.js?v=20261229p";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -179,6 +179,7 @@ const ICONS = {
   links: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
   backup: '<path d="M5 3h11l5 5v13H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/>',
   rune: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/>',
 };
 const icon = (name) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
@@ -324,9 +325,9 @@ function bestHunts(element, fairyAura, limit = 6) {
 const sourceSeal = (e) => e.source === "wiki" ? '<span class="chip ok">wiki oficial</span>'
   : e.source === "wiki-es" ? '<span class="chip">wiki ES · comunidade</span>'
   : e.source ? '<span class="chip">comunidade</span>' : "";
-// Moveset na ficha expandida: resumo curto na frente (só a contagem),
-// detalhe abrindo — uma linha por ataque, grade alinhada:
-// slot discreto · nome · chip do elemento · cooldown à direita.
+// Moveset: resumo curto na lista (só a contagem) e detalhe na JANELA do
+// Pokémon — o expandido inline cortava o nome dos ataques no celular
+// (Aqu…, Th… — print 29/12/2026). Na janela o nome vai inteiro.
 // [slot, nome, cooldown, elemento]; passiva (slot PASSIVE/PASSIVA) sai
 // da contagem e ganha destaque próprio; "40s · ÁREA" (★Delcatty, dado
 // conferido no jogo) vira cooldown + selo ÁREA. Sem fonte = sem dados.
@@ -337,35 +338,85 @@ function moveRow([slot, name, cd, el], passive = false) {
   const [cool, ...tags] = String(cd || "").split("·").map((s) => s.trim());
   return `<div class="move-row${passive ? " passive" : ""}" style="--el:${elColor(el)}">
     <span class="move-slot">${passive ? "✦" : esc(slot || "·")}</span>
-    <span class="move-name" title="${esc(name)}">${passive ? '<span class="move-tag">Passiva</span>' : ""}<span class="move-title">${esc(name)}</span>${tags.map((t) => `<span class="move-area">${esc(t)}</span>`).join("")}</span>
+    <span class="move-name">${passive ? '<span class="move-tag">Passiva</span>' : ""}<span class="move-title">${esc(name)}</span>${tags.map((t) => `<span class="move-area">${esc(t)}</span>`).join("")}</span>
     ${el ? `<span class="move-el">${esc(el)}</span>` : "<span></span>"}
     <span class="move-cd">${esc(cool)}</span></div>`;
 }
-function movesetHtml(e) {
-  if (!e.moves?.length)
-    return `<details class="moveset"><summary>Moveset <span class="chip">sem dados</span></summary>
-      <p class="muted">Ataques ainda não publicados na fonte — sem dados, sem inventar.</p></details>`;
-  const attacks = e.moves.filter((m) => !isPassive(m));
-  const passives = e.moves.filter(isPassive);
-  return `<details class="moveset"><summary>Moveset <span class="moveset-count">${attacks.length} ataques${passives.length ? " + passiva" : ""}</span></summary>
-    <div class="move-list">${attacks.map((m) => moveRow(m)).join("")}${passives.map((m) => moveRow(m, true)).join("")}</div>
-    <p class="muted move-source">Fonte: ${esc(e.movesSource || "wiki oficial · 29/12/2026")}</p></details>`;
+function movesetButton(e) {
+  const label = esc(entryName(e));
+  const count = e.moves?.length
+    ? `<span class="moveset-count">${attackCount(e)} ataques${e.moves.length > attackCount(e) ? " + passiva" : ""}</span>`
+    : '<span class="chip">sem dados</span>';
+  return `<button type="button" class="moveset-btn" data-poke="${label}" aria-label="Ver moveset de ${label}">Moveset ${count}<span class="moveset-chev" aria-hidden="true"></span></button>`;
 }
 function pokeCard(e, extra = "") {
-  const name = entryName(e).replace("★", '<span class="star">★</span>');
+  const label = entryName(e);
+  const name = label.replace("★", '<span class="star">★</span>');
   const el = e.fighting || e.types[0];
-  return `<div class="poke"><div class="avatar" style="--el:${elColor(el)}" aria-hidden="true"><span class="initial">${esc(e.name[0])}</span>${spriteImg(e, "avatar-img")}</div>
-    <div class="poke-main"><span class="poke-name">${name}</span> ${tierChip(e.tier)} ${sourceSeal(e)}
+  return `<div class="poke"><button type="button" class="avatar poke-open" style="--el:${elColor(el)}" data-poke="${esc(label)}" aria-label="Abrir ficha de ${esc(label)}"><span class="initial" aria-hidden="true">${esc(e.name[0])}</span>${spriteImg(e, "avatar-img")}</button>
+    <div class="poke-main"><button type="button" class="poke-name" data-poke="${esc(label)}">${name}</button> ${tierChip(e.tier)} ${sourceSeal(e)}
     <div class="poke-meta">#${e.dex}${e.types.length ? " · " + esc(e.types.join("/")) : ""} · gen ${e.gen}${e.hp ? " · HP " + e.hp : ""}${e.level ? " · lvl " + e.level : ""}</div>
     ${e.fighting ? `<div>${elChip(e.fighting, (e.fighting !== e.types[0] ? " · bate" : "") + (e.fightingAssumed ? " (pelo tipo)" : ""))}</div>` : ""}
     ${e.note ? `<div class="muted">${esc(e.note)}</div>` : ""}${extra}
-    ${movesetHtml(e)}
+    ${movesetButton(e)}
     </div></div>`;
 }
-const huntLine = (h) => `<div class="hunt-line">${spriteImg(h.e)}
+const huntLine = (h) => `<button type="button" class="hunt-line" data-poke="${esc(entryName(h.e))}" aria-label="Abrir ficha de ${esc(entryName(h.e))}">${spriteImg(h.e)}
   <span><span class="hunt-name">${esc(entryName(h.e))}</span>
   <span class="muted"> · ${esc(h.e.types.join("/"))}${MAPPED_HUNTS.includes(h.e.name) ? " · mapeada" : ""}</span></span>
-  ${tierChip(h.e.tier)}${multChip(h.mult)}</div>`;
+  ${tierChip(h.e.tier)}${multChip(h.mult)}</button>`;
+
+// ---------- Janela do Pokémon ----------
+// Dialog nativo (Esc e backdrop de graça): sprite grande, tier, tipo(s),
+// elemento que bate e o moveset completo com nome inteiro. Abre tocando
+// em qualquer [data-poke] — ficha, chip do time/rotação, linha de hunt,
+// picker — via delegação, então conteúdo injetado depois também abre.
+function pokeDialogHtml(e) {
+  const label = entryName(e);
+  const name = label.replace("★", '<span class="star">★</span>');
+  const el = e.fighting || e.types[0];
+  const attacks = (e.moves || []).filter((m) => !isPassive(m));
+  const passives = (e.moves || []).filter(isPassive);
+  const variant = { shiny: "★ Shiny", normal: "Normal", mega: "Mega", ultimate: "Ultimate" }[e.variant] || "";
+  const meta = [`#${e.dex}`, `gen ${e.gen}`, e.hp ? "HP " + e.hp : "",
+    e.level ? "lvl " + e.level : ""].filter(Boolean).join(" · ");
+  return `<div class="poke-sheet" style="--el:${elColor(el)}">
+    <header class="poke-hero">
+      <div class="avatar poke-hero-avatar" style="--el:${elColor(el)}" aria-hidden="true"><span class="initial">${esc(e.name[0])}</span>${spriteImg(e, "avatar-img")}</div>
+      <div class="poke-hero-main">
+        <p class="poke-kicker">${esc(variant)} · ${esc(meta)}</p>
+        <h2 id="pokeDialogName" class="poke-hero-name">${name}</h2>
+        <div class="row poke-hero-chips">${tierChip(e.tier)}${sourceSeal(e)}${e.types.map((t) => elChip(t)).join("")}</div>
+        ${e.fighting ? `<p class="poke-fighting">Bate de ${elChip(e.fighting, (e.fighting !== e.types[0] ? " · pelo moveset" : "") + (e.fightingAssumed ? " (pelo tipo)" : ""))}</p>` : ""}
+      </div>
+    </header>
+    ${e.note ? `<p class="poke-note">${esc(e.note)}</p>` : ""}
+    <section class="poke-moves">
+      <div class="row spread poke-moves-head"><h3>Moveset</h3>
+      ${e.moves?.length ? `<span class="moveset-count">${attacks.length} ataques${passives.length ? " + passiva" : ""}</span>` : '<span class="chip">sem dados</span>'}</div>
+      ${e.moves?.length
+        ? `<div class="move-list">${attacks.map((m) => moveRow(m)).join("")}${passives.map((m) => moveRow(m, true)).join("")}</div>
+           <p class="muted move-source">Fonte: ${esc(e.movesSource || "wiki oficial · 29/12/2026")}</p>`
+        : '<div class="poke-nodata"><p>Ataques ainda não publicados na fonte.</p><p class="muted">Sem dados, sem inventar — quando a fonte publicar, aparece aqui.</p></div>'}
+    </section>
+  </div>`;
+}
+function openPoke(e) {
+  const dlg = $("#pokeDialog");
+  if (!dlg || !e) return;
+  $("#pokeDialogBody").innerHTML = pokeDialogHtml(e);
+  $("#pokeDialogBody").scrollTop = 0;
+  if (!dlg.open) dlg.showModal();
+  $(".poke-close", dlg)?.focus({ preventScroll: true });
+}
+document.addEventListener("click", (ev) => {
+  if (ev.target.closest("[data-poke-close]")) { $("#pokeDialog")?.close(); return; }
+  const opener = ev.target.closest("[data-poke]");
+  if (opener) openPoke(findEntry(opener.dataset.poke));
+});
+$("#pokeDialog")?.addEventListener("click", (ev) => {
+  if (ev.target === ev.currentTarget) ev.currentTarget.close(); // tocou fora
+});
 
 
 // ---------- Hazard: tabela de dano por nível × runa ----------
@@ -429,7 +480,7 @@ function viewInicio() {
     <section class="card">${eyebrow("time", "Meu time")}
       <h2>${team.length ? team.length + "/6 no time" : "Monte seu time"}</h2>
       ${team.length ? `<div class="row">${team.map((t) =>
-          `<span class="chip team-chip">${spriteImg(t.entry)}<span><strong>${esc(entryName(t.entry))}</strong><br>${elChip(t.entry.fighting)}</span></span>`).join("")}</div>`
+          `<button type="button" class="chip team-chip" data-poke="${esc(entryName(t.entry))}">${spriteImg(t.entry)}<span><strong>${esc(entryName(t.entry))}</strong><br>${elChip(t.entry.fighting)}</span></button>`).join("")}</div>`
         : `<div class="empty">Nenhum Pokémon ainda (máx. 6).</div>`}
       ${damages.some((d) => d > 0) ? `<div class="stat-row">
         <div class="stat"><b>${lvl3.level >= 0 ? "H" + lvl3.level : "—"}</b><span>Hazard 3x3 fecha · fraco ${fmtK(hz3.weakest)}</span></div>
@@ -550,11 +601,11 @@ function pickerResultsHtml(i, query) {
   return list.map((e) => {
     const label = entryName(e);
     const name = label.replace("★", '<span class="star">★</span>');
-    return `<button type="button" class="picker-item" data-pick="${i}" data-pick-name="${esc(label)}">
+    return `<div class="picker-row"><button type="button" class="picker-item" data-pick="${i}" data-pick-name="${esc(label)}">
       ${spriteImg(e)}<span class="picker-main"><strong>${name}</strong>
       <span class="muted">${e.fighting ? "bate " + esc(e.fighting) + (e.fightingAssumed ? " (pelo tipo)" : "") : "elemento sem dados"} · ${esc(e.types.join("/"))} · ${movesLabel(e)}</span></span>
       ${e.tier ? tierChip(e.tier) : '<span class="chip">Mega · sem dados</span>'}
-      ${inTeam.has(label) ? '<span class="chip">no time</span>' : ""}</button>`;
+      ${inTeam.has(label) ? '<span class="chip">no time</span>' : ""}</button><button type="button" class="picker-view" data-poke="${esc(label)}" aria-label="Ver ficha e moveset de ${esc(label)}">${icon("eye")}<span>Moveset</span></button></div>`;
   }).join("");
 }
 function slotSummaryChips(s, entry) {
@@ -706,7 +757,7 @@ function viewTime() {
   <section class="card team-head">${eyebrow("time", "Meu time")}<div class="row spread"><h2>Seu time de 6</h2>
     <span class="chip">${team.length}/6 Pokémon</span></div>
     ${team.length ? `<div class="row">${team.map((t) =>
-        `<span class="chip team-chip">${spriteImg(t.entry)}<span><strong>${esc(entryName(t.entry))}</strong><br>${elChip(t.entry.fighting)}</span></span>`).join("")}</div>
+        `<button type="button" class="chip team-chip" data-poke="${esc(entryName(t.entry))}">${spriteImg(t.entry)}<span><strong>${esc(entryName(t.entry))}</strong><br>${elChip(t.entry.fighting)}</span></button>`).join("")}</div>
       <p class="muted">Elementos: ${elements.map((g) => `<strong>${esc(g.element)}</strong> (${g.members.length})`).join(" · ") || "sem dados"}
       · dano total <strong>${fmtK(summary.total)}</strong>${summary.weakestIndex >= 0
         ? ` · menor dano: slot ${summary.weakestIndex + 1}` : ""}</p>`
@@ -741,7 +792,7 @@ function viewTime() {
       <p class="muted">Bate 2× em: <strong>${typesHitBy(dominant.element).join(", ") || "—"}</strong>${dominant.element === "Fada" ? " · Fairy Aura: 2× em todo Dragão" : ""}.
       Time ideal da rotação (da tier list atual) vs seu time:</p>
       <div class="row">${ideal.map((e) => { const has = teamLabels.has(entryName(e));
-        return `<span class="chip team-chip${has ? "" : " missing"}">${spriteImg(e)}<span><strong>${esc(entryName(e))}</strong><br>${e.tier ? tierChip(e.tier) : '<span class="chip">Mega · sem dados</span>'} ${has ? '<span class="check">no time ✓</span>' : '<span class="chip gold">falta</span>'}</span></span>`; }).join("")}</div>
+        return `<button type="button" class="chip team-chip${has ? "" : " missing"}" data-poke="${esc(entryName(e))}">${spriteImg(e)}<span><strong>${esc(entryName(e))}</strong><br>${e.tier ? tierChip(e.tier) : '<span class="chip">Mega · sem dados</span>'} ${has ? '<span class="check">no time ✓</span>' : '<span class="chip gold">falta</span>'}</span></button>`; }).join("")}</div>
       ${idealMissing.length ? `<p class="muted">Falta pra fechar a rotação: <strong>${idealMissing.map((e) => esc(entryName(e))).join(" · ")}</strong> — são as trocas prioritárias abaixo.</p>`
         : '<p class="check">Seu time já fecha a rotação ideal ✓ — o próximo passo é investir em quem está.</p>'}
       <p class="muted">Outras rotações: <button class="btn small ghost" data-tool="rotacoes">Rotações · Hunt Finder</button></p>` : ""}
@@ -816,7 +867,7 @@ function viewTier(q = "") {
     ${groups.map((g, i) => `<section class="tier-section">
       <div class="tier-head tier-${Math.min(i, 6)}"><h3>${esc(TIER_LABEL[g.tier] || g.tier)}</h3>
       <span class="chip">${g.items.length} Pokémon</span></div>
-      <div class="tier-grid">${g.items.map((e) => `<div class="card">${pokeCard(e)}</div>`).join("")}</div>
+      <div class="tier-grid">${g.items.map((e) => `<div class="card" data-poke="${esc(entryName(e))}">${pokeCard(e)}</div>`).join("")}</div>
     </section>`).join("") || '<div class="empty">Nada nesse filtro.</div>'}
   </section>`;
 }
@@ -892,7 +943,7 @@ function toolRotacoes() {
       <h3>Rotação ${elChip(rotationElement)}${rot ? ` <span class="chip">#${rot.rank} de ${ROTATIONS.length}${rot.score ? " · " + rot.score + " pts" : ""}</span>` : ""}</h3>
       <p>Bate 2× em: <strong>${typesHitBy(rotationElement).join(", ") || "—"}</strong>${rotationElement === "Fada" ? " · Fairy Aura: 2× em todo Dragão" : ""}</p>
       <h3>Time ideal da rotação</h3>
-      <div class="row">${ideal.map((e) => `<span class="chip team-chip">${spriteImg(e)}<span><strong>${esc(entryName(e))}</strong><br>${e.tier ? tierChip(e.tier) : '<span class="chip">Mega · sem dados</span>'} <span class="muted">${movesLabel(e)}</span>${teamLabels.has(entryName(e)) ? ' <span class="check">no seu time ✓</span>' : ""}</span></span>`).join("")}</div>
+      <div class="row">${ideal.map((e) => `<button type="button" class="chip team-chip" data-poke="${esc(entryName(e))}">${spriteImg(e)}<span><strong>${esc(entryName(e))}</strong><br>${e.tier ? tierChip(e.tier) : '<span class="chip">Mega · sem dados</span>'} <span class="muted">${movesLabel(e)}</span>${teamLabels.has(entryName(e)) ? ' <span class="check">no seu time ✓</span>' : ""}</span></button>`).join("")}</div>
       ${ideal.length < 6 ? `<p class="muted">⚠ A base só tem ${ideal.length} que batem ${esc(rotationElement)} como elemento principal — o resto dessa rotação está <strong>sem dados</strong> aqui.</p>` : ""}
       <p class="muted">Montado da tier list atual: melhores shiny/Mega que batem ${esc(rotationElement)} (★Smeargle elemental é T1).
       Melhorias do seu time nascem daqui — veja em Meu time.</p>
@@ -905,9 +956,9 @@ function toolRotacoes() {
       .sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier));
     body = `<p class="muted">Só hunts mapeadas (${mapped.length} na base). Kill/h exato: <strong>sem dados aqui</strong> —
       não inventamos; confira na fonte ao vivo.</p>
-      ${mapped.map((e) => `<div class="hunt-line">${spriteImg(e)}
+      ${mapped.map((e) => `<button type="button" class="hunt-line" data-poke="${esc(entryName(e))}" aria-label="Abrir ficha de ${esc(entryName(e))}">${spriteImg(e)}
         <span><span class="hunt-name">${esc(entryName(e))}</span>
-        <span class="muted"> · ${esc(e.types.join("/"))} · kill/h sem dados</span></span>${tierChip(e.tier)}</div>`).join("")}
+        <span class="muted"> · ${esc(e.types.join("/"))} · kill/h sem dados</span></span>${tierChip(e.tier)}</button>`).join("")}
       <p><a href="https://pkatools.com.br/hunts" target="_blank" rel="noopener noreferrer">Hunt Finder da comunidade ↗</a> ·
          <a href="https://alliancestats.com/" target="_blank" rel="noopener noreferrer">AllianceStats ↗</a></p>`;
   }

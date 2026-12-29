@@ -269,8 +269,8 @@ export function mergeCatalog(entries, movesByRoute = {}) {
 export async function loadCatalog() {
   try {
     const [r, rm] = await Promise.all([
-      fetch("data/catalog.json?v=20261229o"),
-      fetch("data/moves.json?v=20261229o").catch(() => null),
+      fetch("data/catalog.json?v=20261229p"),
+      fetch("data/moves.json?v=20261229p").catch(() => null),
     ]);
     if (r.ok) {
       const j = await r.json();

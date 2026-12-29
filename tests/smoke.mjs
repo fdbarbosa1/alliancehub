@@ -522,10 +522,11 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   // Sem fonte = sem dados (nunca inventar): ★Infernape e Mega Clefable
   assert.equal(byDex(392, "shiny").moves, null);
   assert.equal(withMoves.find((e) => e.label === "Mega Clefable").moves, null);
-  // Ficha expandida no app, com selo sem dados e fonte
+  // Lista mostra só a contagem; detalhe abre na janela do Pokémon
   const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
-  assert.ok(app.includes("movesetHtml(e)"), "pokeCard sem moveset");
-  assert.ok(app.includes("Moveset <span class=\"chip\">sem dados</span>"), "sem selo sem dados");
+  assert.ok(app.includes("movesetButton(e)"), "pokeCard sem botão de moveset");
+  assert.ok(app.includes("pokeDialogHtml(e)"), "janela sem moveset");
+  assert.ok(app.includes("'<span class=\"chip\">sem dados</span>'"), "sem selo sem dados");
   assert.ok(app.includes("ataques\""), "picker/rotação sem contagem de ataques");
   console.log("ataques OK — 783/926 + 18 Smeargles, Mimikyu/Delcatty/Cacturne conferidos");
 }
@@ -614,4 +615,48 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
     assert.ok(!app.includes(gone), "app ainda tem: " + gone);
   assert.ok(!app.includes("state.tierElement"), "filtro não persiste no estado");
   console.log(`tier filtro elemento OK — pelo tipo: Fantasma ${fantasma.length} shiny (Mimikyu), Fada ${fada.length} (Mimikyu, sem Delcatty), Normal com ★Delcatty`);
+}
+
+// Janela do Pokémon (29/12/2026): tocar no Pokémon abre a ficha com o
+// moveset inteiro — o expandido inline cortava o nome no celular
+// (Aqu…, Th…). Fecha no X, tocando fora ou Esc (dialog nativo).
+{
+  const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../public/assets/styles.css", import.meta.url), "utf8");
+  // Janela no HTML, com X e corpo preenchido pelo app
+  assert.ok(html.includes('<dialog id="pokeDialog" class="poke-dialog"'), "sem janela");
+  assert.ok(html.includes("data-poke-close"), "janela sem X");
+  assert.ok(html.includes('id="pokeDialogBody"'), "janela sem corpo");
+  assert.ok(html.includes('aria-labelledby="pokeDialogName"'), "janela sem rótulo");
+  // Abertura por toque em qualquer [data-poke] (delegação: ficha, chip,
+  // hunt, picker, tier) + fechar tocando fora
+  for (const needle of ['closest("[data-poke]")', 'closest("[data-poke-close]")',
+    "ev.target === ev.currentTarget", "dlg.showModal()",
+    "openPoke(findEntry(opener.dataset.poke))"])
+    assert.ok(app.includes(needle), "app sem: " + needle);
+  assert.ok((app.match(/data-poke=/g) || []).length >= 8,
+    "poucos pontos de abertura da janela");
+  // Expandido inline saiu; resumo curto (contagem) continua na lista
+  assert.ok(!app.includes('<details class="moveset">'), "expandido inline ainda existe");
+  assert.ok(app.includes('class="moveset-btn"'), "sem botão Moveset na lista");
+  // Nome do ataque inteiro: sem reticências na linha de ataque
+  assert.ok(css.includes(".move-title{white-space:normal"), "nome do ataque ainda corta");
+  assert.ok(!/\.move-title\{[^}]*ellipsis/.test(css), "move-title com reticências");
+  assert.ok(css.includes("dialog.poke-dialog"), "janela sem desenho");
+  assert.ok(css.includes("margin:auto auto 0"), "janela sem folha de baixo no celular");
+  // Conteúdo conferido nos dados: Dragonite shiny 10 ataques com nome
+  // inteiro, ★Delcatty passiva + área, Mega Clefable sem dados
+  const movesJson = JSON.parse(readFileSync(new URL("../public/data/moves.json", import.meta.url), "utf8"));
+  const withMoves = mergeCatalog(catalogJson.entries, movesJson.moves);
+  const drag = withMoves.find((e) => e.dex === 149 && e.variant === "shiny");
+  const dragNames = drag.moves.filter(([s]) => !/^passiv/i.test(s)).map(([, n]) => n);
+  assert.deepEqual(dragNames, ["Aqua Tail", "Thunder Wave", "Slam", "Dragon Claw",
+    "Dragon Breath", "Twister", "Wing Attack", "Hyper Beam", "Draco Meteor",
+    "Dragon Flight"]); // o set do print dele (shiny ≠ normal)
+  const del = withMoves.find((e) => e.dex === 301 && e.variant === "shiny");
+  assert.ok(del.moves.some(([s, n, cd]) => s === "PASSIVA" && n.includes("Fairy Aura")));
+  assert.ok(del.moves.filter(([, , cd]) => cd.includes("ÁREA")).length === 4);
+  assert.equal(withMoves.find((e) => e.label === "Mega Clefable").moves, null);
+  console.log("janela OK — abre tocando no Pokémon, nome inteiro, X/fora/Esc fecham");
 }
