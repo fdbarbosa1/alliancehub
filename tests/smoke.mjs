@@ -5,6 +5,10 @@ import { CATALOG, mergeCatalog, spriteUrls, POKELOG_ROUTE } from "../public/asse
 
 // Regras PKA
 assert.equal(multiplier("Fada", ["Dragão", "Voador"]), 2, "Fairy Aura 2x em Dragão");
+assert.equal(multiplier("Fada", ["Dragão", "Aço"]), 2, "Fairy Aura ignora o 2º tipo");
+assert.equal(multiplier("Dragão", ["Dragão", "Voador"]), 2, "passiva de Dragão 2x em Dragão");
+assert.equal(multiplier("Dragão", ["Dragão", "Aço"]), 2, "passiva de Dragão ignora resistência do Aço");
+assert.equal(multiplier("Dragão", ["Dragão", "Fada"]), 2, "passiva de Dragão ignora imunidade da Fada");
 assert.equal(multiplier("Gelo", ["Dragão", "Terra"]), 2, "teto 2x, nunca 4x");
 assert.equal(multiplier("Fogo", ["Pedra", "Planta"]), 1, "líquido dual: fraqueza+resistência");
 assert.equal(multiplier("Fada", ["Lutador", "Aço"]), 1, "fraqueza simples anulada por resistência");
@@ -123,6 +127,10 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   const fairyHunts = srPlus.filter((e) => mult("Fada", e.types, { fairyAura: true }) >= 1.5);
   assert.ok(fairyHunts.length >= 10, "hunts de Fada SR+: " + fairyHunts.length);
   assert.ok(fairyHunts.some((e) => e.name === "Salamence" && mult("Fada", e.types, { fairyAura: true }) === 2));
+  const dragonTargets = srPlus.filter((e) => e.types.includes("Dragão"));
+  assert.equal(dragonTargets.length, 8, "alvos Dragão SR+ mudaram");
+  assert.ok(dragonTargets.every((e) => mult("Dragão", e.types) === 2),
+    "rotação Dragão tem que caçar todo Dragão SR+ a 2×");
   // Editor por etapa
   assert.equal(stageRemaining({}), 12);
   assert.equal(stageRemaining({ n1: true, s1: true }), 9);
@@ -262,13 +270,14 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
 
 // Rotações por elemento + melhorias ligadas à rotação (pedido 29/12/2026)
 {
-  const { typesHitBy, rotationTeam, swapCandidates, nextSteps } =
+  const { typesHitBy, teamHuntAverages, rotationTeam, swapCandidates, nextSteps } =
     await import("../public/assets/logic.js");
   const { TIER_ORDER, SR_PLUS, ROTATIONS } = await import("../public/assets/data.js");
   // Linha do que bate 2×, conferida na mão
   assert.deepEqual(typesHitBy("Fada"), ["Lutador", "Dragão", "Sombrio"]);
   assert.deepEqual(typesHitBy("Fogo"), ["Planta", "Gelo", "Inseto", "Aço"]);
   assert.deepEqual(typesHitBy("Terra"), ["Fogo", "Elétrico", "Veneno", "Pedra", "Aço"]);
+  assert.deepEqual(typesHitBy("Dragão"), ["Dragão"], "linha da rotação Dragão inclui Dragão");
   // 17 rotações, ranking Terra #1, Gelo #2, Fada #8 (escala recalculada)
   assert.equal(ROTATIONS.length, 17);
   assert.equal(ROTATIONS.find((r) => r.element === "Terra").rank, 1);
@@ -295,6 +304,34 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   const hisTeam = new Set(["Mega Clefable", "★Florges", "★Mimikyu", "★Granbull", "★Sylveon", "★Wigglytuff"]);
   const missing = fairy.filter((l) => !hisTeam.has(l));
   assert.deepEqual(missing.sort(), ["★Delcatty", "★Gardevoir", "★Smeargle Fada"]);
+  // Hunts pela média do time inteiro (Flávio, 30/12/2026), não por elemento:
+  // time de Fada caça Dragão a média 2×; time misto Fada/Gelo/Dragão também,
+  // porque Dragão tem passiva 2× em Dragão.
+  const byLabel = (l) => CATALOG.find((e) => label(e) === l);
+  const member = (l, damage = 200000) => ({ entry: byLabel(l), slot: { damage } });
+  const fairyTeam = ["Mega Clefable", "★Florges", "★Mimikyu", "★Granbull", "★Sylveon", "★Wigglytuff"]
+    .map((l) => member(l));
+  const fairyAvg = teamHuntAverages(CATALOG, fairyTeam,
+    { srPlus: SR_PLUS, tierOrder: TIER_ORDER, limit: 60 });
+  const fairySalamence = fairyAvg.find((h) => h.e.name === "Salamence");
+  assert.equal(fairySalamence.average, 2, "time de Fada × Salamence: média 2×");
+  assert.equal(fairySalamence.pullDown.length, 0, "ninguém puxa pra baixo no time de Fada");
+  assert.equal(fairySalamence.weightedAverage, 2);
+  assert.equal(fairySalamence.effectiveDamage, 2400000);
+  const mixedTeam = ["★Florges", "★Mimikyu", "★Glaceon", "★Walrein", "★Salamence", "★Garchomp"]
+    .map((l) => member(l));
+  assert.deepEqual(mixedTeam.map((m) => m.entry.fighting),
+    ["Fada", "Fada", "Gelo", "Gelo", "Dragão", "Dragão"], "time misto de exemplo");
+  const mixedAvg = teamHuntAverages(CATALOG, mixedTeam,
+    { srPlus: SR_PLUS, tierOrder: TIER_ORDER, limit: 60 });
+  const mixedSalamence = mixedAvg.find((h) => h.e.name === "Salamence");
+  assert.equal(mixedSalamence.average, 2, "Fada/Gelo/Dragão × Salamence: média 2×");
+  assert.deepEqual(mixedSalamence.memberMults.map((m) => m.mult), [2, 2, 2, 2, 2, 2]);
+  const mixedKingdra = mixedAvg.find((h) => h.e.name === "Kingdra");
+  assert.ok(Math.abs(mixedKingdra.average - 10 / 6) < 1e-9,
+    "Kingdra: Fada/Dragão 2×, Gelo 1× (Água segura) = média 1,67×");
+  assert.deepEqual(mixedKingdra.pullDown.map((m) => label(m.entry)),
+    ["★Glaceon", "★Walrein"], "quem puxa pra baixo no Kingdra é o Gelo");
   // Candidatos a troca nascem da rotação, com motivo, fora quem já está
   const cands = swapCandidates(CATALOG, "Fada", hisTeam, TIER_ORDER, SR_PLUS);
   const candLabels = cands.map((c) => label(c.entry));
@@ -322,9 +359,11 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
   for (const needle of ["rotationTeam(CATALOG, dominant.element", "swapCandidates(CATALOG, g.element",
     "nextSteps(t.slot, state.prices, t.entry.tier)", "Time ideal da rotação", "Bate 2× em",
-    "Falta pra fechar a rotação", "reasons.map"])
+    "Falta pra fechar a rotação", "reasons.map", "teamHuntAverages(CATALOG, team",
+    "média dos ${team.length} Pokémon", "Quem puxa pra baixo",
+    "passiva de Dragão: 2× em todo Dragão", "caçando Dragão, servem Fada, Gelo e Dragão"])
     assert.ok(app.includes(needle), "app sem: " + needle);
-  console.log("rotações OK — 17 times ideais, Fada bate Lutador/Dragão/Sombrio, trocas da rotação, próximos passos held×estrela×boost");
+  console.log("rotações OK — 17 times ideais, Fada/Dragão 2× em Dragão, hunts pela média do time, trocas da rotação, próximos passos held×estrela×boost");
 }
 
 // Calculadora de boost própria (29/12/2026): modelo por faixa, conferido na mão
@@ -693,8 +732,10 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   assert.ok(!teamView.includes("movesetButton"), "Meu time ainda tem botão de moveset");
   assert.equal((teamView.match(/moveset: false/g) || []).length, 1,
     "troca do Meu time sem moveset (slot usa hero próprio, sem janela)");
-  assert.ok(teamView.includes("huntLine(h, { open: false })"),
-    "hunts do Meu time ainda abrem a janela");
+  assert.ok(teamView.includes("teamHunts.map(teamHuntLine)"),
+    "hunts do Meu time não são pela média do time");
+  assert.ok(!teamView.includes("huntLine("),
+    "hunts do Meu time voltaram a ser por elemento/janela");
   assert.ok(app.includes('class="picker-view" data-poke='),
     "picker perdeu o atalho de moveset");
   assert.ok(app.includes("${pokeCard(e)}"), "Tier List perdeu a ficha/moveset");
@@ -750,8 +791,8 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   // ?v= igual em todos os lugares
   for (const src of [html, app,
     readFileSync(new URL("../public/assets/data.js", import.meta.url), "utf8")]) {
-    assert.ok(!src.includes("20261230c"), "?v= antigo sobrou");
-    assert.ok(src.includes("20261230d"), "?v= novo faltando");
+    assert.ok(!src.includes("20261230d"), "?v= antigo sobrou");
+    assert.ok(src.includes("20261230e"), "?v= novo faltando");
   }
   console.log("conta OK — passos numerados, confirmar no e-mail, erros traduzidos");
 }
@@ -770,8 +811,8 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
     "nome da hunt sem caixa que encolhe");
   assert.ok(css.includes(".hunt-line .chip{flex:none;white-space:nowrap"),
     "chip da hunt quebrando no meio");
-  assert.equal((app.match(/class="hunt-main"/g) || []).length, 2,
-    "huntLine e hunts mapeadas sem hunt-main");
+  assert.equal((app.match(/class="hunt-main"/g) || []).length, 3,
+    "huntLine, média do time e hunts mapeadas sem hunt-main");
   // 2) Lure: um por linha no celular, dano embaixo do nome inteiro
   assert.ok(css.includes(".lure{flex:1 1 100%;min-width:0"),
     "lure ainda lado a lado no celular estreito");
