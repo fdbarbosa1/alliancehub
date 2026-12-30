@@ -389,6 +389,22 @@ button.hunt-line{width:100%;font:inherit;color:inherit;text-align:left;cursor:po
 .hunt-line>.muted{flex:1 1 120px;min-width:0}
 .hunt-line .chip{flex:none;white-space:nowrap;margin:0}
 .hunt-line .chip.mult{margin-left:auto}
+/* Hunt pela média do time: resumo limpo, detalhe por membro expansível */
+details.team-hunt{border-top:0;padding-top:0;margin:7px 0}
+.team-hunt-summary{list-style:none;cursor:pointer;margin:0}
+.team-hunt-summary::-webkit-details-marker{display:none}
+.team-hunt[open] .team-hunt-summary{border-color:var(--line-strong);background:rgba(24,34,66,.65)}
+.team-hunt-detail{padding:2px 12px 10px;border:1px solid var(--line);border-top:0;
+  border-radius:0 0 var(--radius-s) var(--radius-s);background:rgba(11,17,36,.35)}
+.team-hunt-detail p{margin:8px 0}
+.team-hunt-members{display:grid;gap:6px}
+.team-hunt-member{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;
+  padding:6px 9px;border:1px solid var(--line);border-radius:var(--radius-s)}
+.team-hunt-member.pull{border-color:rgba(255,203,5,.55);background:rgba(255,203,5,.06)}
+.team-hunt-member-name{flex:1 1 140px;min-width:0;line-height:1.3}
+.team-hunt-member-name .muted{display:block;font-size:.84rem}
+.team-hunt-member .chip{flex:none;white-space:nowrap;margin:0}
+.team-hunt-member .chip.mult{margin-left:auto}
 
 /* ---------- Início ---------- */
 .home-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}

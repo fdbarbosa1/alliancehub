@@ -1,7 +1,8 @@
 // Regras do PKA (confirmadas no jogo):
 // - NÃO existe 4×: teto 2×; fraqueza simples em tipo duplo = 1,5×.
 // - A dupla elementagem importa no multiplicador líquido.
-// - Exceção: passiva das Fadas (Fairy Aura) bate sempre 2× em qualquer Dragão.
+// - Exceções: passiva das Fadas (Fairy Aura) e passiva de Dragão batem
+//   sempre 2× em qualquer Dragão (Dragão confirmado pelo Flávio, 30/12/2026).
 // - Comprar runa GASTA os pontos de Pokélog (saldo, não total acumulado).
 // - Dano do dummy já é final com held e sem runa (runa só ao acertar o mob).
 
@@ -45,8 +46,10 @@ const IMMUNE = { Normal:["Fantasma"], Terra:["Elétrico"], Voador:["Terra"], Fan
 /** Multiplicador líquido PKA de `atk` contra defensor com `defTypes`. */
 export function multiplier(atk, defTypes, { fairyAura = false } = {}) {
   if (!atk || !defTypes?.length) return 1;
-  // Passiva das Fadas: sempre 2× em qualquer Dragão, sem exceção pelo 2º tipo.
-  if ((atk === "Fada" || fairyAura) && defTypes.includes("Dragão")) return 2;
+  // Passivas de Fada (Fairy Aura) e de Dragão: sempre 2× em qualquer
+  // Dragão, sem exceção pelo 2º tipo (nem Aço/Fada seguram). Só essas duas
+  // têm evidência — nenhuma outra passiva assim é presumida.
+  if ((atk === "Fada" || atk === "Dragão" || fairyAura) && defTypes.includes("Dragão")) return 2;
   let weak = 0, resist = 0;
   for (const t of defTypes) {
     if ((IMMUNE[t] || []).includes(atk)) return 0;
@@ -597,9 +600,10 @@ export function parseBackup(text) {
 // ---------- Rotações por elemento + melhorias ligadas à rotação ----------
 
 /** Tipos que o elemento bate 2× (tipo simples). Fada: Lutador, Dragão,
- *  Sombrio — e pela Fairy Aura, 2× em todo Dragão mesmo com 2º tipo. */
+ *  Sombrio; Dragão: Dragão. Pelas passivas, Fada e Dragão batem 2× em
+ *  todo Dragão mesmo com 2º tipo. */
 export function typesHitBy(element) {
-  return TYPES.filter((t) => multiplier(element, [t], { fairyAura: element === "Fada" }) === 2);
+  return TYPES.filter((t) => multiplier(element, [t]) === 2);
 }
 
 const entryLabel = (e) => e.label || (e.variant === "shiny" ? "★" + e.name : e.name);
@@ -610,6 +614,48 @@ const tierRank = (e, tierOrder) => {
   if (e.variant === "mega") return tierOrder.indexOf("T1") + 0.5;
   return 99;
 };
+
+/** Hunts SR+ pela MÉDIA do time inteiro (pedido do Flávio, 30/12/2026):
+ *  em vez de olhar cada elemento separado, cada alvo recebe o multiplicador
+ *  de cada membro (elemento que bate + passivas) e a média simples dos que
+ *  estão no time. Assim um time misto Fada/Gelo/Dragão aparece caçando
+ *  Dragão como um todo. O dano do dummy entra como detalhe ponderado
+ *  (média ponderada e dano efetivo), sem mudar o critério principal. */
+export function teamHuntAverages(catalog, members = [],
+  { srPlus = [], tierOrder = [], limit = 8, minAverage = 1 } = {}) {
+  const team = (members || []).map((m) => {
+    const entry = m?.entry || m;
+    return { entry, element: entry?.fighting || null,
+      fairyAura: !!entry?.fairyAura,
+      damage: Math.max(0, Number(m?.damage ?? m?.slot?.damage) || 0) };
+  }).filter((m) => m.entry && m.element);
+  if (!team.length) return [];
+  return (catalog || [])
+    .filter((e) => e.variant === "shiny" && srPlus.includes(e.tier) && e.types?.length)
+    .map((e) => {
+      const memberMults = team.map((m) => {
+        const mult = multiplier(m.element, e.types, { fairyAura: m.fairyAura });
+        return { entry: m.entry, element: m.element, mult, damage: m.damage,
+          effectiveDamage: m.damage ? m.damage * mult : null };
+      });
+      const average = memberMults.reduce((s, m) => s + m.mult, 0) / memberMults.length;
+      const known = memberMults.filter((m) => m.damage > 0);
+      const damageTotal = known.reduce((s, m) => s + m.damage, 0);
+      const effectiveDamage = known.reduce((s, m) => s + m.effectiveDamage, 0);
+      return { e, mult: average, average, memberMults,
+        weightedAverage: damageTotal ? effectiveDamage / damageTotal : null,
+        effectiveDamage: known.length ? effectiveDamage : null,
+        knownDamageCount: known.length,
+        weakestMult: Math.min(...memberMults.map((m) => m.mult)),
+        pullDown: memberMults.filter((m) => m.mult < average - 1e-9) };
+    })
+    .filter((h) => h.average > minAverage)
+    .sort((a, b) => b.average - a.average
+      || (b.weightedAverage || 0) - (a.weightedAverage || 0)
+      || tierRank(a.e, tierOrder) - tierRank(b.e, tierOrder)
+      || entryLabel(a.e).localeCompare(entryLabel(b.e)))
+    .slice(0, limit);
+}
 
 /** Time ideal da rotação do elemento, montado da tier list atual (926):
  *  melhores shiny/Mega que BATEM o elemento (fighting, ex.: ★Delcatty =

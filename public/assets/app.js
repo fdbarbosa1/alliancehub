@@ -1,11 +1,11 @@
-import { CATALOG, CATALOG_COUNT, MOVE_META, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261230d";
+import { CATALOG, CATALOG_COUNT, MOVE_META, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261230e";
 import { multiplier, runeStatus, shardPlan, hazard, lureGroups, HAZARD_TABLE, hazardRequired, hazardLevelFor, clamp, stats, fmt, fmtK, TYPES,
   STAGES, stageRemaining, stageComplete, heldCost, heldTierOf, starCost, boostCost,
   ballPlan, sessionGroups, parseHuntAnalyzer, parseSessionValue, exportBackup, parseBackup,
   teamDamageSummary, rankOptions, swapCostKk, parseDamage, migrateDamage, parseKk, fmtKk,
-  typesHitBy, matchesElement, rotationTeam, swapCandidates, nextSteps,
+  typesHitBy, matchesElement, teamHuntAverages, rotationTeam, swapCandidates, nextSteps,
   BOOST_BANDS, BOOST_EARLY, BOOST_DIRECT_DEFAULT_PRICE, boostPlan, directBoostStats,
-  STAR_TIERS, starPlan } from "./logic.js?v=20261230d";
+  STAR_TIERS, starPlan } from "./logic.js?v=20261230e";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -209,8 +209,16 @@ const elChip = (el, suffix = "") => el
 const tierChip = (tier) => tier
   ? `<span class="chip tier tier-${tier.toLowerCase().replace(/\s+/g, "-")}">${esc(tier)}</span>`
   : '<span class="chip">sem dados</span>';
+const fmtMult = (mult) => (Math.round(mult * 100) / 100).toFixed(2)
+  .replace(/0+$/, "").replace(/\.$/, "").replace(".", ",");
 const multChip = (mult) =>
-  `<span class="chip mult${mult < 2 ? " half" : ""}">${String(mult).replace(".", ",")}×</span>`;
+  `<span class="chip mult${mult < 2 ? " half" : ""}">${fmtMult(mult)}×</span>`;
+const averageChip = (average) =>
+  `<span class="chip mult average${average < 2 ? " half" : ""}">média ${fmtMult(average)}×</span>`;
+// Passivas confirmadas contra Dragão: Fada (Fairy Aura) e Dragão.
+const passiveNote = (element) => element === "Fada"
+  ? "Fairy Aura: 2× em todo Dragão"
+  : element === "Dragão" ? "passiva de Dragão: 2× em todo Dragão" : "";
 const eyebrow = (iconName, text) => `<p class="eyebrow">${icon(iconName)}${text}</p>`;
 // Sprite com fallback em cadeia (jsDelivr → raw GitHub → espécie base →
 // inicial do nome). Nunca imagem quebrada; estrela dourada só no nome.
@@ -363,9 +371,9 @@ function logStages(id) {
 }
 function nextLog() { return POKELOG_ROUTE.find((l) => !stageComplete(logStages(l.id))) || null; }
 function teamEntries() { return state.team.map((s, i) => ({ slot: s, i, entry: findEntry(s.name) })).filter((t) => t.entry); }
-function bestHunts(element, fairyAura, limit = 6) {
+function bestHunts(element, limit = 6) {
   return CATALOG.filter((e) => e.variant === "shiny" && SR_PLUS.includes(e.tier) && e.types.length)
-    .map((e) => ({ e, mult: multiplier(element, e.types, { fairyAura }) }))
+    .map((e) => ({ e, mult: multiplier(element, e.types) }))
     .filter((h) => h.mult >= 1.5)
     .sort((a, b) => b.mult - a.mult || TIER_ORDER.indexOf(a.e.tier) - TIER_ORDER.indexOf(b.e.tier)
       || a.e.name.localeCompare(b.e.name))
@@ -438,6 +446,38 @@ const huntLine = (h, { open = true } = {}) => {
     ? `<button type="button" class="hunt-line" data-poke="${esc(entryName(h.e))}" aria-label="Abrir ficha de ${esc(entryName(h.e))}">${inner}</button>`
     : `<div class="hunt-line">${inner}</div>`;
 };
+
+// Hunt pela média do time: resumo limpo (alvo + média) e detalhe
+// expansível com o multiplicador de cada membro e quem puxa pra baixo.
+// Sem abrir a janela do Pokémon — no Meu time ela continua fora.
+function teamHuntLine(h) {
+  const members = h.memberMults || [];
+  const pull = h.pullDown || [];
+  const pullText = pull.length
+    ? `Quem puxa pra baixo: <strong>${pull.map((m) =>
+        `${esc(entryName(m.entry))} (${fmtMult(m.mult)}×)`).join(" · ")}</strong>.`
+    : `Ninguém puxa pra baixo: os ${members.length} batem ${fmtMult(h.average)}×.`;
+  const weighted = h.weightedAverage != null
+    ? ` Média ponderada pelo dano${h.knownDamageCount < members.length
+        ? ` (${h.knownDamageCount} com dano preenchido)` : ""}: <strong>${fmtMult(h.weightedAverage)}×</strong>`
+      + ` · dano efetivo <strong>${fmtK(h.effectiveDamage)}</strong>.`
+    : "";
+  return `<details class="team-hunt">
+    <summary class="hunt-line team-hunt-summary">${spriteImg(h.e)}
+      <span class="hunt-main"><span class="hunt-name">${esc(entryName(h.e))}</span>
+      <span class="muted"> · ${esc(h.e.types.join("/"))}${MAPPED_HUNTS.includes(h.e.name) ? " · mapeada" : ""}</span></span>
+      ${tierChip(h.e.tier)}${averageChip(h.average)}</summary>
+    <div class="team-hunt-detail">
+      <p class="muted">${pullText}${weighted}</p>
+      <div class="team-hunt-members">${members.map((m) => `
+        <div class="team-hunt-member${m.mult < h.average - 1e-9 ? " pull" : ""}">
+          ${spriteImg(m.entry)}<span class="team-hunt-member-name"><strong>${esc(entryName(m.entry))}</strong>
+          <span class="muted">${m.damage ? `${fmtK(m.damage)} → ${fmtK(m.effectiveDamage)}` : "dano sem preencher"}</span></span>
+          ${elChip(m.element)}${multChip(m.mult)}
+        </div>`).join("")}</div>
+    </div>
+  </details>`;
+}
 
 // ---------- Janela do Pokémon ----------
 // Dialog nativo (Esc e backdrop de graça): sprite grande, tier, tipo(s),
@@ -521,10 +561,8 @@ function hazardTableHtml(rune, closedLevel) {
 function viewInicio() {
   const p = state.profile, r = runeStatus(num(p.balance), clamp(p.rune, 0, 5));
   const next = nextLog(), team = teamEntries();
-  const elCount = {};
-  for (const t of team) if (t.entry.fighting) elCount[t.entry.fighting] = (elCount[t.entry.fighting] || 0) + 1;
-  const el = Object.entries(elCount).sort((a, b) => b[1] - a[1])[0]?.[0];
-  const hunts = el ? bestHunts(el, el === "Fada") : []; // Fairy Aura só nos golpes de Fada
+  const hunts = teamHuntAverages(CATALOG, team,
+    { srPlus: SR_PLUS, tierOrder: TIER_ORDER, limit: 3 });
   const s = stats(state.sessions.map((x) => x.minutes ? x.balance / (x.minutes / 60) : 0));
   const damages = state.team.map((x) => num(x.damage));
   const hz3 = hazard(damages, "3x3", 0), hz2 = hazard(damages, "2x2x2", 0);
@@ -565,7 +603,7 @@ function viewInicio() {
         2x2x2 ${hazardSummary(lvl2)}${lvl2.level < 0 ? " — lure de 2 soma menos, é o formato" : ""}.</p>
         <p class="muted">Lures 3x3: ${hz3.lures.map(fmtK).join(" · ")} · 2x2x2: ${hz2.lures.map(fmtK).join(" · ")}</p>
         ${runeWarn(pr.assumed)}` : ""}
-      ${hunts.length ? `<h3>Melhores hunts SR+ ${elChip(el)}</h3>${hunts.slice(0, 3).map(huntLine).join("")}` : ""}
+      ${hunts.length ? `<h3>Melhores hunts SR+ pela média do time</h3>${hunts.map(teamHuntLine).join("")}` : ""}
       <button class="btn" data-goto="time">${team.length ? "Ver meu time" : "Montar time"}</button>
     </section>
     <section class="card">${eyebrow("sessoes", "Sessões de hunt")}
@@ -738,6 +776,8 @@ function viewTime() {
     if (!g) { g = { element: t.entry.fighting, members: [] }; elements.push(g); }
     g.members.push(t);
   }
+  const teamHunts = teamHuntAverages(CATALOG, team,
+    { srPlus: SR_PLUS, tierOrder: TIER_ORDER, limit: 8 });
   const required = num(state.teamHazard?.required); // alvo manual (opcional)
   const pr = profileRune();
   const hzByFormat = ["3x3", "2x2x2"].map((format) => {
@@ -910,13 +950,15 @@ function viewTime() {
   <div class="grid team-grid">${state.team.map(slotCard).join("")}</div>
   <div class="grid">
     <section class="card">${eyebrow("hunts", "Hunts")}<h2>O que o time caça</h2>
-      ${elements.length ? elements.map((g) => {
-          const hunts = bestHunts(g.element, g.element === "Fada");
-          return `<h3>${elChip(g.element)} ${g.members.map((t) => spriteImg(t.entry)).join("")}</h3>
-            ${g.element === "Fada" ? '<p class="muted">Fairy Aura: 2× em todo Dragão.</p>' : ""}
-            ${hunts.map((h) => huntLine(h, { open: false })).join("") || '<p class="muted">Sem hunt SR+ a 1,5×+ nesse elemento na base.</p>'}`;
-        }).join("") + '<p class="muted">Só Super Rare pra cima, multiplicador líquido (sem 4×).</p>'
-        : '<p class="muted">Monte o time para ver as hunts de cada elemento.</p>'}
+      ${team.length ? `<p class="muted">Pela <strong>média dos ${team.length} Pokémon</strong> do time
+        (${elements.map((g) => `${esc(g.element)} ×${g.members.length}`).join(" · ") || "sem elemento que bate"}),
+        não por cada elemento separado. Expanda um alvo pra ver quem puxa pra baixo.</p>
+        ${elements.some((g) => g.element === "Fada" || g.element === "Dragão")
+          ? '<p class="muted">Passivas: Fada e Dragão batem 2× em todo Dragão — caçando Dragão, servem Fada, Gelo e Dragão.</p>' : ""}
+        ${teamHunts.map(teamHuntLine).join("")
+          || '<p class="muted">Nenhum alvo SR+ acima de 1× na média desse time.</p>'}
+        <p class="muted">Só Super Rare pra cima, multiplicador líquido (sem 4×).</p>`
+        : '<p class="muted">Monte o time para ver o que ele caça pela média.</p>'}
     </section>
     <section class="card">${eyebrow("hazard", "Hazard")}<h2>Hazard com esse dano</h2>
       <p class="muted">Pela tabela de dano por Hazard (runa R${pr.rune} do seu perfil) — automático.
@@ -933,7 +975,7 @@ function viewTime() {
     </section>
     <section class="card">${eyebrow("tier", "Investimento")}<h2>Melhorias futuras · melhorar × trocar</h2>
       ${dominant ? `<h3>Rotação ${elChip(dominant.element)}${rotation ? ` <span class="chip">#${rotation.rank} das rotações${rotation.score ? " · " + rotation.score : ""}</span>` : ""}</h3>
-      <p class="muted">Bate 2× em: <strong>${typesHitBy(dominant.element).join(", ") || "—"}</strong>${dominant.element === "Fada" ? " · Fairy Aura: 2× em todo Dragão" : ""}.
+      <p class="muted">Bate 2× em: <strong>${typesHitBy(dominant.element).join(", ") || "—"}</strong>${passiveNote(dominant.element) ? " · " + passiveNote(dominant.element) : ""}.
       Time ideal da rotação (da tier list atual) vs seu time:</p>
       <div class="row">${ideal.map((e) => { const has = teamLabels.has(entryName(e));
         return `<span class="chip team-chip${has ? "" : " missing"}">${spriteImg(e)}<span><strong>${esc(entryName(e))}</strong><br>${e.tier ? tierChip(e.tier) : '<span class="chip">Mega · sem dados</span>'} ${has ? '<span class="check">no time ✓</span>' : '<span class="chip gold">falta</span>'}</span></span>`; }).join("")}</div>
@@ -1107,10 +1149,10 @@ function viewSessoes() {
 
 // ---------- Ferramentas ----------
 function toolHunts() {
-  const hunts = bestHunts(huntElement, huntElement === "Fada", 60);
+  const hunts = bestHunts(huntElement, 60);
   const two = hunts.filter((h) => h.mult === 2), half = hunts.filter((h) => h.mult === 1.5);
   return `<h2>Hunts por elemento</h2>
-    <p class="muted">Só Super Rare pra cima, multiplicador líquido (sem 4×; Fada bate 2× em todo Dragão).</p>
+    <p class="muted">Só Super Rare pra cima, multiplicador líquido (sem 4×; Fada e Dragão batem 2× em todo Dragão).</p>
     <div class="el-grid">${TYPES.map((t) =>
       `<button class="el-btn ${huntElement === t ? "active" : ""}" style="--el:${elColor(t)}" data-hunt-element="${esc(t)}">${esc(t)}</button>`).join("")}</div>
     <h3>${elChip(huntElement)} a 2× (${two.length})</h3>${two.map(huntLine).join("") || '<div class="empty">Nenhuma na base.</div>'}
@@ -1126,14 +1168,14 @@ function toolRotacoes() {
       <datalist id="finderList">${targets.map((e) => `<option value="${esc(entryName(e))}">`).join("")}</datalist>
       <div id="finderResult"><p class="muted">Escolha um Pokémon: mostro quais elementos batem 2×/1,5× nele e as rotações desses elementos.</p></div>`;
   } else if (finderMode === "rotacao") {
-    const hunts = bestHunts(rotationElement, rotationElement === "Fada", 12);
+    const hunts = bestHunts(rotationElement, 12);
     const rot = ROTATIONS.find((r) => r.element === rotationElement);
     const ideal = rotationTeam(CATALOG, rotationElement, TIER_ORDER);
     const teamLabels = new Set(teamEntries().map((t) => entryName(t.entry)));
     body = `<div class="el-grid">${ROTATIONS.map((r) =>
       `<button class="el-btn ${rotationElement === r.element ? "active" : ""}" style="--el:${elColor(r.element)}" data-rotation="${esc(r.element)}">${esc(r.element)} #${r.rank}${r.score ? " · " + r.score : ""}</button>`).join("")}</div>
       <h3>Rotação ${elChip(rotationElement)}${rot ? ` <span class="chip">#${rot.rank} de ${ROTATIONS.length}${rot.score ? " · " + rot.score + " pts" : ""}</span>` : ""}</h3>
-      <p>Bate 2× em: <strong>${typesHitBy(rotationElement).join(", ") || "—"}</strong>${rotationElement === "Fada" ? " · Fairy Aura: 2× em todo Dragão" : ""}</p>
+      <p>Bate 2× em: <strong>${typesHitBy(rotationElement).join(", ") || "—"}</strong>${passiveNote(rotationElement) ? " · " + passiveNote(rotationElement) : ""}</p>
       <h3>Time ideal da rotação</h3>
       <div class="row">${ideal.map((e) => `<button type="button" class="chip team-chip" data-poke="${esc(entryName(e))}">${spriteImg(e)}<span><strong>${esc(entryName(e))}</strong><br>${e.tier ? tierChip(e.tier) : '<span class="chip">Mega · sem dados</span>'} <span class="muted">${movesLabel(e)}</span>${teamLabels.has(entryName(e)) ? ' <span class="check">no seu time ✓</span>' : ""}</span></button>`).join("")}</div>
       ${ideal.length < 6 ? `<p class="muted">⚠ A base só tem ${ideal.length} que batem ${esc(rotationElement)} como elemento principal — o resto dessa rotação está <strong>sem dados</strong> aqui.</p>` : ""}
@@ -1653,7 +1695,7 @@ function bind() {
     const entry = findEntry(e.target.value.trim()) || findByName(e.target.value.trim());
     const box = $("#finderResult");
     if (!entry) { box.innerHTML = '<p class="muted">Não achei esse Pokémon na base SR+.</p>'; return; }
-    const hits = TYPES.map((t) => ({ t, mult: multiplier(t, entry.types, { fairyAura: t === "Fada" }) }))
+    const hits = TYPES.map((t) => ({ t, mult: multiplier(t, entry.types) }))
       .filter((h) => h.mult >= 1.5).sort((a, b) => b.mult - a.mult);
     box.innerHTML = pokeCard(entry) + (hits.length
       ? hits.map((h) => { const rot = ROTATIONS.find((r) => r.element === h.t);
