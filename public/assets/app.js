@@ -1,11 +1,11 @@
-import { CATALOG, CATALOG_COUNT, MOVE_META, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261230a";
+import { CATALOG, CATALOG_COUNT, MOVE_META, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261230b";
 import { multiplier, runeStatus, shardPlan, hazard, lureGroups, HAZARD_TABLE, hazardRequired, hazardLevelFor, clamp, stats, fmt, fmtK, TYPES,
   STAGES, stageRemaining, stageComplete, heldCost, heldTierOf, starCost, boostCost,
-  ballPlan, sessionGroups, exportBackup, parseBackup,
+  ballPlan, sessionGroups, parseHuntAnalyzer, parseSessionValue, exportBackup, parseBackup,
   teamDamageSummary, rankOptions, swapCostKk, parseDamage, migrateDamage, parseKk, fmtKk,
   typesHitBy, matchesElement, rotationTeam, swapCandidates, nextSteps,
   BOOST_BANDS, BOOST_EARLY, BOOST_DIRECT_DEFAULT_PRICE, boostPlan, directBoostStats,
-  STAR_TIERS, starPlan } from "./logic.js?v=20261230a";
+  STAR_TIERS, starPlan } from "./logic.js?v=20261230b";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -60,8 +60,11 @@ function normalizeState(raw) {
   // Itens importados/antigos nunca quebram nem distorcem médias.
   out.sessions = out.sessions.filter((x) => x && typeof x === "object")
     .map((x) => ({ hunt: String(x.hunt || "").slice(0, 60),
-      minutes: clamp(x.minutes, 0, 10080), balance: clamp(x.balance, 0, 1e12),
-      xp: clamp(x.xp, 0, 1e12), date: String(x.date || "").slice(0, 10) }))
+      minutes: clamp(x.minutes, 0, 10080), balance: clamp(x.balance, -1e12, 1e12),
+      xp: clamp(x.xp, 0, 1e12), date: String(x.date || "").slice(0, 10),
+      ...(x.kills ? { kills: clamp(x.kills, 0, 1e9) } : {}),
+      ...(x.loot != null ? { loot: clamp(x.loot, -1e12, 1e12) } : {}),
+      ...(x.supplies != null ? { supplies: clamp(x.supplies, -1e12, 1e12) } : {}) }))
     .filter((x) => x.hunt && x.minutes > 0);
   out.ballLogs = out.ballLogs.filter((x) => x && typeof x === "object")
     .map((x) => ({ pokemon: String(x.pokemon || "").slice(0, 60), balls: clamp(x.balls, 0, 1e6) }))
@@ -1020,16 +1023,17 @@ function viewSessoes() {
   const shown = rows.filter((r) => !sessionQuery || r.hunt.toLowerCase().includes(sessionQuery));
   return `<div class="grid">
     <section class="card">${eyebrow("sessoes", "Registrar")}<h2>Como funciona</h2><ol class="steps">
-      <li>Cole o JSON do Hunt Analyzer <em>ou</em> preencha manual.</li>
-      <li>Confira a prévia (balance/h e XP/h).</li><li>Registre — fica salvo ${user ? "na sua conta" : "neste aparelho"}.</li></ol>
-      <label>JSON do Hunt Analyzer <textarea id="sessionJson" rows="4" maxlength="20000" placeholder='{"hunt":"Mightyena","minutes":60,"balance":2000000,"xp":1200000}'></textarea></label>
-      <button class="btn" id="parseJson">Ler JSON</button> <span id="jsonMsg" class="muted"></span>
+      <li>Cole o JSON do Hunt Analyzer — o site lê e preenche tudo sozinho.</li>
+      <li>Confira a prévia e toque em Registrar. Fica salvo ${user ? "na sua conta" : "neste aparelho"}.</li></ol>
+      <label>JSON do Hunt Analyzer <textarea id="sessionJson" rows="4" maxlength="20000" placeholder="Cole aqui o JSON exportado do jogo…"></textarea></label>
+      <p id="jsonMsg" class="muted"></p>
       <div class="row">
-        <label>Hunt <input id="sHunt" maxlength="60"></label>
+        <label>Hunt (já vem do JSON) <input id="sHunt" maxlength="60" placeholder="nome da hunt"></label>
         <label>Minutos <input id="sMin" type="number" min="1" max="10080"></label>
         <label>Balance (k/kk) <input id="sBal" inputmode="decimal" placeholder="ex.: 2kk"></label>
         <label>XP (k/kk) <input id="sXp" inputmode="decimal" placeholder="ex.: 1200k"></label>
       </div>
+      <p class="muted">Sem JSON? Preenche manual nos campos acima, do mesmo jeito.</p>
       <p id="sessionPreview" class="muted"></p>
       <button class="btn primary" id="addSession">Registrar sessão</button>
     </section>
@@ -1043,7 +1047,7 @@ function viewSessoes() {
         <details open><summary>Histórico (${rows.length})</summary>
           <label>Buscar <input id="sessionSearch" value="${esc(sessionQuery)}" maxlength="60" placeholder="nome da hunt"></label>
           <div class="table-wrap"><table>${shown.map((r) => `<tr><td>${esc(r.date || "")}</td>
-            <td>${findByName(r.hunt) ? spriteImg(findByName(r.hunt)) : ""} ${esc(r.hunt)}</td><td>${fmt(r.minutes)} min</td>
+            <td>${findByName(r.hunt) ? spriteImg(findByName(r.hunt)) : ""} ${esc(r.hunt)}</td><td>${fmt(r.minutes)} min${r.kills ? ` · ${fmt(r.kills)} kills` : ""}</td>
             <td>${fmtK(r.balance)} · ${fmtK(r.perH)}/h</td>
             <td><button class="btn small ghost" data-del-session="${r.i}">apagar</button></td></tr>`).join("")}
           </table></div>${shown.length ? "" : '<p class="muted">Nada nessa busca.</p>'}</details>`
@@ -1725,9 +1729,15 @@ function bind() {
     const msg = $("#starApplyMsg");
     if (msg) msg.textContent = `Meta ★${state.team[i].targetStar} salva no slot ✓ (veja em Meu time)`;
   });
-  // Sessões
+  // Sessões: colar o JSON já lê e preenche tudo — nada do que veio
+  // no JSON é pedido de novo (Flávio, 30/12/2026). Campos ficam
+  // editáveis já preenchidos; manual continua valendo sem JSON.
+  let pendingSession = null; // extras lidos do JSON (kills/loot/gastos/data)
+  const fmtSessionValue = (v) => Math.abs(v) >= 1000 ? fmtK(v)
+    : String(v / 1000).replace(".", ",") + "k";
   const preview = () => {
-    const min = num($("#sMin")?.value), bal = parseDamage($("#sBal")?.value), xp = parseDamage($("#sXp")?.value);
+    const min = num($("#sMin")?.value), bal = parseSessionValue($("#sBal")?.value),
+      xp = parseSessionValue($("#sXp")?.value);
     const el = $("#sessionPreview");
     if (el) el.textContent = min ? `Prévia: balance/h ${fmtK(bal / (min / 60))} · XP/h ${fmtK(xp / (min / 60))}` : "";
   };
@@ -1737,23 +1747,47 @@ function bind() {
     const pos = e.target.selectionStart; render();
     const input = $("#sessionSearch"); input?.focus(); input?.setSelectionRange(pos, pos);
   });
-  $("#parseJson")?.addEventListener("click", () => {
-    try {
-      const j = JSON.parse($("#sessionJson").value.slice(0, 20000));
-      const pick = (...keys) => keys.map((k) => j[k]).find((v) => v !== undefined);
-      $("#sHunt").value = String(pick("hunt", "name", "pokemon") || "").slice(0, 60);
-      $("#sMin").value = clamp(pick("minutes", "durationMin", "time"), 0, 10080);
-      $("#sBal").value = clamp(pick("balance", "profit", "loot"), 0, 1e12);
-      $("#sXp").value = clamp(pick("xp", "experience"), 0, 1e12);
-      $("#jsonMsg").textContent = "JSON lido ✓ confira a prévia.";
-      preview();
-    } catch { $("#jsonMsg").textContent = "JSON inválido — confira e tente de novo."; }
-  });
+  const readJson = () => {
+    const text = $("#sessionJson").value.slice(0, 20000);
+    const msg = $("#jsonMsg");
+    if (!text.trim()) { pendingSession = null; msg.textContent = ""; return; }
+    const s = parseHuntAnalyzer(text);
+    if (!s) {
+      pendingSession = null;
+      msg.textContent = "Não consegui ler esse JSON — confira se colou o export inteiro do Hunt Analyzer, ou preencha manual abaixo.";
+      return;
+    }
+    pendingSession = s;
+    if (s.hunt) $("#sHunt").value = s.hunt;
+    if (s.minutes) $("#sMin").value = Math.round(s.minutes);
+    if (s.balance !== null) $("#sBal").value = fmtSessionValue(s.balance);
+    if (s.xp !== null) $("#sXp").value = fmtSessionValue(s.xp);
+    const parts = [s.hunt, s.minutes ? `${fmt(s.minutes)} min` : "",
+      s.balance !== null ? `balance ${fmtK(s.balance)}` : "",
+      s.xp !== null ? `XP ${fmtK(s.xp)}` : "",
+      s.kills ? `${fmt(s.kills)} kills` : "",
+      s.loot !== null ? `loot ${fmtK(s.loot)}` : "",
+      s.supplies !== null ? `gastos ${fmtK(s.supplies)}` : ""].filter(Boolean);
+    msg.textContent = `Lido do JSON ✓ ${parts.join(" · ")} — confira e toque em Registrar.` +
+      (s.hunt ? "" : " Só faltou o nome da hunt (não veio no JSON).");
+    preview();
+  };
+  $("#sessionJson")?.addEventListener("input", readJson);
   $("#addSession")?.addEventListener("click", () => {
     const hunt = $("#sHunt").value.trim().slice(0, 60), minutes = clamp($("#sMin").value, 1, 10080);
-    if (!hunt || !minutes) return;
-    state.sessions.push({ hunt, minutes, balance: clamp(parseDamage($("#sBal").value), 0, 1e12),
-      xp: clamp(parseDamage($("#sXp").value), 0, 1e12), date: new Date().toISOString().slice(0, 10) });
+    if (!hunt || !minutes) {
+      $("#jsonMsg").textContent = !hunt
+        ? "Falta só o nome da hunt — o resto já veio do JSON."
+        : "Falta a duração em minutos.";
+      return;
+    }
+    state.sessions.push({ hunt, minutes,
+      balance: clamp(parseSessionValue($("#sBal").value), -1e12, 1e12),
+      xp: clamp(parseSessionValue($("#sXp").value), 0, 1e12),
+      date: pendingSession?.date || new Date().toISOString().slice(0, 10),
+      ...(pendingSession?.kills ? { kills: pendingSession.kills } : {}),
+      ...(pendingSession?.loot !== null && pendingSession ? { loot: pendingSession.loot } : {}),
+      ...(pendingSession?.supplies !== null && pendingSession ? { supplies: pendingSession.supplies } : {}) });
     persist(); render();
   });
   document.querySelectorAll("[data-del-session]").forEach((b) =>

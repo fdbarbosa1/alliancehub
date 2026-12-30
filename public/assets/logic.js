@@ -380,6 +380,140 @@ export function sessionGroups(sessions = []) {
     .sort((a, b) => b.perH - a.perH);
 }
 
+/**
+ * Hunt Analyzer: lê o JSON exportado do jogo e preenche TUDO sozinho —
+ * o jogador cola e só confere/salva, nunca redigita o que já veio
+ * (reclamação do Flávio, 30/12/2026). O export real usa chaves com
+ * espaço/maiúscula ("Session length", "Balance", "XP Gain",
+ * "Killed Monsters") e valores em texto ("01:30h", "1,234,567"),
+ * então a leitura normaliza chave (sem acento/espaço/caixa), varre
+ * objetos aninhados e aceita número, texto com milhar, k/kk e sinal.
+ * Balance ausente = loot − gastos; nome da hunt ausente = monstro
+ * mais morto. Campo que o JSON não traz volta null (manual opcional).
+ */
+const normKey = (k) => String(k).normalize("NFD").replace(/[̀-ͯ]/g, "")
+  .toLowerCase().replace(/[^a-z0-9]/g, "");
+
+export function parseAnalyzerNumber(v) {
+  if (typeof v === "number") return Number.isFinite(v) ? v : null;
+  let s = String(v ?? "").trim().toLowerCase()
+    .replace(/[$€]|gp|gold|coins?/g, "").replace(/\s+/g, "");
+  if (!s) return null;
+  let mult = 1;
+  if (s.endsWith("kk")) { mult = 1e6; s = s.slice(0, -2); }
+  else if (s.endsWith("k")) { mult = 1e3; s = s.slice(0, -1); }
+  if (/^[+-]?\d{1,3}([.,]\d{3})+$/.test(s)) s = s.replace(/[.,]/g, ""); // milhar
+  else s = s.replace(",", ".");
+  const n = Number(s);
+  return Number.isFinite(n) ? n * mult : null;
+}
+
+/** Balance/XP digitado ou vindo do JSON já formatado: aceita sinal
+ *  (balance pode ser negativo), k/kk, milhar; puro pequeno = base k,
+ *  igual ao resto do site ("2" = 2k, placeholder mostra "2kk"). */
+export function parseSessionValue(v) {
+  if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+  const s = String(v ?? "").trim();
+  const n = parseAnalyzerNumber(s);
+  if (n === null) return 0;
+  if (!/[k.,]/i.test(s) && Math.abs(n) > 0 && Math.abs(n) < 10000) return n * 1e3;
+  return n;
+}
+
+function parseAnalyzerMinutes(v, key) {
+  if (typeof v === "number" && Number.isFinite(v) && v > 0)
+    return /sec|seg/.test(key) || v > 10080 ? v / 60 : v;
+  const s = String(v ?? "").trim().toLowerCase();
+  let m = s.match(/(\d+)\s*h(?:\s*(\d+)\s*m?)?/);           // 1h30m, 01:30h abaixo
+  if (m && s.includes("h") && !s.includes(":")) return +m[1] * 60 + (+(m[2] || 0));
+  m = s.match(/(\d+):(\d{2})(?::(\d{2}))?\s*h?/);            // 01:30h, 01:30:00
+  if (m) return +m[1] * 60 + +m[2] + (+(m[3] || 0)) / 60;
+  m = s.match(/(\d+(?:[.,]\d+)?)\s*(?:min|m\b)/);            // 90 min
+  if (m) return parseFloat(m[1].replace(",", "."));
+  const n = parseAnalyzerNumber(s);
+  return n && n > 0 ? (/sec|seg/.test(key) || n > 10080 ? n / 60 : n) : null;
+}
+
+export function parseHuntAnalyzer(input) {
+  let j = input;
+  if (typeof input === "string") {
+    const t = input.trim().replace(/^```(?:json)?|```$/g, "").trim();
+    if (!t) return null;
+    try { j = JSON.parse(t); }
+    catch {
+      const a = t.indexOf("{"), b = t.lastIndexOf("}");
+      if (a < 0 || b <= a) return null;
+      try { j = JSON.parse(t.slice(a, b + 1)); } catch { return null; }
+    }
+  }
+  if (!j || typeof j !== "object") return null;
+  // Achata objetos aninhados; primeira ocorrência da chave manda.
+  const flat = new Map();
+  const walk = (o, depth) => {
+    if (!o || typeof o !== "object" || depth > 4) return;
+    for (const [k, v] of Object.entries(o)) {
+      const nk = normKey(k);
+      if (!flat.has(nk)) flat.set(nk, v);
+      if (v && typeof v === "object" && !Array.isArray(v)) walk(v, depth + 1);
+    }
+  };
+  walk(j, 0);
+  const pick = (...keys) => {
+    for (const k of keys) if (flat.has(k)) return [k, flat.get(k)];
+    return [null, undefined];
+  };
+  const num = (...keys) => {
+    const [, v] = pick(...keys);
+    return v === undefined ? null : parseAnalyzerNumber(v);
+  };
+  // Kills: lista [{Count,Name}] ou mapa nome→quantidade.
+  let kills = null, topKill = "";
+  const [, killRaw] = pick("killedmonsters", "monsterskilled", "kills",
+    "creatureskilled", "monstrosmortos", "abates", "creatures", "monsters");
+  const killEntries = Array.isArray(killRaw) ? killRaw.map((e) => {
+    if (!e || typeof e !== "object") return null;
+    const m = new Map(Object.entries(e).map(([k, v]) => [normKey(k), v]));
+    const name = m.get("name") ?? m.get("creature") ?? m.get("monster") ?? m.get("nome");
+    const count = parseAnalyzerNumber(m.get("count") ?? m.get("qty") ??
+      m.get("quantidade") ?? m.get("kills") ?? m.get("amount"));
+    return name && count ? [String(name), count] : null;
+  }).filter(Boolean)
+    : killRaw && typeof killRaw === "object"
+      ? Object.entries(killRaw).map(([n, c]) => [n, parseAnalyzerNumber(c)])
+          .filter(([, c]) => c)
+      : [];
+  if (killEntries.length) {
+    kills = killEntries.reduce((a, [, c]) => a + c, 0);
+    topKill = killEntries.sort((a, b) => b[1] - a[1])[0][0];
+  }
+  const [minKey, minRaw] = pick("sessionlength", "durationmin", "durationminutes",
+    "minutes", "minutos", "duration", "duracao", "sessiontime", "elapsed",
+    "tempo", "time", "durationsec", "durationseconds", "seconds", "segundos");
+  const minutes = minRaw === undefined ? null : parseAnalyzerMinutes(minRaw, minKey);
+  const loot = num("totalloot", "lootvalue", "loot", "lootgp");
+  const supplies = num("totalsupplies", "supplies", "supply", "totalspent",
+    "spent", "gastos", "expenses", "custo", "suppliescost");
+  let balance = num("balance", "saldo", "netprofit", "profit", "lucro", "balancegp");
+  if (balance === null && loot !== null) balance = loot - (supplies || 0);
+  // XP total, nunca XP/h: chave de por-hora fica fora dos apelidos.
+  const xp = num("xpgain", "totalxp", "xptotal", "experiencegain", "expgain",
+    "xp", "experience", "experiencia", "exp", "rawxpgain", "rawxp");
+  const [, huntRaw] = pick("huntname", "hunt", "spotname", "spot", "local",
+    "pokemon", "creature", "nomehunt");
+  const hunt = String(huntRaw || topKill || "").trim().slice(0, 60);
+  const [, dateRaw] = pick("sessiondata", "date", "data", "start", "inicio", "sessionstart");
+  const dateMatch = String(dateRaw ?? "").match(/(\d{4})-(\d{2})-(\d{2})/) ||
+    String(dateRaw ?? "").match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  const date = !dateMatch ? ""
+    : dateMatch[1].length === 4 ? `${dateMatch[1]}-${dateMatch[2]}-${dateMatch[3]}`
+    : `${dateMatch[3]}-${dateMatch[2]}-${dateMatch[1]}`;
+  const out = { hunt, minutes: minutes ? Math.round(minutes * 10) / 10 : null,
+    balance, xp, kills, loot, supplies, date };
+  const found = Object.entries(out).filter(([, v]) => v !== null && v !== "")
+    .map(([k]) => k);
+  return found.length ? { ...out, found } : null;
+}
+
 /** Meu time: resumo dos danos (dummy já é final com held, sem runa —
  *  held nunca soma de novo). Slot vazio/sem dano conta 0 e é sinalizado. */
 export function teamDamageSummary(damages = []) {
