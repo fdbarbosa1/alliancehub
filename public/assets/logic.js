@@ -383,11 +383,12 @@ export function sessionGroups(sessions = []) {
 /**
  * Hunt Analyzer: lê o JSON exportado do jogo e preenche TUDO sozinho —
  * o jogador cola e só confere/salva, nunca redigita o que já veio
- * (reclamação do Flávio, 30/12/2026). O export real usa chaves com
+ * (reclamação do Flávio, 30/12/2026). Formatos aceitos: o aninhado
+ * real (meta/summary/rates/loot/damage.creatures[]), chaves com
  * espaço/maiúscula ("Session length", "Balance", "XP Gain",
- * "Killed Monsters") e valores em texto ("01:30h", "1,234,567"),
- * então a leitura normaliza chave (sem acento/espaço/caixa), varre
- * objetos aninhados e aceita número, texto com milhar, k/kk e sinal.
+ * "Killed Monsters") e valores em texto ("01:30h", "1,234,567").
+ * A leitura normaliza chave (sem acento/espaço/caixa), varre objetos
+ * aninhados e aceita número, texto com milhar, k/kk e sinal.
  * Balance ausente = loot − gastos; nome da hunt ausente = monstro
  * mais morto. Campo que o JSON não traz volta null (manual opcional).
  */
@@ -466,16 +467,22 @@ export function parseHuntAnalyzer(input) {
     const [, v] = pick(...keys);
     return v === undefined ? null : parseAnalyzerNumber(v);
   };
-  // Kills: lista [{Count,Name}] ou mapa nome→quantidade.
-  let kills = null, topKill = "";
-  const [, killRaw] = pick("killedmonsters", "monsterskilled", "kills",
-    "creatureskilled", "monstrosmortos", "abates", "creatures", "monsters");
+  // Kills: total explícito (damage.totalCreaturesKilled) manda; a
+  // lista [{creatureName,kills}] / [{Count,Name}] ou mapa nome→qtd
+  // dá a soma e o monstro mais morto (nome da hunt).
+  let kills = num("totalcreatureskilled", "totalkills", "killedcount",
+    "totalmonsterskilled");
+  let topKill = "";
+  const [, killRaw] = pick("killedmonsters", "monsterskilled",
+    "creatureskilled", "monstrosmortos", "abates", "creatures", "monsters",
+    "kills");
   const killEntries = Array.isArray(killRaw) ? killRaw.map((e) => {
     if (!e || typeof e !== "object") return null;
     const m = new Map(Object.entries(e).map(([k, v]) => [normKey(k), v]));
-    const name = m.get("name") ?? m.get("creature") ?? m.get("monster") ?? m.get("nome");
-    const count = parseAnalyzerNumber(m.get("count") ?? m.get("qty") ??
-      m.get("quantidade") ?? m.get("kills") ?? m.get("amount"));
+    const name = m.get("creaturename") ?? m.get("name") ?? m.get("creature") ??
+      m.get("monstername") ?? m.get("monster") ?? m.get("nome");
+    const count = parseAnalyzerNumber(m.get("kills") ?? m.get("count") ??
+      m.get("qty") ?? m.get("quantidade") ?? m.get("amount"));
     return name && count ? [String(name), count] : null;
   }).filter(Boolean)
     : killRaw && typeof killRaw === "object"
@@ -483,28 +490,39 @@ export function parseHuntAnalyzer(input) {
           .filter(([, c]) => c)
       : [];
   if (killEntries.length) {
-    kills = killEntries.reduce((a, [, c]) => a + c, 0);
+    if (kills === null) kills = killEntries.reduce((a, [, c]) => a + c, 0);
     topKill = killEntries.sort((a, b) => b[1] - a[1])[0][0];
+  } else if (kills === null && typeof killRaw === "number") {
+    kills = parseAnalyzerNumber(killRaw);
   }
-  const [minKey, minRaw] = pick("sessionlength", "durationmin", "durationminutes",
+  const [minKey, minRaw] = pick("sessionlength", "durationseconds",
+    "durationsec", "durationmin", "durationminutes",
     "minutes", "minutos", "duration", "duracao", "sessiontime", "elapsed",
-    "tempo", "time", "durationsec", "durationseconds", "seconds", "segundos");
+    "tempo", "time", "seconds", "segundos");
   const minutes = minRaw === undefined ? null : parseAnalyzerMinutes(minRaw, minKey);
-  const loot = num("totalloot", "lootvalue", "loot", "lootgp");
+  const loot = num("totallootgp", "totalloot", "lootvalue", "lootgp", "loot");
   const supplies = num("totalsupplies", "supplies", "supply", "totalspent",
     "spent", "gastos", "expenses", "custo", "suppliescost");
   let balance = num("balance", "saldo", "netprofit", "profit", "lucro", "balancegp");
   if (balance === null && loot !== null) balance = loot - (supplies || 0);
-  // XP total, nunca XP/h: chave de por-hora fica fora dos apelidos.
-  const xp = num("xpgain", "totalxp", "xptotal", "experiencegain", "expgain",
-    "xp", "experience", "experiencia", "exp", "rawxpgain", "rawxp");
+  // XP total (summary.totalExperience), nunca XP/h (rates.xpPerHour
+  // fica fora dos apelidos de propósito).
+  const xp = num("totalexperience", "xpgain", "totalxp", "xptotal",
+    "experiencegain", "expgain", "totalexp", "xp", "experience",
+    "experiencia", "exp", "rawxpgain", "rawxp");
   const [, huntRaw] = pick("huntname", "hunt", "spotname", "spot", "local",
     "pokemon", "creature", "nomehunt");
   const hunt = String(huntRaw || topKill || "").trim().slice(0, 60);
-  const [, dateRaw] = pick("sessiondata", "date", "data", "start", "inicio", "sessionstart");
+  const [, dateRaw] = pick("sessiondata", "sessionstart", "date", "data",
+    "start", "inicio", "startedat", "exportedat");
   const dateMatch = String(dateRaw ?? "").match(/(\d{4})-(\d{2})-(\d{2})/) ||
     String(dateRaw ?? "").match(/(\d{2})\/(\d{2})\/(\d{4})/);
-  const date = !dateMatch ? ""
+  // meta.sessionStart vem em epoch (segundos; aceita ms também).
+  const epoch = typeof dateRaw === "number" && dateRaw > 1e9
+    ? new Date(dateRaw > 1e12 ? dateRaw : dateRaw * 1000) : null;
+  const date = epoch && !Number.isNaN(epoch.getTime())
+    ? `${epoch.getFullYear()}-${String(epoch.getMonth() + 1).padStart(2, "0")}-${String(epoch.getDate()).padStart(2, "0")}`
+    : !dateMatch ? ""
     : dateMatch[1].length === 4 ? `${dateMatch[1]}-${dateMatch[2]}-${dateMatch[3]}`
     : `${dateMatch[3]}-${dateMatch[2]}-${dateMatch[1]}`;
   const out = { hunt, minutes: minutes ? Math.round(minutes * 10) / 10 : null,
