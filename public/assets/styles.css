@@ -323,15 +323,22 @@ button.chip:hover{border-color:var(--accent)}
 .team-chip{padding:6px 14px 6px 8px;font-size:.9rem;gap:8px}
 .team-chip .mini{width:40px;height:40px;margin:-4px 0}
 .team-chip .mini img{width:40px;height:40px}
+/* Linha de hunt quebra os chips pra segunda linha em celular estreito
+   (360px): sprite+nome+chip Legendary+2× não cabem numa linha só e o
+   chip vazava do card (★Dragonair em Ferramentas → Hunts, 30/12/2026).
+   Nome inteiro, chip inteiro — quem desce é o chip, não a escrita. */
 .hunt-line{
-  display:flex;align-items:center;gap:11px;padding:8px 12px;margin:7px 0;
+  display:flex;align-items:center;flex-wrap:wrap;gap:7px 11px;padding:8px 12px;margin:7px 0;
   border:1px solid var(--line);border-radius:var(--radius-s);background:rgba(11,17,36,.5);
   transition:border-color .18s var(--ease),background .18s var(--ease);
 }
 button.hunt-line{width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .hunt-line:hover{border-color:var(--line-strong);background:rgba(24,34,66,.65)}
-.hunt-line .hunt-name{font-weight:750}
+.hunt-main{flex:1 1 150px;min-width:0;line-height:1.3}
+.hunt-line .hunt-name{font-weight:750;overflow-wrap:normal;word-break:normal}
 .hunt-line .muted{font-size:.86rem}
+.hunt-line>.muted{flex:1 1 120px;min-width:0}
+.hunt-line .chip{flex:none;white-space:nowrap;margin:0}
 .hunt-line .chip.mult{margin-left:auto}
 
 /* ---------- Início ---------- */
@@ -626,8 +633,15 @@ label.stage:has(input:checked){border-color:rgba(61,220,132,.6);color:var(--ok);
   padding:14px;background:rgba(11,17,36,.5);
 }
 .lure.weak{border-color:rgba(255,203,5,.6);background:linear-gradient(160deg,rgba(255,203,5,.1),rgba(11,17,36,.5))}
-.lure-member{display:flex;gap:9px;align-items:center;margin-top:8px;font-size:.93rem}
-.lure .chip,.lure-member .muted{white-space:nowrap}
+.lure>strong{white-space:nowrap}
+/* Membro do lure: sprite + nome inteiro com o dano embaixo dele. Nome
+   comprido (★Wigglytuff, ★Gardevoir) vazava da caixinha quando nome e
+   dano disputavam a mesma linha em lure estreito (30/12/2026). */
+.lure-member{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:.9rem;min-width:0}
+.lure-member .mini,.lure-member .mini img{width:34px;height:34px}
+.lure-member>span{min-width:0;line-height:1.3;overflow-wrap:normal;word-break:normal}
+.lure .chip{white-space:nowrap}
+.lure-member .muted{display:block;white-space:nowrap;font-size:.86rem}
 .option{border:1px solid var(--line);border-radius:var(--radius-s);padding:13px 15px;margin:9px 0;background:rgba(11,17,36,.45)}
 .option.best{border-color:rgba(255,203,5,.65);background:linear-gradient(120deg,rgba(255,203,5,.12),rgba(11,17,36,.45))}
 p.option{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 0}
@@ -692,7 +706,9 @@ footer{max-width:1160px;margin:26px auto 0;padding:18px clamp(14px,3vw,24px) 34p
   .toolnav{overflow-x:auto;flex-wrap:nowrap;padding-bottom:8px;scrollbar-width:none}
   .toolnav::-webkit-scrollbar{display:none}
   .toolnav .btn{white-space:nowrap}
-  .lure{min-width:138px}
+  /* Lure um por linha no celular: lado a lado cada caixinha ficava com
+     ~140px e o nome do membro vazava (360px, 30/12/2026). */
+  .lure{flex:1 1 100%;min-width:0;padding:12px 14px}
   .picker-item .chip{font-size:.74rem}
   .tier-grid{grid-template-columns:1fr}
   .counter-num{min-width:74px;font-size:2rem}
@@ -706,7 +722,7 @@ dialog .ball{display:block}
 .team-chip.missing{opacity:.75;border-style:dashed}
 
 /* ---------- Calculadora de boost ---------- */
-.boost-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 22px}
+.boost-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:6px 22px}
 .boost-field{margin:6px 0}
 .boost-inputs{display:flex;gap:12px;align-items:center}
 .boost-inputs input[type="range"]{flex:1;min-height:44px;accent-color:var(--accent);padding:0;border:none;background:none}
@@ -724,10 +740,13 @@ dialog .ball{display:block}
 @media(max-width:760px){.luck-row{grid-template-columns:1fr}.luck b{font-size:1.1rem}}
 
 /* ---------- Calculadora de estrelas ---------- */
-.star-field{margin:6px 0;display:grid;gap:6px}
+.star-field{margin:6px 0;display:grid;gap:6px;min-width:0}
 .star-field>span{font-weight:700}
-.star-stepper{display:flex;gap:6px;flex-wrap:wrap}
-.star-btn{min-width:48px;min-height:48px;border-radius:12px;border:1px solid var(--line);
+/* Stepper sempre numa linha: 6 botões de 48px + gaps = 318px e a última
+   estrela caía sozinha pra segunda linha em celular estreito (360px,
+   card com ~298px úteis, 30/12/2026). Botão encolhe, linha não quebra. */
+.star-stepper{display:flex;gap:5px;flex-wrap:nowrap}
+.star-btn{flex:1 1 0;min-width:0;max-width:56px;min-height:48px;border-radius:12px;border:1px solid var(--line);
   background:rgba(255,255,255,.04);color:var(--muted);font-size:1.25rem;font-weight:800;cursor:pointer}
 .star-btn.on{color:#ffcb05;border-color:rgba(255,203,5,.55)}
 .star-btn.sel{background:rgba(255,203,5,.16);box-shadow:0 0 0 2px rgba(255,203,5,.35) inset}

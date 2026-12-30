@@ -1,11 +1,11 @@
-import { CATALOG, CATALOG_COUNT, MOVE_META, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261229u";
+import { CATALOG, CATALOG_COUNT, MOVE_META, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261230a";
 import { multiplier, runeStatus, shardPlan, hazard, lureGroups, HAZARD_TABLE, hazardRequired, hazardLevelFor, clamp, stats, fmt, fmtK, TYPES,
   STAGES, stageRemaining, stageComplete, heldCost, heldTierOf, starCost, boostCost,
   ballPlan, sessionGroups, exportBackup, parseBackup,
   teamDamageSummary, rankOptions, swapCostKk, parseDamage, migrateDamage, parseKk, fmtKk,
   typesHitBy, matchesElement, rotationTeam, swapCandidates, nextSteps,
   BOOST_BANDS, BOOST_EARLY, BOOST_DIRECT_DEFAULT_PRICE, boostPlan, directBoostStats,
-  STAR_TIERS, starPlan } from "./logic.js?v=20261229u";
+  STAR_TIERS, starPlan } from "./logic.js?v=20261230a";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -426,7 +426,7 @@ function pokeCard(e, extra = "", { moveset = true } = {}) {
 }
 const huntLine = (h, { open = true } = {}) => {
   const inner = `${spriteImg(h.e)}
-  <span><span class="hunt-name">${esc(entryName(h.e))}</span>
+  <span class="hunt-main"><span class="hunt-name">${esc(entryName(h.e))}</span>
   <span class="muted"> · ${esc(h.e.types.join("/"))}${MAPPED_HUNTS.includes(h.e.name) ? " · mapeada" : ""}</span></span>
   ${tierChip(h.e.tier)}${multChip(h.mult)}`;
   return open
@@ -1096,7 +1096,7 @@ function toolRotacoes() {
     body = `<p class="muted">Só hunts mapeadas (${mapped.length} na base). Kill/h exato: <strong>sem dados aqui</strong> —
       não inventamos; confira na fonte ao vivo.</p>
       ${mapped.map((e) => `<button type="button" class="hunt-line" data-poke="${esc(entryName(e))}" aria-label="Abrir ficha de ${esc(entryName(e))}">${spriteImg(e)}
-        <span><span class="hunt-name">${esc(entryName(e))}</span>
+        <span class="hunt-main"><span class="hunt-name">${esc(entryName(e))}</span>
         <span class="muted"> · ${esc(e.types.join("/"))} · kill/h sem dados</span></span>${tierChip(e.tier)}</button>`).join("")}
       <p><a href="https://pkatools.com.br/hunts" target="_blank" rel="noopener noreferrer">Hunt Finder da comunidade ↗</a> ·
          <a href="https://alliancestats.com/" target="_blank" rel="noopener noreferrer">AllianceStats ↗</a></p>`;
