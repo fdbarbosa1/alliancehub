@@ -1,11 +1,11 @@
-import { CATALOG, CATALOG_COUNT, MOVE_META, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261230c";
+import { CATALOG, CATALOG_COUNT, MOVE_META, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261230d";
 import { multiplier, runeStatus, shardPlan, hazard, lureGroups, HAZARD_TABLE, hazardRequired, hazardLevelFor, clamp, stats, fmt, fmtK, TYPES,
   STAGES, stageRemaining, stageComplete, heldCost, heldTierOf, starCost, boostCost,
   ballPlan, sessionGroups, parseHuntAnalyzer, parseSessionValue, exportBackup, parseBackup,
   teamDamageSummary, rankOptions, swapCostKk, parseDamage, migrateDamage, parseKk, fmtKk,
   typesHitBy, matchesElement, rotationTeam, swapCandidates, nextSteps,
   BOOST_BANDS, BOOST_EARLY, BOOST_DIRECT_DEFAULT_PRICE, boostPlan, directBoostStats,
-  STAR_TIERS, starPlan } from "./logic.js?v=20261230c";
+  STAR_TIERS, starPlan } from "./logic.js?v=20261230d";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -20,7 +20,7 @@ const defaultState = () => ({
   shardStock: 0, shardPrice: "",
   team: Array.from({ length: 6 }, slotDefault),
   teamHazard: { required: "" }, // exigido por lure p/ "qual Hazard fecha" no Meu time
-  sessions: [],            // {hunt, minutes, balance, xp, date}
+  sessions: [],            // {hunt, minutes, balance, xp, date, kills?, loot?, supplies?, damage?}
   ballLogs: [],            // {pokemon, tier, balls}
   ballCounter: { name: "", count: 0 },
   ballCarry: { tier: "Super Rare", carry: "" },
@@ -64,7 +64,9 @@ function normalizeState(raw) {
       xp: clamp(x.xp, 0, 1e12), date: String(x.date || "").slice(0, 10),
       ...(x.kills ? { kills: clamp(x.kills, 0, 1e9) } : {}),
       ...(x.loot != null ? { loot: clamp(x.loot, -1e12, 1e12) } : {}),
-      ...(x.supplies != null ? { supplies: clamp(x.supplies, -1e12, 1e12) } : {}) }))
+      ...(x.supplies != null ? { supplies: clamp(x.supplies, -1e12, 1e12) } : {}),
+      // Sessão antiga sem dano continua sem o campo (= sem dados na tela).
+      ...(x.damage != null ? { damage: clamp(x.damage, 0, 1e15) } : {}) }))
     .filter((x) => x.hunt && x.minutes > 0);
   out.ballLogs = out.ballLogs.filter((x) => x && typeof x === "object")
     .map((x) => ({ pokemon: String(x.pokemon || "").slice(0, 60), balls: clamp(x.balls, 0, 1e6) }))
@@ -1020,7 +1022,20 @@ function viewSessoes() {
   const groups = sessionGroups(state.sessions);
   const best = groups[0];
   const s = stats(rows.map((r) => r.perH));
-  const shown = rows.filter((r) => !sessionQuery || r.hunt.toLowerCase().includes(sessionQuery));
+  const shown = rows.filter((r) => !sessionQuery || r.hunt.toLowerCase().includes(sessionQuery)).reverse();
+  const totals = {
+    xp: rows.reduce((a, r) => a + (Number(r.xp) || 0), 0),
+    gold: rows.reduce((a, r) => a + (Number(r.balance) || 0), 0),
+    damage: rows.reduce((a, r) => a + (r.damage != null ? Number(r.damage) || 0 : 0), 0),
+    damageSessions: rows.filter((r) => r.damage != null).length,
+    minutes: rows.reduce((a, r) => a + (Number(r.minutes) || 0), 0),
+  };
+  const dateLabel = (date) => {
+    const m = String(date || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : date || "sem data";
+  };
+  const metric = (label, value, sub = "") => `<div class="session-metric">
+    <span>${label}</span><strong>${value}</strong>${sub ? `<small>${sub}</small>` : ""}</div>`;
   return `<div class="grid">
     <section class="card">${eyebrow("sessoes", "Registrar")}<h2>Como funciona</h2><ol class="steps">
       <li>Cole o JSON do Hunt Analyzer — o site lê e preenche tudo sozinho.</li>
@@ -1032,25 +1047,59 @@ function viewSessoes() {
         <label>Minutos <input id="sMin" type="number" min="1" max="10080"></label>
         <label>Balance (k/kk) <input id="sBal" inputmode="decimal" placeholder="ex.: 2kk"></label>
         <label>XP (k/kk) <input id="sXp" inputmode="decimal" placeholder="ex.: 1200k"></label>
+        <label>Dano (k/kk) <input id="sDamage" inputmode="decimal" placeholder="ex.: 114k"></label>
       </div>
       <p class="muted">Sem JSON? Preenche manual nos campos acima, do mesmo jeito.</p>
       <p id="sessionPreview" class="muted"></p>
       <button class="btn primary" id="addSession">Registrar sessão</button>
     </section>
     <section class="card">${eyebrow("hunts", "Desempenho")}<h2>Resumo</h2>
-      ${rows.length ? `<p>Melhor farm: ${findByName(best.hunt) ? spriteImg(findByName(best.hunt)) : ""} <strong>${esc(best.hunt)}</strong> · ${fmtK(best.perH)}/h (média de ${best.n} sessão(ões))</p>
-        <p>Balance/h médio <strong>${fmtK(s.mean)}</strong> · mediana ${fmtK(s.median)} · total ${fmtK(rows.reduce((a, r) => a + r.balance, 0))} ·
-        tempo ${fmt(rows.reduce((a, r) => a + r.minutes, 0))} min</p>
-        <h3>Ranking por hunt</h3>${groups.map((g) =>
-          `<p>${findByName(g.hunt) ? spriteImg(findByName(g.hunt)) : ""} ${esc(g.hunt)} · ${fmtK(g.perH)}/h · XP/h ${fmtK(g.xpH)} <span class="muted">(${g.n}×)</span></p>
-           <div class="huntbar"><i style="width:${best.perH ? g.perH / best.perH * 100 : 0}%"></i></div>`).join("")}
+      ${rows.length ? `<div class="session-best">
+          <span class="session-best-label">Melhor farm</span>
+          <div class="session-best-main">${findByName(best.hunt) ? spriteImg(findByName(best.hunt)) : ""}
+            <strong>${esc(best.hunt)}</strong><b>${fmtK(best.perH)}/h</b></div>
+          <small>média de ${best.n} ${best.n === 1 ? "sessão" : "sessões"}</small>
+        </div>
+        <div class="session-summary-line">
+          <span>Balance/h médio <strong>${fmtK(s?.mean || 0)}</strong></span>
+          <span>mediana <strong>${fmtK(s?.median || 0)}</strong></span>
+          <span>tempo <strong>${fmt(totals.minutes)} min</strong></span>
+        </div>
+        <div class="session-metrics session-totals" aria-label="Totais das sessões">
+          ${metric("XP feito", fmtK(totals.xp), "total")}
+          ${metric("Gold feito", fmtK(totals.gold), "balance total")}
+          ${metric("Dano", totals.damageSessions ? fmtK(totals.damage) : "sem dados",
+            totals.damageSessions === rows.length ? "total"
+              : totals.damageSessions ? `em ${totals.damageSessions} de ${rows.length} sessões` : "sem registro")}
+        </div>
+        <h3>Ranking por hunt</h3><div class="session-ranking">${groups.map((g) =>
+          `<div class="session-rank-row">
+            <div class="session-rank-head">
+              <span class="session-rank-name">${findByName(g.hunt) ? spriteImg(findByName(g.hunt)) : ""}<strong>${esc(g.hunt)}</strong><small>${g.n}×</small></span>
+              <b>${fmtK(g.perH)}/h</b>
+            </div>
+            <div class="session-rank-meta">XP/h ${fmtK(g.xpH)} · XP feito ${fmtK(g.xp)} · gold feito ${fmtK(g.balance)} · dano ${g.damageSessions ? fmtK(g.damage) : "sem dados"}</div>
+            <div class="huntbar"><i style="width:${best.perH > 0 ? Math.max(0, Math.min(100, g.perH / best.perH * 100)) : 0}%"></i></div>
+          </div>`).join("")}</div>
         <details open><summary>Histórico (${rows.length})</summary>
           <label>Buscar <input id="sessionSearch" value="${esc(sessionQuery)}" maxlength="60" placeholder="nome da hunt"></label>
-          <div class="table-wrap"><table>${shown.map((r) => `<tr><td>${esc(r.date || "")}</td>
-            <td>${findByName(r.hunt) ? spriteImg(findByName(r.hunt)) : ""} ${esc(r.hunt)}</td><td>${fmt(r.minutes)} min${r.kills ? ` · ${fmt(r.kills)} kills` : ""}</td>
-            <td>${fmtK(r.balance)} · ${fmtK(r.perH)}/h</td>
-            <td><button class="btn small ghost" data-del-session="${r.i}">apagar</button></td></tr>`).join("")}
-          </table></div>${shown.length ? "" : '<p class="muted">Nada nessa busca.</p>'}</details>`
+          <div class="session-history">${shown.map((r) => `<article class="session-entry">
+            <div class="session-entry-head">
+              <span class="session-entry-name">${findByName(r.hunt) ? spriteImg(findByName(r.hunt)) : ""}<strong>${esc(r.hunt)}</strong></span>
+              <span class="session-entry-date">${esc(dateLabel(r.date))}</span>
+              <button class="btn small ghost session-delete" data-del-session="${r.i}"
+                aria-label="Apagar sessão de ${esc(r.hunt)}">apagar</button>
+            </div>
+            <p class="session-entry-meta">${fmt(r.minutes)} min${r.kills ? ` · ${fmt(r.kills)} kills` : ""} · balance/h ${fmtK(r.perH)}${r.loot != null || r.supplies != null
+              ? ` · loot ${fmtK(r.loot || 0)} · gastos ${fmtK(r.supplies || 0)}` : ""}</p>
+            <div class="session-metrics">
+              ${metric("XP feito", fmtK(r.xp), `XP/h ${fmtK(r.xpH)}`)}
+              ${metric("Gold feito", fmtK(r.balance), "balance")}
+              ${metric("Dano", r.damage != null ? fmtK(r.damage) : "sem dados",
+                r.damage != null && r.minutes ? `dano/h ${fmtK(r.damage / (r.minutes / 60))}` : "sem registro")}
+            </div>
+          </article>`).join("")}
+          </div>${shown.length ? "" : '<p class="muted">Nada nessa busca.</p>'}</details>`
         : '<div class="empty">Nenhuma sessão ainda. Registre a primeira ao lado.</div>'}
     </section>
   </div>`;
@@ -1732,16 +1781,24 @@ function bind() {
   // Sessões: colar o JSON já lê e preenche tudo — nada do que veio
   // no JSON é pedido de novo (Flávio, 30/12/2026). Campos ficam
   // editáveis já preenchidos; manual continua valendo sem JSON.
-  let pendingSession = null; // extras lidos do JSON (kills/loot/gastos/data)
-  const fmtSessionValue = (v) => Math.abs(v) >= 1000 ? fmtK(v)
-    : String(v / 1000).replace(".", ",") + "k";
+  let pendingSession = null; // extras lidos do JSON (kills/loot/gastos/dano/data)
+  // Campo preenchido sem perder precisão: 113983 vira "113,983k" e
+  // volta 113983 ao salvar (fmtK arredondaria pra 114k).
+  const fmtSessionValue = (v) => {
+    const trim = (x, dec) => x.toFixed(dec).replace(/\.?0+$/, "").replace(".", ",");
+    if (Math.abs(v) >= 1e6) return trim(v / 1e6, 6) + "kk";
+    return trim(v / 1000, 3) + "k";
+  };
   const preview = () => {
     const min = num($("#sMin")?.value), bal = parseSessionValue($("#sBal")?.value),
-      xp = parseSessionValue($("#sXp")?.value);
+      xp = parseSessionValue($("#sXp")?.value),
+      damageRaw = $("#sDamage")?.value.trim(),
+      damage = damageRaw ? parseSessionValue(damageRaw) : null;
     const el = $("#sessionPreview");
-    if (el) el.textContent = min ? `Prévia: balance/h ${fmtK(bal / (min / 60))} · XP/h ${fmtK(xp / (min / 60))}` : "";
+    if (el) el.textContent = min ? `Prévia: balance/h ${fmtK(bal / (min / 60))} · XP/h ${fmtK(xp / (min / 60))}` +
+      (damage !== null ? ` · dano ${fmtK(damage)} (${fmtK(damage / (min / 60))}/h)` : "") : "";
   };
-  ["sMin", "sBal", "sXp"].forEach((id) => $("#" + id)?.addEventListener("input", preview));
+  ["sMin", "sBal", "sXp", "sDamage"].forEach((id) => $("#" + id)?.addEventListener("input", preview));
   $("#sessionSearch")?.addEventListener("input", (e) => {
     sessionQuery = e.target.value.trim().toLowerCase();
     const pos = e.target.selectionStart; render();
@@ -1762,10 +1819,12 @@ function bind() {
     if (s.minutes) $("#sMin").value = Math.round(s.minutes);
     if (s.balance !== null) $("#sBal").value = fmtSessionValue(s.balance);
     if (s.xp !== null) $("#sXp").value = fmtSessionValue(s.xp);
+    $("#sDamage").value = s.damage !== null ? fmtSessionValue(s.damage) : "";
     const parts = [s.hunt, s.minutes ? `${fmt(s.minutes)} min` : "",
       s.balance !== null ? `balance ${fmtK(s.balance)}` : "",
       s.xp !== null ? `XP ${fmtK(s.xp)}` : "",
       s.kills ? `${fmt(s.kills)} kills` : "",
+      s.damage !== null ? `dano ${fmtK(s.damage)}` : "",
       s.loot !== null ? `loot ${fmtK(s.loot)}` : "",
       s.supplies !== null ? `gastos ${fmtK(s.supplies)}` : ""].filter(Boolean);
     msg.textContent = `Lido do JSON ✓ ${parts.join(" · ")} — confira e toque em Registrar.` +
@@ -1787,7 +1846,9 @@ function bind() {
       date: pendingSession?.date || new Date().toISOString().slice(0, 10),
       ...(pendingSession?.kills ? { kills: pendingSession.kills } : {}),
       ...(pendingSession?.loot !== null && pendingSession ? { loot: pendingSession.loot } : {}),
-      ...(pendingSession?.supplies !== null && pendingSession ? { supplies: pendingSession.supplies } : {}) });
+      ...(pendingSession?.supplies !== null && pendingSession ? { supplies: pendingSession.supplies } : {}),
+      ...($("#sDamage").value.trim()
+        ? { damage: clamp(parseSessionValue($("#sDamage").value), 0, 1e15) } : {}) });
     persist(); render();
   });
   document.querySelectorAll("[data-del-session]").forEach((b) =>

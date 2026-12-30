@@ -365,14 +365,21 @@ export function ballPlan(refMax, carry, ballPriceKk) {
     costKk: c && Number.isFinite(price) && price > 0 ? c * price : null };
 }
 
-/** Sessões: agrupa por hunt (média de balance/h e XP/h). */
+/** Sessões: agrupa por hunt (média de balance/h e XP/h + totais).
+ *  Dano antigo pode não existir: soma só o conhecido e conta quantas
+ *  sessões trouxeram o dado, pra tela não fingir total completo. */
 export function sessionGroups(sessions = []) {
   const by = new Map();
   for (const s of sessions) {
     const minutes = Number(s.minutes) || 0;
     if (!s.hunt || minutes <= 0) continue;
-    const g = by.get(s.hunt) || { hunt: s.hunt, n: 0, minutes: 0, balance: 0, xp: 0 };
-    g.n++; g.minutes += minutes; g.balance += Number(s.balance) || 0; g.xp += Number(s.xp) || 0;
+    const g = by.get(s.hunt) || { hunt: s.hunt, n: 0, minutes: 0, balance: 0,
+      xp: 0, kills: 0, damage: 0, damageSessions: 0 };
+    g.n++; g.minutes += minutes; g.balance += Number(s.balance) || 0;
+    g.xp += Number(s.xp) || 0; g.kills += Number(s.kills) || 0;
+    if (s.damage != null && Number.isFinite(Number(s.damage))) {
+      g.damage += Number(s.damage); g.damageSessions++;
+    }
     by.set(s.hunt, g);
   }
   return [...by.values()].map((g) => ({ ...g,
@@ -510,6 +517,19 @@ export function parseHuntAnalyzer(input) {
   const xp = num("totalexperience", "xpgain", "totalxp", "xptotal",
     "experiencegain", "expgain", "totalexp", "xp", "experience",
     "experiencia", "exp", "rawxpgain", "rawxp");
+  // Dano total da sessão (summary.totalDamage). Nunca dano/h, dano
+  // recebido ou dano por kill — são chaves diferentes de propósito.
+  let damage = num("totaldamage", "totaldamagedealt", "damagedealt",
+    "damageinflicted", "danototal", "damage", "dano");
+  if (damage === null && Array.isArray(killRaw)) {
+    const parts = killRaw.map((e) => {
+      if (!e || typeof e !== "object") return null;
+      const m = new Map(Object.entries(e).map(([k, v]) => [normKey(k), v]));
+      return parseAnalyzerNumber(m.get("totaldamage") ?? m.get("damagedealt") ??
+        m.get("damage"));
+    }).filter((v) => v !== null);
+    if (parts.length) damage = parts.reduce((a, v) => a + v, 0);
+  }
   const [, huntRaw] = pick("huntname", "hunt", "spotname", "spot", "local",
     "pokemon", "creature", "nomehunt");
   const hunt = String(huntRaw || topKill || "").trim().slice(0, 60);
@@ -526,7 +546,7 @@ export function parseHuntAnalyzer(input) {
     : dateMatch[1].length === 4 ? `${dateMatch[1]}-${dateMatch[2]}-${dateMatch[3]}`
     : `${dateMatch[3]}-${dateMatch[2]}-${dateMatch[1]}`;
   const out = { hunt, minutes: minutes ? Math.round(minutes * 10) / 10 : null,
-    balance, xp, kills, loot, supplies, date };
+    balance, xp, kills, loot, supplies, damage, date };
   const found = Object.entries(out).filter(([, v]) => v !== null && v !== "")
     .map(([k]) => k);
   return found.length ? { ...out, found } : null;
