@@ -741,8 +741,8 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   // ?v= igual em todos os lugares
   for (const src of [html, app,
     readFileSync(new URL("../public/assets/data.js", import.meta.url), "utf8")]) {
-    assert.ok(!src.includes("20261230a"), "?v= antigo sobrou");
-    assert.ok(src.includes("20261230b"), "?v= novo faltando");
+    assert.ok(!src.includes("20261230b"), "?v= antigo sobrou");
+    assert.ok(src.includes("20261230c"), "?v= novo faltando");
   }
   console.log("conta OK — passos numerados, confirmar no e-mail, erros traduzidos");
 }
@@ -799,6 +799,31 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   });
   const s = parseHuntAnalyzer(real);
   assert.equal(s.hunt, "Mightyena", "hunt vem do monstro mais morto");
+  // JSON REAL do Flávio (30/12/2026), formato aninhado do jogo:
+  // meta/summary/rates/loot/damage.creatures[] — nada pode se perder.
+  const doFlavio = parseHuntAnalyzer(JSON.stringify({
+    meta: { character: "Khda", sessionStart: 1798657265,
+      exportedAt: 1798662963, durationSeconds: 5698, duration: "01:34:58" },
+    summary: { totalExperience: 6410140.0, loot: 0, spent: 0, balance: 0,
+      totalDamage: 113983 },
+    rates: { xpPerHour: 4049931, lootPerHour: 0, spentPerHour: 0,
+      balancePerHour: 0, damagePerHour: 72015 },
+    loot: { totalLootGp: 0, itemizedValueSum: 0, uniqueItemTypes: 0,
+      totalItemsDropped: 0, items: [] },
+    damage: { totalDamage: 113983, uniqueCreatureTypes: 1,
+      totalCreaturesKilled: 5,
+      creatures: [{ creatureName: "Enraged Charizard", kills: 5,
+        totalDamage: 113983, damageTaken: 558840, damagePerKill: 22797,
+        lookType: 3119 }] },
+  }));
+  assert.equal(doFlavio.hunt, "Enraged Charizard", "hunt = criatura mais morta");
+  assert.equal(doFlavio.minutes, 95, "5698s = 95 min");
+  assert.equal(doFlavio.xp, 6410140, "XP = summary.totalExperience, não xpPerHour");
+  assert.equal(doFlavio.balance, 0);
+  assert.equal(doFlavio.kills, 5, "kills = damage.totalCreaturesKilled");
+  assert.equal(doFlavio.loot, 0);
+  assert.equal(doFlavio.supplies, 0);
+  assert.equal(doFlavio.date, "2026-12-30", "data de meta.sessionStart (epoch)");
   assert.equal(s.minutes, 90);
   assert.equal(s.balance, 2462000);
   assert.equal(s.xp, 6110000, "XP total, não XP/h");
