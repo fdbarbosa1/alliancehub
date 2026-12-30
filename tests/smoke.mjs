@@ -741,8 +741,88 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   // ?v= igual em todos os lugares
   for (const src of [html, app,
     readFileSync(new URL("../public/assets/data.js", import.meta.url), "utf8")]) {
-    assert.ok(!src.includes("20261229t"), "?v= antigo sobrou");
-    assert.ok(src.includes("20261229u"), "?v= novo faltando");
+    assert.ok(!src.includes("20261230a"), "?v= antigo sobrou");
+    assert.ok(src.includes("20261230b"), "?v= novo faltando");
   }
   console.log("conta OK — passos numerados, confirmar no e-mail, erros traduzidos");
+}
+
+// Estouros de escrita em celular estreito (360px, auditoria 30/12/2026):
+// 1) linha de hunt (★Dragonair · Legendary · 2×) vazava do card;
+// 2) nome de membro do lure (★Wigglytuff) vazava da caixinha;
+// 3) última estrela do stepper caía sozinha pra segunda linha.
+// Correção: chip desce de linha, nome inteiro, stepper não quebra.
+{
+  const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../public/assets/styles.css", import.meta.url), "utf8");
+  // 1) Hunt: linha quebra, nome tem caixa própria que encolhe, chip inteiro
+  assert.ok(/\.hunt-line\{[^}]*flex-wrap:wrap/.test(css), "linha de hunt sem quebra");
+  assert.ok(css.includes(".hunt-main{flex:1 1 150px;min-width:0"),
+    "nome da hunt sem caixa que encolhe");
+  assert.ok(css.includes(".hunt-line .chip{flex:none;white-space:nowrap"),
+    "chip da hunt quebrando no meio");
+  assert.equal((app.match(/class="hunt-main"/g) || []).length, 2,
+    "huntLine e hunts mapeadas sem hunt-main");
+  // 2) Lure: um por linha no celular, dano embaixo do nome inteiro
+  assert.ok(css.includes(".lure{flex:1 1 100%;min-width:0"),
+    "lure ainda lado a lado no celular estreito");
+  assert.ok(!css.includes(".lure{min-width:138px}"), "lure estreito antigo voltou");
+  assert.ok(css.includes(".lure-member .muted{display:block;white-space:nowrap"),
+    "dano do lure disputando linha com o nome");
+  assert.ok(!/\.lure-member>span\{[^}]*break-word/.test(css),
+    "nome do lure quebrando no meio");
+  // 3) Stepper de estrelas: uma linha só, botão encolhe
+  assert.ok(css.includes(".star-stepper{display:flex;gap:5px;flex-wrap:nowrap}"),
+    "stepper de estrelas ainda quebra de linha");
+  assert.ok(/\.star-btn\{flex:1 1 0;min-width:0/.test(css),
+    "botão de estrela sem encolher");
+  assert.ok(!css.includes(".star-btn{min-width:48px"), "estrela fixa de 48px voltou");
+  assert.ok(css.includes("minmax(min(240px,100%),1fr)"),
+    "grade de controles estoura em aparelho muito estreito");
+  console.log("estouros OK — hunt quebra chip, lure um por linha, stepper numa linha");
+}
+
+// Hunt Analyzer: colar o JSON preenche tudo, nada é pedido de novo
+// (Flávio, 30/12/2026). Export real: chaves com espaço/maiúscula,
+// valores em texto, kills em lista, XP/h não pode virar XP total.
+{
+  const { parseHuntAnalyzer, parseSessionValue } =
+    await import("../public/assets/logic.js");
+  const real = JSON.stringify({
+    "Session data": "From 2026-12-30, 10:00:00 to 2026-12-30, 11:30:00",
+    "Session length": "01:30h", "Loot Type": "Market",
+    "Loot": "2,900,000", "Supplies": "438,000", "Balance": "2,462,000",
+    "Damage": "9,840,000", "Damage/h": "6,560,000",
+    "XP Gain": "6,110,000", "XP/h": "4,073,333",
+    "Killed Monsters": [{ Count: 412, Name: "Mightyena" }, { Count: 38, Name: "Poochyena" }],
+    "Looted Items": [{ Count: 12, Name: "Dark Gem" }],
+  });
+  const s = parseHuntAnalyzer(real);
+  assert.equal(s.hunt, "Mightyena", "hunt vem do monstro mais morto");
+  assert.equal(s.minutes, 90);
+  assert.equal(s.balance, 2462000);
+  assert.equal(s.xp, 6110000, "XP total, não XP/h");
+  assert.equal(s.kills, 450);
+  assert.equal(s.loot, 2900000);
+  assert.equal(s.supplies, 438000);
+  assert.equal(s.date, "2026-12-30");
+  // Sem Balance: loot − gastos. Sem nome: kills decidem. Negativo fica.
+  const semBalance = parseHuntAnalyzer({ duration: "1h15m", loot: "796k",
+    supplies: 900000, kills: { Paras: 300, Venonat: 20 }, xp: "1,2kk" });
+  assert.equal(semBalance.minutes, 75);
+  assert.equal(semBalance.balance, -104000);
+  assert.equal(semBalance.hunt, "Paras");
+  assert.equal(semBalance.xp, 1200000);
+  // Formato simples antigo continua valendo; lixo não lê nada.
+  assert.equal(parseHuntAnalyzer({ hunt: "Paras", minutes: 45, balance: -50000 }).balance, -50000);
+  assert.equal(parseHuntAnalyzer("não é json {"), null);
+  assert.equal(parseHuntAnalyzer(""), null);
+  assert.equal(parseSessionValue("-50k"), -50000);
+  assert.equal(parseSessionValue("2kk"), 2000000);
+  const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
+  assert.ok(app.includes('$("#sessionJson")?.addEventListener("input", readJson)'),
+    "colar o JSON não lê sozinho");
+  assert.ok(app.includes("Lido do JSON ✓"), "sem prévia do que foi lido");
+  assert.ok(!app.includes('id="parseJson"'), "botão Ler JSON voltou");
+  console.log("hunt analyzer OK — JSON preenche hunt/min/balance/XP/kills, salvar em um toque");
 }
