@@ -144,13 +144,22 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   assert.equal(ballPlan(3500, 0, 0).costKk, null);
   // Sessões agrupadas por hunt
   const g = sessionGroups([
-    { hunt: "Mightyena", minutes: 60, balance: 120, xp: 60 },
+    { hunt: "Salamence", minutes: 15, balance: 401000, xp: 1040000, kills: 141 },
+    { hunt: "Mightyena", minutes: 60, balance: 120, xp: 60, damage: 900 },
     { hunt: "Mightyena", minutes: 30, balance: 90, xp: 30 },
     { hunt: "Absol", minutes: 60, balance: 100, xp: 10 }]);
-  assert.equal(g[0].hunt, "Mightyena"); assert.equal(g[0].n, 2);
-  assert.equal(Math.round(g[0].perH), 140);
-  // Backup round-trip + rejeita lixo
-  const state = { profile: { char: "Teste" }, team: [{ name: "★Delcatty" }], sessions: [] };
+  const mightyena = g.find((x) => x.hunt === "Mightyena");
+  assert.equal(mightyena.n, 2);
+  assert.equal(Math.round(mightyena.perH), 140);
+  assert.equal(mightyena.damage, 900, "dano conhecido soma no grupo");
+  assert.equal(mightyena.damageSessions, 1, "sessão antiga sem dano não finge total");
+  const salamence = g.find((x) => x.hunt === "Salamence");
+  assert.equal(salamence.balance, 401000); assert.equal(salamence.xp, 1040000);
+  assert.equal(salamence.kills, 141); assert.equal(salamence.damageSessions, 0);
+  // Backup round-trip + rejeita lixo (dano da sessão vai junto)
+  const state = { profile: { char: "Teste" }, team: [{ name: "★Delcatty" }],
+    sessions: [{ hunt: "Enraged Charizard", minutes: 95, balance: 0,
+      xp: 6410140, kills: 5, damage: 113983, date: "2026-12-30" }] };
   assert.deepEqual(parseBackup(exportBackup(state)), state);
   assert.throws(() => parseBackup('{"app":"outro","state":{}}'));
   assert.throws(() => parseBackup("não é json"));
@@ -741,8 +750,8 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   // ?v= igual em todos os lugares
   for (const src of [html, app,
     readFileSync(new URL("../public/assets/data.js", import.meta.url), "utf8")]) {
-    assert.ok(!src.includes("20261230b"), "?v= antigo sobrou");
-    assert.ok(src.includes("20261230c"), "?v= novo faltando");
+    assert.ok(!src.includes("20261230c"), "?v= antigo sobrou");
+    assert.ok(src.includes("20261230d"), "?v= novo faltando");
   }
   console.log("conta OK — passos numerados, confirmar no e-mail, erros traduzidos");
 }
@@ -821,6 +830,7 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   assert.equal(doFlavio.xp, 6410140, "XP = summary.totalExperience, não xpPerHour");
   assert.equal(doFlavio.balance, 0);
   assert.equal(doFlavio.kills, 5, "kills = damage.totalCreaturesKilled");
+  assert.equal(doFlavio.damage, 113983, "dano = summary.totalDamage, não damagePerHour/Taken");
   assert.equal(doFlavio.loot, 0);
   assert.equal(doFlavio.supplies, 0);
   assert.equal(doFlavio.date, "2026-12-30", "data de meta.sessionStart (epoch)");
@@ -828,6 +838,7 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   assert.equal(s.balance, 2462000);
   assert.equal(s.xp, 6110000, "XP total, não XP/h");
   assert.equal(s.kills, 450);
+  assert.equal(s.damage, 9840000, "Damage total, não Damage/h");
   assert.equal(s.loot, 2900000);
   assert.equal(s.supplies, 438000);
   assert.equal(s.date, "2026-12-30");
@@ -849,5 +860,15 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
     "colar o JSON não lê sozinho");
   assert.ok(app.includes("Lido do JSON ✓"), "sem prévia do que foi lido");
   assert.ok(!app.includes('id="parseJson"'), "botão Ler JSON voltou");
-  console.log("hunt analyzer OK — JSON preenche hunt/min/balance/XP/kills, salvar em um toque");
+  // Resumo/histórico: XP feito, gold feito e dano no fim de cada
+  // sessão + totais; sessão antiga sem dano = sem dados (Flávio).
+  const css = readFileSync(new URL("../public/assets/styles.css", import.meta.url), "utf8");
+  for (const needle of ['id="sDamage"', "XP feito", "Gold feito", '"Dano"',
+    "session-totals", "session-entry", "damageSessions",
+    "x.damage != null", "sem dados"])
+    assert.ok(app.includes(needle), "sessões sem: " + needle);
+  for (const needle of [".session-metrics{", "repeat(3,minmax(0,1fr))",
+    ".session-entry{", ".session-metric strong{"])
+    assert.ok(css.includes(needle), "desenho das sessões sem: " + needle);
+  console.log("hunt analyzer OK — JSON preenche hunt/min/balance/XP/kills/dano, salvar em um toque");
 }
