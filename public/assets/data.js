@@ -218,6 +218,61 @@ export const ROTATIONS = [
 // Hunts mapeadas (kill/h e mapa ficam na fonte da comunidade — sem inventar).
 export const MAPPED_HUNTS = ["Mightyena","Salamence","Absol","Hariyama","Flygon","Garchomp","Hydreigon","Arcanine","Tangrowth","Aggron","Infernape","Gengar"];
 
+// Papel na rotação, só onde a referência da comunidade publica
+// (pkatools.com.br/rotacoes, conferido 02/01/2027 — exemplos de Fada e
+// Fogo; papel deduzido do DPS alvo exibido no card). Fora daqui = sem
+// selo de papel/DPS, não inventamos papel pra ninguém.
+export const ROLE_OF = {
+  "Mega Clefable": "Off Tanker", "Mimikyu": "Off Tanker", "★Wigglytuff": "Finalizador",
+  "★Togetic": "Finalizador", "★Delcatty": "Hard CC",
+  "★Granbull": "Off Tanker", "Sylveon": "Off Tanker", "Florges": "Off Tanker",
+  "★Mimikyu": "Off Tanker", "★Florges": "Off Tanker", "★Gardevoir": "Hard CC",
+  "★Sylveon": "Hard CC", "★Smeargle Fada": "Hard CC",
+  "Arcanine": "Off Tanker", "Infernape": "Hard CC", "★Ninetales": "Hard CC",
+  "★Rapidash": "Off Tanker", "★Typhlosion": "Off Tanker", "★Charizard": "Hard CC",
+  "★Flareon": "Hard CC", "★Infernape": "Hard CC", "★Arcanine": "Off Tanker",
+  "★Torkoal": "Hard CC", "★Magmar": "Hard CC", "★Smeargle Fogo": "Hard CC",
+};
+
+// "Onde usar" com kill/h e região só onde a referência publica
+// (pkatools.com.br/rotacoes, conferido 02/01/2027; página de
+// 29/10/2026). Drops não foram coletados = sem dados. Nas outras
+// rotações o alvo vem da nossa base e kill/h fica "sem dados".
+export const HUNT_REF = {
+  Fogo: [
+    { name: "Scizor", killsH: 3000, region: "Tubo" },
+    { name: "Glaceon", killsH: 1550, region: "Tubo" },
+    { name: "Sceptile", killsH: 1540, region: "Hoenn" },
+  ],
+  Fada: [
+    { name: "Mightyena", killsH: 1480, region: "Hoenn" },
+    { name: "Absol", killsH: 1360, region: "Hoenn" },
+    { name: "Hariyama", killsH: 1100, region: "Hoenn" },
+  ],
+};
+
+// Vantagem/desvantagem de cada rotação em uma frase, escrita da nossa
+// base (pool, SR+, hunts 2× e ranking) — não é texto copiado.
+export const ROTATION_NOTES = {
+  Terra: { pros: "Rotação nº 1: pool grande de T1 e muita hunt 2×.", cons: "SR+ curto: só 4 opções de melhoria." },
+  Gelo: { pros: "Caça Dragão a 2× e tem SR+ forte.", cons: "Pool inicial curto — depende de shiny pra fechar." },
+  "Água": { pros: "Maior pool do jogo: opção de sobra em todo tier.", cons: "Pouca hunt SR+ apanhando 2×." },
+  Fogo: { pros: "Hunts excelentes e muitas opções de time.", cons: "Costuma ser cara de montar." },
+  Planta: { pros: "Pool grande e barato de começar.", cons: "Pouca hunt SR+ apanhando 2×." },
+  "Elétrico": { pros: "Time inicial enxuto e direto.", cons: "Só 2 hunts SR+ apanham 2×." },
+  Sombrio: { pros: "Bate 2× em Psíquico e Fantasma, com SR+ bom.", cons: "Pool de T1 pequeno." },
+  Fada: { pros: "Muito T2 acessível e Fairy Aura 2× em Dragão.", cons: "Nenhuma desvantagem importante." },
+  Fantasma: { pros: "T1 forte e bate 2× em Psíquico.", cons: "Pool curto e pouca hunt 2×." },
+  Lutador: { pros: "Pool de T1 grande e muita hunt 2×.", cons: "Sofre contra Voador/Psíquico/Fada." },
+  "Psíquico": { pros: "Pool grande em todo tier.", cons: "Apanha de Sombrio, Inseto e Fantasma." },
+  Inseto: { pros: "Caça Planta, Psíquico e Sombrio a 2×.", cons: "Pool novo/curto de SR+." },
+  Pedra: { pros: "Maior pool de T1 e Mythic na rotação.", cons: "Muitas fraquezas defensivas." },
+  Voador: { pros: "Pool de T1 grande e caça Planta/Lutador/Inseto a 2×.", cons: "Apanha de Elétrico, Gelo e Pedra." },
+  Veneno: { pros: "Caça Fada e Planta a 2×.", cons: "Pouca hunt SR+ apanhando 2×." },
+  "Aço": { pros: "Defesa forte e SR+ de respeito.", cons: "Pool inicial curto, muito T2." },
+  "Dragão": { pros: "Passiva 2× em Dragão e Mythic na rotação.", cons: "Pool mais curto de todos — montar custa." },
+};
+
 export let CATALOG = [...CURATED];
 export let CATALOG_COUNT = 0; // registros da base (926)
 // Alcance (Área/Alvo) e efeito por NOME do golpe (data/moves.json: meta).
@@ -278,8 +333,8 @@ export function mergeCatalog(entries, movesByRoute = {}, moveMeta = {}) {
 export async function loadCatalog() {
   try {
     const [r, rm] = await Promise.all([
-      fetch("data/catalog.json?v=20261230e"),
-      fetch("data/moves.json?v=20261230e").catch(() => null),
+      fetch("data/catalog.json?v=20270102a"),
+      fetch("data/moves.json?v=20270102a").catch(() => null),
     ]);
     if (r.ok) {
       const j = await r.json();

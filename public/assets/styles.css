@@ -887,3 +887,54 @@ dialog.poke-dialog[open]{animation:poke-in .28s var(--ease)}
   .poke-note{padding:12px 18px 0}
   .poke-moves{padding:16px 16px calc(22px + env(safe-area-inset-bottom))}
 }
+
+/* ---------- Rotações em 3 camadas (02/01/2027) ---------- */
+/* Card compacto: resumo na frente (nome, tier, DPS alvo), moveset na
+   janela. Em 360px são 2 colunas — nome inteiro quebra de linha, chip
+   inteiro desce; nada de palavra partida no meio. */
+.rot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px;margin:10px 0 4px}
+.rot-card{
+  display:flex;flex-direction:column;border:1px solid var(--line);
+  border-radius:var(--radius-s);background:rgba(11,17,36,.5);overflow:hidden;
+  transition:border-color .18s var(--ease),background .18s var(--ease);
+}
+.rot-card.have{border-color:rgba(61,220,132,.45)}
+.rot-card.next{border-color:rgba(255,203,5,.65);box-shadow:0 0 0 1px rgba(255,203,5,.35)}
+.rot-card-main{
+  flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:5px;
+  width:100%;padding:12px 12px 10px;background:none;border:0;cursor:pointer;
+  font:inherit;color:inherit;text-align:left;min-width:0;
+}
+.rot-card-main:hover{background:rgba(24,34,66,.55)}
+.rot-sprite{width:56px;height:56px;display:grid;place-items:center}
+.rot-sprite img{width:56px;height:56px;object-fit:contain;image-rendering:pixelated;
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+.rot-name{font-weight:800;line-height:1.25;overflow-wrap:normal;word-break:normal}
+.rot-name .star{color:var(--accent)}
+.rot-chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.rot-chips .chip{margin:0;white-space:normal;text-align:center}
+.chip.dps{color:#ffe9a3;border-color:rgba(255,203,5,.45);background:rgba(255,203,5,.08);font-weight:750}
+.rot-meta{font-size:.82rem;line-height:1.35}
+.rot-owned{
+  width:100%;min-height:42px;padding:9px 10px;cursor:pointer;font:inherit;
+  font-weight:700;font-size:.88rem;color:var(--muted);
+  background:rgba(11,17,36,.65);border:0;border-top:1px solid var(--line);
+  transition:color .15s var(--ease),background .15s var(--ease);
+}
+.rot-owned:hover{color:var(--text)}
+.rot-owned.on{color:#0c1a10;background:linear-gradient(180deg,#7bf0ae,var(--ok))}
+details.rot-layer,details.rot-guide{border-top:1px solid var(--line)}
+details.rot-layer summary,details.rot-guide summary{font-size:1rem;padding:8px 0}
+.rot-progress{max-width:420px}
+.rot-notes{display:flex;flex-wrap:wrap;gap:6px 22px;margin:10px 0}
+.rot-notes span{flex:1 1 240px;min-width:0;line-height:1.45}
+.rot-next{
+  padding:11px 14px;border:1px solid rgba(255,203,5,.45);border-radius:var(--radius-s);
+  background:linear-gradient(120deg,rgba(255,203,5,.12),rgba(255,203,5,.03));
+}
+.el-btn small{opacity:.8;font-weight:800}
+@media(max-width:420px){
+  .rot-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .rot-card-main{padding:10px}
+  .rot-sprite,.rot-sprite img{width:48px;height:48px}
+}

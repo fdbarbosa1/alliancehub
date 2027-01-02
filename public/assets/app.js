@@ -1,11 +1,12 @@
-import { CATALOG, CATALOG_COUNT, MOVE_META, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS } from "./data.js?v=20261230e";
+import { CATALOG, CATALOG_COUNT, MOVE_META, loadCatalog, spriteUrls, TIER_ORDER, SR_PLUS, BALL_REF, POKELOG_ROUTE, ROTATIONS, MAPPED_HUNTS, ROLE_OF, HUNT_REF, ROTATION_NOTES } from "./data.js?v=20270102a";
 import { multiplier, runeStatus, shardPlan, hazard, lureGroups, HAZARD_TABLE, hazardRequired, hazardLevelFor, clamp, stats, fmt, fmtK, TYPES,
   STAGES, stageRemaining, stageComplete, heldCost, heldTierOf, starCost, boostCost,
   ballPlan, sessionGroups, parseHuntAnalyzer, parseSessionValue, exportBackup, parseBackup,
   teamDamageSummary, rankOptions, swapCostKk, parseDamage, migrateDamage, parseKk, fmtKk,
-  typesHitBy, matchesElement, teamHuntAverages, rotationTeam, swapCandidates, nextSteps,
+  typesHitBy, matchesElement, teamHuntAverages, rotationTeam, swapCandidates, rotationLayers, nextUpgrade, rotationProgress,
+  rotationHunts, DPS_TARGETS, dpsTarget, nextSteps,
   BOOST_BANDS, BOOST_EARLY, BOOST_DIRECT_DEFAULT_PRICE, boostPlan, directBoostStats,
-  STAR_TIERS, starPlan } from "./logic.js?v=20261230e";
+  STAR_TIERS, starPlan } from "./logic.js?v=20270102a";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -31,6 +32,7 @@ const defaultState = () => ({
     prices: { earlyKk: "", directKk: "", bandKk: {} } }, // vazio = referência comunidade
   starCalc: { tier: "T1", from: 0, to: 5, count: 1, pay: "diamond", slot: "", copyKk: "" },
   quests: [],              // {name, note, done}
+  owned: {},               // "★Nome" -> true ("tenho esse" nas rotações)
   tool: "hunts",
   prices: { heldT1: "", heldT2: "", heldT3: "", heldT4: "", heldT5: "", heldT6: "",
     diamond: "", ball: "", starDiamonds: "", starKk: "", boostKk: "" },
@@ -125,6 +127,12 @@ function normalizeState(raw) {
   }
   for (const k of ["pokelogs", "pokelogStages"])
     out[k] = (s[k] && typeof s[k] === "object") ? s[k] : {};
+  // "Tenho esse" das rotações: só rótulo -> true, com teto — estado
+  // antigo sem o campo nasce vazio e importado torto não quebra a tela.
+  out.owned = {};
+  if (s.owned && typeof s.owned === "object" && !Array.isArray(s.owned))
+    for (const [k, v] of Object.entries(s.owned).slice(0, 500))
+      if (v && typeof k === "string" && k.trim()) out.owned[k.trim().slice(0, 60)] = true;
   return out;
 }
 let state = loadLocal();
@@ -978,7 +986,7 @@ function viewTime() {
       <p class="muted">Bate 2× em: <strong>${typesHitBy(dominant.element).join(", ") || "—"}</strong>${passiveNote(dominant.element) ? " · " + passiveNote(dominant.element) : ""}.
       Time ideal da rotação (da tier list atual) vs seu time:</p>
       <div class="row">${ideal.map((e) => { const has = teamLabels.has(entryName(e));
-        return `<span class="chip team-chip${has ? "" : " missing"}">${spriteImg(e)}<span><strong>${esc(entryName(e))}</strong><br>${e.tier ? tierChip(e.tier) : '<span class="chip">Mega · sem dados</span>'} ${has ? '<span class="check">no time ✓</span>' : '<span class="chip gold">falta</span>'}</span></span>`; }).join("")}</div>
+        return `<span class="chip team-chip${has ? "" : " missing"}">${spriteImg(e)}<span><strong>${esc(entryName(e))}</strong><br>${e.tier ? tierChip(e.tier) : '<span class="chip">Mega · sem dados</span>'} ${has ? '<span class="check">no time ✓</span>' : state.owned?.[entryName(e)] ? '<span class="check">você tem ✓</span>' : '<span class="chip gold">falta</span>'}</span></span>`; }).join("")}</div>
       ${idealMissing.length ? `<p class="muted">Falta pra fechar a rotação: <strong>${idealMissing.map((e) => esc(entryName(e))).join(" · ")}</strong> — são as trocas prioritárias abaixo.</p>`
         : '<p class="check">Seu time já fecha a rotação ideal ✓ — o próximo passo é investir em quem está.</p>'}
       <p class="muted">Outras rotações: <button class="btn small ghost" data-tool="rotacoes">Rotações · Hunt Finder</button></p>` : ""}
@@ -1159,6 +1167,46 @@ function toolHunts() {
     <h3>${elChip(huntElement)} a 1,5× (${half.length})</h3>${half.map(huntLine).join("") || '<div class="empty">Nenhuma na base.</div>'}
     <p class="muted">Kill/h e mapa ficam na fonte da comunidade — <button class="btn small ghost" data-tool="rotacoes">abrir Hunt Finder</button></p>`;
 }
+// Rotações em 3 camadas (02/01/2027, inspirado no pkatools/rotacoes):
+// inicial = pool de núcleo, opções = trocas do mesmo nível, melhorias =
+// SR+ + ★Smeargle + Mega. Resumo curto no card; moveset na janela.
+const ownedLabels = () => new Set(Object.keys(state.owned || {}));
+function rotationCard(e, { teamLabels, owned, nextLabel = "" }) {
+  const label = entryName(e);
+  const name = label.replace("★", '<span class="star">★</span>');
+  const role = ROLE_OF[label];
+  const target = role ? dpsTarget(role, e.tier) : null;
+  const inTeam = teamLabels.has(label), has = owned.has(label);
+  return `<div class="rot-card${label === nextLabel ? " next" : ""}${has || inTeam ? " have" : ""}">
+    <button type="button" class="rot-card-main" data-poke="${esc(label)}" aria-label="Abrir ficha de ${esc(label)}">
+      ${spriteImg(e, "rot-sprite")}
+      <span class="rot-name">${name}</span>
+      <span class="rot-chips">${e.tier ? tierChip(e.tier) : '<span class="chip">Mega · sem dados</span>'}
+      ${target ? `<span class="chip dps" title="DPS alvo ${esc(role)} · lvl 150, sem bônus ATK (comunidade)">alvo ${target}k DPS</span>` : ""}
+      ${label === nextLabel ? '<span class="chip gold">próximo upgrade</span>' : ""}
+      ${inTeam ? '<span class="check">no seu time ✓</span>' : ""}</span>
+      <span class="muted rot-meta">${role ? esc(role) + " · " : ""}${movesLabel(e)}${e.fightingAssumed ? " · bate pelo tipo" : ""}</span>
+    </button>
+    <button type="button" class="rot-owned${has ? " on" : ""}" data-owned="${esc(label)}"
+      aria-pressed="${has}" aria-label="${has ? "Desmarcar" : "Marcar"} tenho esse: ${esc(label)}">${has ? "✓ Tenho esse" : "Tenho esse"}</button>
+  </div>`;
+}
+const layerGrid = (list, ctx) => list.length
+  ? `<div class="rot-grid">${list.map((e) => rotationCard(e, ctx)).join("")}</div>`
+  : '<div class="empty">Nada nessa camada na base — sem dados, sem inventar.</div>';
+function dpsTableHtml() {
+  const tiers = ["T3", "T2", "T1", "Super Rare", "Ultra Rare", "Legendary", "Mythic"];
+  const short = { "Super Rare": "SR", "Ultra Rare": "UR", Legendary: "Lend.", Mythic: "Mítico" };
+  return `<details class="rot-guide"><summary>DPS alvo por papel × tier (referência)</summary>
+    <p class="muted">Lvl 150, sem bônus de ATK — referência da comunidade
+    (pkatools.com.br/rotacoes, conferido 02/01/2027). Orientação, não regra do jogo.
+    O selo "alvo Nk DPS" só aparece onde o papel é conhecido; sem papel publicado, sem selo.</p>
+    <div class="table-wrap"><table><thead><tr><th>Papel</th>${tiers.map((t) =>
+      `<th>${short[t] || t}</th>`).join("")}</tr></thead>
+    <tbody>${Object.entries(DPS_TARGETS).map(([role, byTier]) =>
+      `<tr><th>${esc(role)}</th>${tiers.map((t) =>
+        `<td>${byTier[t] ? byTier[t] + "k" : "—"}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`;
+}
 function toolRotacoes() {
   const modes = [["poke", "Achar poke"], ["rotacao", "Pela rotação"], ["ranking", "Ranking kill/h (mapeadas)"]];
   let body = "";
@@ -1168,22 +1216,68 @@ function toolRotacoes() {
       <datalist id="finderList">${targets.map((e) => `<option value="${esc(entryName(e))}">`).join("")}</datalist>
       <div id="finderResult"><p class="muted">Escolha um Pokémon: mostro quais elementos batem 2×/1,5× nele e as rotações desses elementos.</p></div>`;
   } else if (finderMode === "rotacao") {
-    const hunts = bestHunts(rotationElement, 12);
     const rot = ROTATIONS.find((r) => r.element === rotationElement);
     const ideal = rotationTeam(CATALOG, rotationElement, TIER_ORDER);
     const teamLabels = new Set(teamEntries().map((t) => entryName(t.entry)));
-    body = `<div class="el-grid">${ROTATIONS.map((r) =>
-      `<button class="el-btn ${rotationElement === r.element ? "active" : ""}" style="--el:${elColor(r.element)}" data-rotation="${esc(r.element)}">${esc(r.element)} #${r.rank}${r.score ? " · " + r.score : ""}</button>`).join("")}</div>
-      <h3>Rotação ${elChip(rotationElement)}${rot ? ` <span class="chip">#${rot.rank} de ${ROTATIONS.length}${rot.score ? " · " + rot.score + " pts" : ""}</span>` : ""}</h3>
+    const owned = ownedLabels();
+    const layers = rotationLayers(CATALOG, rotationElement, TIER_ORDER, SR_PLUS);
+    const prog = rotationProgress(layers.initial, owned, teamLabels);
+    const next = nextUpgrade(layers, owned, teamLabels);
+    const ctx = { teamLabels, owned, nextLabel: next ? entryName(next) : "" };
+    const notes = ROTATION_NOTES[rotationElement];
+    // Onde usar: referência com kill/h onde existe; senão alvos 2× da base.
+    const ref = HUNT_REF[rotationElement];
+    const where = ref
+      ? ref.map((h) => ({ e: findByName(h.name), mult: 2, killsH: h.killsH, region: h.region }))
+          .filter((h) => h.e)
+      : rotationHunts(CATALOG, rotationElement, SR_PLUS, TIER_ORDER, 3);
+    const whereLine = (h) => `<button type="button" class="hunt-line" data-poke="${esc(entryName(h.e))}" aria-label="Abrir ficha de ${esc(entryName(h.e))}">${spriteImg(h.e)}
+      <span class="hunt-main"><span class="hunt-name">${esc(entryName(h.e))}</span>
+      <span class="muted"> · ${esc(h.e.types.join("/"))}${h.killsH ? ` · ${fmt(h.killsH)}+ kills/h · ${esc(h.region)}` : MAPPED_HUNTS.includes(h.e.name) ? " · mapeada · kill/h sem dados" : " · kill/h sem dados"}</span></span>
+      ${tierChip(h.e.tier)}${multChip(2)}</button>`;
+    const progressOf = (element) => {
+      const l = rotationLayers(CATALOG, element, TIER_ORDER, SR_PLUS);
+      return rotationProgress(l.initial, owned, teamLabels);
+    };
+    body = `<p class="muted">Rotação de elemento único é situacional: rende em hunt de fraqueza 2× e pede pokes fortes.
+      Começando agora? Considere rotação <strong>1,5</strong> (inteiro + metade das skills) ou mista antes de fechar uma dessas.</p>
+      <details class="rot-guide"><summary>Requisitos mínimos recomendados (referência)</summary>
+        <p class="muted">Orientação da comunidade (pkatools.com.br/rotacoes, 02/01/2027), não regra do jogo:
+        Training de ATK nível 30+, held de Attack T4 e pelo menos 2 Pokémon com 2 estrelas.
+        SR adequado pode substituir um T1, e o ★Smeargle do elemento entra em praticamente qualquer rotação.</p></details>
+      ${dpsTableHtml()}
+      <div class="el-grid">${ROTATIONS.map((r) => { const p = progressOf(r.element); return `
+        <button class="el-btn ${rotationElement === r.element ? "active" : ""}" style="--el:${elColor(r.element)}" data-rotation="${esc(r.element)}">${esc(r.element)} #${r.rank}${r.score ? " · " + r.score : ""}${p.have ? ` <small>${p.have}/${p.total}</small>` : ""}</button>`; }).join("")}</div>
+      <h3>Rotação ${elChip(rotationElement)}${rot ? ` <span class="chip">#${rot.rank} de ${ROTATIONS.length}${rot.score ? " · " + rot.score + " pts" : ""}</span>` : ""}
+        <span class="chip${prog.missing ? "" : " ok"}">${prog.have}/${prog.total}${prog.missing ? ` · faltam ${prog.missing} pra fechar o núcleo` : " · núcleo fechado ✓"}</span></h3>
+      <div class="bar rot-progress" role="img" aria-label="Progresso do núcleo: ${prog.have} de ${prog.total}"><i style="width:${prog.total ? prog.have / prog.total * 100 : 0}%"></i></div>
       <p>Bate 2× em: <strong>${typesHitBy(rotationElement).join(", ") || "—"}</strong>${passiveNote(rotationElement) ? " · " + passiveNote(rotationElement) : ""}</p>
-      <h3>Time ideal da rotação</h3>
-      <div class="row">${ideal.map((e) => `<button type="button" class="chip team-chip" data-poke="${esc(entryName(e))}">${spriteImg(e)}<span><strong>${esc(entryName(e))}</strong><br>${e.tier ? tierChip(e.tier) : '<span class="chip">Mega · sem dados</span>'} <span class="muted">${movesLabel(e)}</span>${teamLabels.has(entryName(e)) ? ' <span class="check">no seu time ✓</span>' : ""}</span></button>`).join("")}</div>
+      ${notes ? `<p class="rot-notes"><span><strong>Vantagem:</strong> ${esc(notes.pros)}</span>
+        <span><strong>Desvantagem:</strong> ${esc(notes.cons)}</span></p>` : ""}
+      ${next ? `<p class="rot-next">Próximo upgrade: <strong>${esc(entryName(next))}</strong>
+        <span class="muted">${next.label?.startsWith("★Smeargle") ? "★Smeargle elemental T1, cooldown de SR (referência da comunidade)" : "SR+ mais acessível que você ainda não tem"} — marcado no card abaixo.</span></p>`
+        : '<p class="check">Você já tem todas as melhorias dessa rotação ✓</p>'}
+      <h3>Time ideal (6)</h3>
+      <div class="row">${ideal.map((e) => `<button type="button" class="chip team-chip" data-poke="${esc(entryName(e))}">${spriteImg(e)}<span><strong>${esc(entryName(e))}</strong><br>${e.tier ? tierChip(e.tier) : '<span class="chip">Mega · sem dados</span>'} <span class="muted">${movesLabel(e)}</span>${teamLabels.has(entryName(e)) ? ' <span class="check">no seu time ✓</span>' : owned.has(entryName(e)) ? ' <span class="check">você tem ✓</span>' : ""}</span></button>`).join("")}</div>
       ${ideal.length < 6 ? `<p class="muted">⚠ A base só tem ${ideal.length} que batem ${esc(rotationElement)} como elemento principal — o resto dessa rotação está <strong>sem dados</strong> aqui.</p>` : ""}
-      <p class="muted">Montado da tier list atual: melhores shiny/Mega que batem ${esc(rotationElement)} (★Smeargle elemental é T1).
-      Melhorias do seu time nascem daqui — veja em Meu time.</p>
-      <h3>O que essa rotação caça (SR+)</h3>
-      ${hunts.map(huntLine).join("") || '<p class="muted">Sem hunt SR+ a 1,5×+ na base.</p>'}
-      <p class="muted">Ranking das rotações (cobertura SR+, qualidade, custo, membros): ${ROTATIONS.map((r) => `${r.rank}º ${esc(r.element)}${r.score ? " (" + r.score + ")" : ""}`).join(" · ")}.
+      <h3>Time inicial · núcleo (${layers.initial.length})</h3>
+      <p class="muted">Pool pra montar o time — mais de 6 de propósito, pra trocar conforme a hunt.
+      Marque <strong>Tenho esse</strong> e o progresso salva ${user ? "na sua conta" : "neste aparelho"}.</p>
+      ${layerGrid(layers.initial, ctx)}
+      <details class="rot-layer"><summary>Opções possíveis · trocas do mesmo nível (${layers.options.length})</summary>
+        ${layerGrid(layers.options, ctx)}</details>
+      <details class="rot-layer" ${next ? "open" : ""}><summary>Melhorias · SR+ e ★Smeargle (${layers.improvements.length})</summary>
+        ${layerGrid(layers.improvements, ctx)}
+        <p class="muted">Mega sem tier confirmado entra marcada "sem dados" — tier não é inventado.</p></details>
+      <h3>Onde usar</h3>
+      ${where.map(whereLine).join("") || '<p class="muted">Sem alvo SR+ apanhando 2× na base — sem dados.</p>'}
+      <p class="muted">${ref
+        ? "Kill/h e região: comunidade (pkatools.com.br/rotacoes, conferido 02/01/2027). Drops: sem dados aqui."
+        : "Alvos SR+ que apanham 2×, da nossa base. Kill/h, região e drops: sem dados aqui — confira no Hunt Finder da comunidade."}
+      Mais alvos em <button class="btn small ghost" data-tool="hunts">Hunts por elemento</button></p>
+      <p class="muted">Camadas montadas da tier list atual: quem bate ${esc(rotationElement)} pelo moveset, tier confirmado.
+      Melhorias do seu time nascem daqui — veja em Meu time.
+      Ranking das rotações (cobertura SR+, qualidade, custo, membros): ${ROTATIONS.map((r) => `${r.rank}º ${esc(r.element)}${r.score ? " (" + r.score + ")" : ""}`).join(" · ")}.
       Nota só onde a referência publicou — resto é só a ordem.</p>`;
   } else {
     const mapped = MAPPED_HUNTS.map((name) => findByName(name)).filter(Boolean)
@@ -1550,7 +1644,7 @@ function toolBackup() {
   return `<h2>Backup</h2>
     <div class="row"><button class="btn" id="exportBtn">Exportar progresso (JSON)</button>
     <label class="btn">Importar <input id="importFile" type="file" accept="application/json" hidden></label></div>
-    <p class="muted">Exporta tudo: perfil, Pokélogs, time, sessões, balls, cenários, quests e preços.
+    <p class="muted">Exporta tudo: perfil, Pokélogs, time, "tenho esse" das rotações, sessões, balls, cenários, quests e preços.
     Importar substitui seus dados atuais (com confirmação, teto de 1 MB).</p>`;
 }
 function viewFerramentas() {
@@ -1691,6 +1785,12 @@ function bind() {
     b.addEventListener("click", () => { finderMode = b.dataset.finderMode; render(); }));
   document.querySelectorAll("[data-rotation]").forEach((b) =>
     b.addEventListener("click", () => { rotationElement = b.dataset.rotation; render(); }));
+  document.querySelectorAll("[data-owned]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const label = b.dataset.owned;
+      if (state.owned[label]) delete state.owned[label]; else state.owned[label] = true;
+      persist(); render();
+    }));
   $("#finderPoke")?.addEventListener("change", (e) => {
     const entry = findEntry(e.target.value.trim()) || findByName(e.target.value.trim());
     const box = $("#finderResult");

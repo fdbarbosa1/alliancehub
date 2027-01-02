@@ -703,6 +703,89 @@ export function swapCandidates(catalog, element, teamLabels, tierOrder, srPlus) 
       || entryLabel(a.entry).localeCompare(entryLabel(b.entry)));
 }
 
+/** Rotações em 3 camadas (inspirado no pkatools.com.br/rotacoes,
+ *  conferido 02/01/2027; composição derivada da NOSSA base — elemento
+ *  que bate pelo moveset e tier confirmado, sem inventar tier):
+ *  - inicial: pool de núcleo maior que 6 (T1/T2, 1 por espécie, shiny
+ *    antes do normal no mesmo tier; completa com T3 se o pool é curto);
+ *  - opções: trocas do mesmo nível que sobraram (T1/T2/T3);
+ *  - melhorias: shiny SR+ do elemento + ★Smeargle elemental + Megas do
+ *    elemento (Mega sem tier confirmado vai marcada "sem dados").
+ *  Ultimate fora (indisponível). O time ideal de 6 (rotationTeam) e o
+ *  Meu time continuam com a mesma regra de sempre. */
+export function rotationLayers(catalog, element, tierOrder, srPlus) {
+  const byStrength = (a, b) => tierRank(a, tierOrder) - tierRank(b, tierOrder)
+    || (a.variant === "shiny" ? 0 : 1) - (b.variant === "shiny" ? 0 : 1)
+    || entryLabel(a).localeCompare(entryLabel(b));
+  const isSmeargle = (e) => e.label === "★Smeargle " + element;
+  const core = catalog
+    .filter((e) => e.fighting === element && !isSmeargle(e)
+      && ((["shiny", "normal"].includes(e.variant) && ["T1", "T2", "T3"].includes(e.tier))
+        || (e.variant === "mega" && ["T1", "T2"].includes(e.tier))))
+    .sort(byStrength);
+  const seen = new Set(), unique = [];
+  for (const e of core) {
+    if (seen.has(e.dex)) continue;
+    seen.add(e.dex); unique.push(e);
+  }
+  const strong = unique.filter((e) => e.tier !== "T3");
+  const initial = strong.slice(0, 9);
+  if (initial.length < 7)
+    initial.push(...unique.filter((e) => e.tier === "T3").slice(0, 7 - initial.length));
+  const initialLabels = new Set(initial.map(entryLabel));
+  const options = unique.filter((e) => !initialLabels.has(entryLabel(e))).slice(0, 8);
+  const improvements = catalog
+    .filter((e) => e.fighting === element
+      && ((e.variant === "shiny" && srPlus.includes(e.tier)) || isSmeargle(e)
+        || (e.variant === "mega" && !["T1", "T2"].includes(e.tier))))
+    .sort((a, b) => Number(isSmeargle(b)) - Number(isSmeargle(a)) || byStrength(a, b));
+  return { initial, options, improvements, poolCount: unique.length };
+}
+
+/** Próximo upgrade da rotação: o ★Smeargle elemental primeiro (T1 com
+ *  cooldown de SR, referência da comunidade), depois o SR+ mais barato
+ *  de tier que a pessoa ainda não tem nem está no time. Mega sem tier
+ *  confirmado não vira recomendação. Tudo marcado = null. */
+export function nextUpgrade(layers, ownedLabels = new Set(), teamLabels = new Set()) {
+  const has = (e) => ownedLabels.has(entryLabel(e)) || teamLabels.has(entryLabel(e));
+  const smeargle = layers.improvements.find((e) => e.label?.startsWith("★Smeargle"));
+  if (smeargle && !has(smeargle)) return smeargle;
+  return [...layers.improvements].reverse()
+    .find((e) => e.tier && !e.label?.startsWith("★Smeargle") && !has(e)) || null;
+}
+
+/** Progresso do pool inicial: "tenho esse" marcado OU já no time. */
+export function rotationProgress(initial, ownedLabels = new Set(), teamLabels = new Set()) {
+  const have = initial.filter((e) =>
+    ownedLabels.has(entryLabel(e)) || teamLabels.has(entryLabel(e))).length;
+  return { have, total: initial.length, missing: initial.length - have };
+}
+
+/** Onde usar: alvos shiny SR+ que apanham líquido 2× do elemento,
+ *  ordenados por tier. Kill/h/região só onde há fonte (data.js:
+ *  HUNT_REF); fora disso é "sem dados", nunca inventado. */
+export function rotationHunts(catalog, element, srPlus, tierOrder, limit = 3) {
+  return catalog
+    .filter((e) => e.variant === "shiny" && srPlus.includes(e.tier) && e.types?.length
+      && multiplier(element, e.types) === 2)
+    .sort((a, b) => tierRank(a, tierOrder) - tierRank(b, tierOrder)
+      || entryLabel(a).localeCompare(entryLabel(b)))
+    .slice(0, limit)
+    .map((e) => ({ e, mult: 2 }));
+}
+
+/** DPS alvo por papel × tier (lvl 150, sem bônus de ATK) — referência
+ *  da comunidade (pkatools.com.br/rotacoes, conferido 02/01/2027;
+ *  página atualizada em 29/10/2026). É orientação rotulada, não regra
+ *  do jogo: papel sem fonte não ganha selo (data.js: ROLE_OF). */
+export const DPS_TARGETS = {
+  "Finalizador": { T3: 40, T2: 50 },
+  "Hard CC": { T3: 35, T2: 45, T1: 54, "Super Rare": 60, "Ultra Rare": 70, Legendary: 80, Mythic: 90 },
+  "Off Tanker": { T3: 30, T2: 40, T1: 50, "Super Rare": 55, "Ultra Rare": 65, Legendary: 75, Mythic: 80 },
+  "Tanker": { T3: 30, T2: 30, T1: 32, "Super Rare": 32, "Ultra Rare": 34, Legendary: 35, Mythic: 35 },
+};
+export const dpsTarget = (role, tier) => DPS_TARGETS[role]?.[tier] ?? null;
+
 /** Próximos passos automáticos de melhoria de um membro, comparáveis entre
  *  si: held +1 tier (sequencial), estrela +1 (Diamonds + kk), boost +10
  *  (para em +70). Custo sem preço = null (sem dados). Ganho de dano NÃO é
