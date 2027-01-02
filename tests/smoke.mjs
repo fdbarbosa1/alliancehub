@@ -791,8 +791,8 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
   // ?v= igual em todos os lugares
   for (const src of [html, app,
     readFileSync(new URL("../public/assets/data.js", import.meta.url), "utf8")]) {
-    assert.ok(!src.includes("20261230d"), "?v= antigo sobrou");
-    assert.ok(src.includes("20261230e"), "?v= novo faltando");
+    assert.ok(!src.includes("20261230e"), "?v= antigo sobrou");
+    assert.ok(src.includes("20270102a"), "?v= novo faltando");
   }
   console.log("conta OK — passos numerados, confirmar no e-mail, erros traduzidos");
 }
@@ -811,8 +811,8 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
     "nome da hunt sem caixa que encolhe");
   assert.ok(css.includes(".hunt-line .chip{flex:none;white-space:nowrap"),
     "chip da hunt quebrando no meio");
-  assert.equal((app.match(/class="hunt-main"/g) || []).length, 3,
-    "huntLine, média do time e hunts mapeadas sem hunt-main");
+  assert.equal((app.match(/class="hunt-main"/g) || []).length, 4,
+    "huntLine, média do time, hunts mapeadas e onde usar sem hunt-main");
   // 2) Lure: um por linha no celular, dano embaixo do nome inteiro
   assert.ok(css.includes(".lure{flex:1 1 100%;min-width:0"),
     "lure ainda lado a lado no celular estreito");
@@ -912,4 +912,112 @@ console.log("git-ready OK — Workers static assets em public/ + CSP de imagens"
     ".session-entry{", ".session-metric strong{"])
     assert.ok(css.includes(needle), "desenho das sessões sem: " + needle);
   console.log("hunt analyzer OK — JSON preenche hunt/min/balance/XP/kills/dano, salvar em um toque");
+}
+
+// Rotação 1,5x1,5 na calculadora bruta (30/12/2026, time de Fogo do Caio):
+// 4 combos inteiro + metade (≈50% do dummy), pareamento pelo combo fraco.
+{
+  const { rotation15, hazard: hz, hazardLevelFor } =
+    await import("../public/assets/logic.js");
+  const caio = [291000, 335000, 297000, 325000, 302000, 302000];
+  const rot = rotation15(caio);
+  assert.deepEqual(rot.splitters, [1, 3]); // ★Torkoal e ★Infernape dividem
+  assert.deepEqual(rot.lures, [458500, 464500, 464500, 464500]);
+  assert.equal(rot.weakest, 458500);
+  const res = hz(caio, "1,5x1,5", 537000); // H0 em R2
+  assert.equal(res.closes, false);
+  assert.equal(res.missing, 78500);
+  assert.equal(hazardLevelFor(res.weakest, 2).level, -1);
+  // Soma dos 4 combos = dano total do time (metades se completam)
+  assert.equal(rot.lures.reduce((s, v) => s + v, 0),
+    caio.reduce((s, v) => s + v, 0));
+  // Formatos antigos intactos; app oferece o 1,5 e mostra o pareamento
+  assert.deepEqual(hz(caio, "2x2x2", 0).lures, [626000, 622000, 604000]);
+  const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
+  for (const needle of ['"1,5x1,5"', "Pareamento:", "metade ≈ 50% do dummy"])
+    assert.ok(app.includes(needle), "app sem 1,5: " + needle);
+  console.log("rotação 1,5 OK — Caio: fraco 458,5k, faltam 78,5k pro H0/R2");
+}
+
+// Rotações em 3 camadas + DPS alvo + "tenho esse" (02/01/2027,
+// inspirado no pkatools/rotacoes; composição derivada da nossa base,
+// sem custo em balls por Pokémon — pedido explícito do Flávio).
+{
+  const { rotationLayers, nextUpgrade, rotationProgress, rotationHunts,
+    dpsTarget, rotationTeam, exportBackup: expB, parseBackup: parseB }
+    = await import("../public/assets/logic.js");
+  const { TIER_ORDER, SR_PLUS, ROTATIONS, ROLE_OF, HUNT_REF, ROTATION_NOTES }
+    = await import("../public/assets/data.js");
+  const label = (e) => e.label || (e.variant === "shiny" ? "★" + e.name : e.name);
+  for (const r of ROTATIONS) {
+    const l = rotationLayers(merged, r.element, TIER_ORDER, SR_PLUS);
+    assert.ok(l.initial.length >= 6 && l.initial.length <= 9,
+      r.element + " núcleo fora de 6–9: " + l.initial.length);
+    const all = [...l.initial, ...l.options, ...l.improvements];
+    assert.ok(all.every((e) => e.fighting === r.element && e.variant !== "ultimate"),
+      r.element + " camada com elemento errado/ultimate");
+    assert.ok(l.initial.every((e) => ["T1", "T2", "T3"].includes(e.tier)),
+      r.element + " núcleo com tier fora de T1–T3");
+    assert.equal(new Set(l.initial.map((e) => e.dex)).size, l.initial.length,
+      r.element + " núcleo repete espécie");
+    assert.ok(l.improvements.some((e) => e.label === "★Smeargle " + r.element),
+      r.element + " melhorias sem ★Smeargle elemental");
+    assert.ok(l.improvements.filter((e) => e.variant === "mega" && e.tier)
+      .every((e) => ["T1", "T2"].includes(e.tier) === false),
+      r.element + " Mega com tier no lugar errado");
+    assert.equal(label(nextUpgrade(l, new Set(), new Set())), "★Smeargle " + r.element,
+      r.element + " próximo upgrade inicial não é o Smeargle");
+    assert.ok(ROTATION_NOTES[r.element]?.pros && ROTATION_NOTES[r.element]?.cons,
+      r.element + " sem vantagem/desvantagem");
+    const hunts = rotationHunts(merged, r.element, SR_PLUS, TIER_ORDER, 3);
+    assert.ok(hunts.every((h) => h.mult === 2 && SR_PLUS.includes(h.e.tier)),
+      r.element + " onde usar fora de 2× SR+");
+  }
+  // Fada/Fogo batem com a referência no essencial, derivados da base
+  const fada = rotationLayers(merged, "Fada", TIER_ORDER, SR_PLUS);
+  for (const n of ["Mega Clefable", "★Delcatty", "★Granbull", "★Wigglytuff", "Mimikyu", "Florges"])
+    assert.ok(fada.initial.some((e) => label(e) === n), "Fada núcleo sem " + n);
+  for (const n of ["★Sylveon", "★Gardevoir", "★Florges", "★Mimikyu", "★Smeargle Fada"])
+    assert.ok(fada.improvements.some((e) => label(e) === n), "Fada melhorias sem " + n);
+  const fogo = rotationLayers(merged, "Fogo", TIER_ORDER, SR_PLUS);
+  for (const n of ["★Charizard", "★Flareon", "★Ninetales", "★Rapidash", "Infernape", "Arcanine"])
+    assert.ok(fogo.initial.some((e) => label(e) === n), "Fogo núcleo sem " + n);
+  for (const n of ["★Magmar", "★Torkoal", "★Arcanine", "★Infernape", "★Smeargle Fogo"])
+    assert.ok(fogo.improvements.some((e) => label(e) === n), "Fogo melhorias sem " + n);
+  // Ideal de 6 continua a mesma regra (Meu time não diverge)
+  assert.deepEqual(rotationTeam(merged, "Fada", TIER_ORDER).map(label),
+    ["★Sylveon", "★Gardevoir", "★Florges", "★Mimikyu", "★Delcatty", "★Smeargle Fada"]);
+  // DPS alvo: tabela da referência, papel só onde publicado
+  assert.equal(dpsTarget("Off Tanker", "T1"), 50);   // Mega Clefable
+  assert.equal(dpsTarget("Hard CC", "T1"), 54);      // ★Delcatty / ★Smeargle
+  assert.equal(dpsTarget("Finalizador", "T2"), 50);  // ★Wigglytuff
+  assert.equal(dpsTarget("Hard CC", "Legendary"), 80);
+  assert.equal(dpsTarget("Finalizador", "T1"), null); // fora da tabela = sem dados
+  for (const [name, role] of Object.entries(ROLE_OF)) {
+    const e = merged.find((x) => label(x) === name);
+    assert.ok(e, "ROLE_OF sem ficha: " + name);
+    assert.ok(dpsTarget(role, e.tier), "ROLE_OF sem alvo: " + name + " " + e.tier);
+  }
+  // Onde usar com fonte só em Fogo/Fada
+  assert.deepEqual(Object.keys(HUNT_REF).sort(), ["Fada", "Fogo"]);
+  assert.equal(HUNT_REF.Fogo[0].killsH, 3000);
+  // Progresso e próximo upgrade reagem a "tenho esse"/time
+  const owned = new Set(["★Delcatty", "Mega Clefable"]);
+  assert.deepEqual(rotationProgress(fada.initial, owned, new Set(["Mimikyu"])),
+    { have: 3, total: 9, missing: 6 });
+  assert.equal(label(nextUpgrade(fada, new Set(["★Smeargle Fada"]), new Set())), "★Mimikyu");
+  assert.equal(nextUpgrade(fada, new Set(fada.improvements.map(label)), new Set()), null);
+  // Backup round-trip carrega o "tenho esse"
+  const round = parseB(expB({ owned: { "★Delcatty": true } }));
+  assert.deepEqual(round.owned, { "★Delcatty": true });
+  const app = readFileSync(new URL("../public/assets/app.js", import.meta.url), "utf8");
+  for (const needle of ["data-owned", "Tenho esse", "Time inicial · núcleo",
+    "Opções possíveis", "Onde usar", "DPS alvo por papel", "Próximo upgrade",
+    "Requisitos mínimos recomendados", "state.owned"])
+    assert.ok(app.includes(needle), "app sem rotações novas: " + needle);
+  const css = readFileSync(new URL("../public/assets/styles.css", import.meta.url), "utf8");
+  for (const needle of [".rot-grid{", ".rot-card{", ".rot-owned.on{",
+    "grid-template-columns:repeat(2,minmax(0,1fr))"])
+    assert.ok(css.includes(needle), "css das rotações sem: " + needle);
+  console.log("rotações 3 camadas OK — 17 elementos, DPS alvo, onde usar, tenho esse");
 }
