@@ -1,0 +1,28 @@
+name: keepalive-supabase
+on:
+  schedule:
+    - cron: "17 12 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ping site + Supabase (atividade de banco)
+        run: |
+          set -euo pipefail
+          SITE_URL="https://alliancehub.fdbarbosa18.workers.dev"
+          SUPABASE_URL="$(grep -oE 'https://[a-z0-9.-]+\.supabase\.co' public/assets/config.js | head -1)"
+          SUPABASE_ANON_KEY="$(grep -oE 'sb_publishable_[A-Za-z0-9_-]+' public/assets/config.js | head -1)"
+          test -n "$SUPABASE_URL" && test -n "$SUPABASE_ANON_KEY"
+          curl -fsS -o /dev/null --max-time 30 "$SITE_URL" && echo "site ok"
+          curl -fsS --max-time 30 "$SUPABASE_URL/auth/v1/health" -H "apikey: $SUPABASE_ANON_KEY" >/dev/null && echo "auth ok"
+          code="$(curl -sS -o /tmp/resp.json -w '%{http_code}' --max-time 30 \
+            "$SUPABASE_URL/rest/v1/user_state?select=user_id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY")"
+          echo "rest user_state: HTTP $code $(cat /tmp/resp.json)"
+          grep -q '"42501"' /tmp/resp.json || { echo "resposta inesperada — banco pode estar pausado"; exit 1; }
+          echo "banco respondeu (atividade registrada)"
